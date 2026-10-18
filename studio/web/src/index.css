@@ -1,0 +1,146 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource/noto-sans-telugu/400.css";
+@import "@fontsource/noto-sans-telugu/700.css";
+@import "@fontsource/noto-sans-devanagari/400.css";
+@import "@fontsource/noto-sans-devanagari/700.css";
+
+/*
+  FreeFrame Studio — "Marigold & Peacock"
+  Ink-black editing-suite base (video reads best on near-black), a marigold accent for
+  action/creation (Indian festival marigold), peacock teal for AI/Claude and success.
+*/
+@theme {
+  --color-ink: #07070a;
+  --color-base: #0b0b10;
+  --color-panel: #101017;
+  --color-raised: #16161f;
+  --color-hover: #1d1d28;
+  --color-line: rgb(255 255 255 / 0.07);
+  --color-line-strong: rgb(255 255 255 / 0.12);
+
+  --color-fg: #f5f2ec;
+  --color-dim: #a19fa9;
+  --color-mute: #6d6b77;
+
+  --color-marigold: #ff8a1f;
+  --color-marigold-hi: #ffc145;
+  --color-marigold-lo: #e5600f;
+  --color-peacock: #22c7b5;
+  --color-peacock-hi: #6ff0de;
+  --color-indigo: #6e6bff;
+  --color-rose: #ff4d6a;
+
+  --font-display: "Bricolage Grotesque Variable", "Noto Sans Telugu", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-sans: "Geist Variable", "Noto Sans Telugu", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root {
+  color-scheme: dark;
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-ink);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+::selection { background: rgb(255 138 31 / 0.35); }
+* { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.12) transparent; }
+
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* Film grain over everything — static, so it costs nothing per frame. */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--grain);
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  z-index: 100;
+}
+
+/* Pressable: instant feedback (Emil: scale .97 on :active, 160ms ease-out). */
+.press { transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease; }
+.press:active { transform: scale(0.97); }
+
+/* Surfaces: semi-transparent hairlines + soft shadow instead of solid borders. */
+.card {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.01));
+  box-shadow: 0 0 0 1px var(--color-line), 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  border-radius: 18px;
+}
+.glass {
+  background: rgb(16 16 23 / 0.72);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 0 0 1px var(--color-line), 0 20px 50px -20px rgb(0 0 0 / 0.8);
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, var(--color-marigold-hi), var(--color-marigold) 55%, var(--color-marigold-lo));
+  color: #1a0d02;
+  box-shadow: 0 0 0 1px rgb(255 193 69 / 0.5) inset, 0 8px 24px -8px rgb(255 138 31 / 0.65);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover { box-shadow: 0 0 0 1px rgb(255 213 120 / 0.8) inset, 0 10px 30px -8px rgb(255 138 31 / 0.85); }
+  .hover-lift { transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out); }
+  .hover-lift:hover { transform: translateY(-2px); }
+}
+
+.text-gradient {
+  background: linear-gradient(100deg, var(--color-marigold-hi) 0%, var(--color-marigold) 45%, var(--color-peacock-hi) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Ambient aurora behind the home hero. Long, linear, transform-only. */
+@keyframes drift-a { from { transform: translate3d(-8%, -6%, 0) rotate(0deg); } to { transform: translate3d(8%, 6%, 0) rotate(360deg); } }
+@keyframes drift-b { from { transform: translate3d(6%, 4%, 0) rotate(360deg); } to { transform: translate3d(-6%, -4%, 0) rotate(0deg); } }
+.aurora-a { animation: drift-a 38s linear infinite alternate; }
+.aurora-b { animation: drift-b 46s linear infinite alternate; }
+
+/* Group entrance (rare: page mount only). */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.rise { opacity: 0; animation: rise 420ms var(--ease-out) forwards; }
+
+/* Indeterminate progress sheen for queued/running jobs. */
+@keyframes sheen { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.sheen { animation: sheen 1.4s linear infinite; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 0.7s linear infinite; }
+
+@keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.pulse-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
+
+input, textarea, select { font: inherit; color: inherit; }
+.field {
+  background: rgb(255 255 255 / 0.035);
+  box-shadow: 0 0 0 1px var(--color-line);
+  border-radius: 10px;
+  transition: box-shadow 150ms ease, background-color 150ms ease;
+  outline: none;
+}
+.field:focus { box-shadow: 0 0 0 1px rgb(255 138 31 / 0.7), 0 0 0 4px rgb(255 138 31 / 0.15); background: rgb(255 255 255 / 0.05); }
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-a, .aurora-b, .sheen { animation: none; }
+  .rise { animation: rise-fade 200ms ease forwards; }
+  @keyframes rise-fade { from { opacity: 0; } to { opacity: 1; } }
+}

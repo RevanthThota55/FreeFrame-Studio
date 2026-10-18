@@ -1,0 +1,55 @@
+# ---- never commit: secrets, models, environments ----
+.env
+.env.*
+*.key
+*.pem
+models/
+envs/
+**/__pycache__/
+*.pyc
+
+# ---- your media and personal data (stays on your PC) ----
+input/*
+output/*
+work/*
+voices/*
+brand/*
+music/*
+broll/*
+!input/.gitkeep
+!output/.gitkeep
+!work/.gitkeep
+!voices/.gitkeep
+!brand/.gitkeep
+!music/.gitkeep
+!broll/.gitkeep
+
+# fonts are downloaded by setup (OFL licensed, fetched from upstream)
+fonts/*.ttf
+motion/public/fonts/
+
+# ---- motion graphics: private brand/client work + generated media ----
+motion/src/private/*
+!motion/src/private/.gitkeep
+motion/private/*
+!motion/private/.gitkeep
+motion/public/*.wav
+motion/public/*.mp3
+motion/public/*.jpg
+motion/public/*.png
+motion/src/maps/geo.json
+motion/out/
+motion/node_modules/
+
+# ---- dashboard build ----
+studio/web/node_modules/
+studio/web/dist/
+
+# ---- local tooling ----
+.claude/launch.json
+.claude/settings.local.json
+.vscode/
+.idea/
+*.log
+Thumbs.db
+.DS_Store

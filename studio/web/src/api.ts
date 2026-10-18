@@ -1,0 +1,88 @@
+export type Lang = "en" | "hi" | "te";
+
+export interface Project {
+  id: string; file: string; source: string; size: number; mtime: number;
+  lang: Lang | null; prepped: boolean; words: number; plans: string[]; renders: number;
+  thumb: string; duration: number; width: number; height: number;
+}
+
+export interface Word { w: string; s: number; e: number; p?: number }
+export interface TSegment { id: number; s: number; e: number; text: string; w0: number; w1: number }
+export interface Transcript { source: string; lang: Lang; duration: number; segments: TSegment[]; words: Word[] }
+
+export interface Seg { s: number; e: number; zoom?: number; push?: boolean }
+export interface Overlay { type: "hook" | "callout" | "lower_third" | "cta" | string; text?: string; title?: string; subtitle?: string; t?: number; src?: number; d?: number; color?: string }
+export interface Plan {
+  source: string; format: "reel" | "youtube" | "square"; lang: Lang; output: string; fps?: number;
+  segments: Seg[]; auto_zoom?: boolean; captions?: { enabled: boolean; style: string };
+  overlays?: Overlay[]; progress_bar?: boolean; [k: string]: unknown;
+}
+
+export interface Render { name: string; url: string; size: number; mtime: number; srt: string | null; thumb: string; duration: number; width: number; height: number }
+
+export interface JobInfo {
+  id: string; kind: "prep" | "render" | "claude"; project: string; title: string;
+  status: "queued" | "running" | "done" | "failed" | "cancelled" | "cancelling";
+  created: number; started: number | null; ended: number | null; result: any; session_id: string | null;
+}
+export type JobEvent =
+  | { i: number; type: "status"; status: JobInfo["status"] }
+  | { i: number; type: "log"; text: string }
+  | { i: number; type: "claude_init"; model: string; session_id: string }
+  | { i: number; type: "claude_text"; text: string }
+  | { i: number; type: "claude_tool"; tool: string; summary: string }
+  | { i: number; type: "claude_result"; text: string; cost_usd: number; turns: number; duration_ms: number; is_error: boolean };
+
+export interface System {
+  gpu: { name: string; mem_total: number; mem_used: number; temp: number; util: number; driver: string } | null;
+  claude: string | null; ffmpeg: boolean; envs: Record<string, boolean>; models: Record<string, boolean>;
+  langs: Record<Lang, string>; caption_styles: string[]; queue: number;
+}
+
+async function req<T>(method: string, url: string, body?: unknown): Promise<T> {
+  const r = await fetch(url, {
+    method,
+    headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  if (!r.ok) {
+    let msg = r.statusText;
+    try { msg = (await r.json()).detail ?? msg; } catch { /* not json */ }
+    throw new Error(msg);
+  }
+  return r.json();
+}
+
+export const api = {
+  system: () => req<System>("GET", "/api/system"),
+  projects: () => req<Project[]>("GET", "/api/projects"),
+  project: (id: string) => req<Project>("GET", `/api/projects/${id}`),
+  transcript: (id: string) => req<Transcript>("GET", `/api/projects/${id}/transcript`),
+  fixWords: (id: string, edits: { i: number; w: string }[]) => req("PUT", `/api/projects/${id}/transcript/words`, { edits }),
+  plan: (id: string, name: string) => req<{ plan: Plan; output: string | null; output_mtime: number | null }>("GET", `/api/projects/${id}/plans/${name}`),
+  savePlan: (id: string, name: string, plan: Plan) => req("PUT", `/api/projects/${id}/plans/${name}`, plan),
+  render: (id: string, name: string) => req<JobInfo>("POST", `/api/projects/${id}/plans/${name}/render`),
+  prep: (id: string, lang: Lang, prompt?: string) => req<JobInfo>("POST", `/api/projects/${id}/prep`, { lang, prompt }),
+  renders: () => req<Render[]>("GET", "/api/renders"),
+  jobs: (project?: string) => req<JobInfo[]>("GET", `/api/jobs${project ? `?project=${project}` : ""}`),
+  cancel: (id: string) => req<JobInfo>("POST", `/api/jobs/${id}/cancel`),
+  claude: (project: string, prompt: string, resume?: string | null) => req<JobInfo>("POST", "/api/claude", { project, prompt, resume }),
+  reveal: (path: string) => req("POST", "/api/reveal", { path }),
+  upload: (file: File, onProgress: (f: number) => void) =>
+    new Promise<Project>((resolve, reject) => {
+      const x = new XMLHttpRequest();
+      const fd = new FormData();
+      fd.append("file", file);
+      x.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
+      x.onload = () => (x.status < 300 ? resolve(JSON.parse(x.responseText)) : reject(new Error(x.responseText)));
+      x.onerror = () => reject(new Error("upload failed"));
+      x.open("POST", "/api/upload");
+      x.send(fd);
+    }),
+};
+
+export const LANG_META: Record<Lang, { name: string; native: string; glyph: string }> = {
+  en: { name: "English", native: "English", glyph: "Aa" },
+  hi: { name: "Hindi", native: "हिन्दी", glyph: "अ" },
+  te: { name: "Telugu", native: "తెలుగు", glyph: "అ" },
+};

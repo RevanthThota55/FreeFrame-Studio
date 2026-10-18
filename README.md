@@ -1,0 +1,146 @@
+<div align="center">
+
+# FreeFrame Studio
+
+**The offline, Indic-first AI video studio.**
+Raw footage in → Reels, Shorts and YouTube edits out — in **English · हिन्दी · తెలుగు**.
+Claude is your editor. Your GPU does the work. ₹0 per video.
+
+![FreeFrame Studio dashboard](docs/images/dashboard.png)
+
+</div>
+
+---
+
+## Why
+
+Most "AI video editors" upload your footage to someone else's cloud and charge per minute. Almost none
+handle Telugu or Hindi properly. FreeFrame Studio runs **entirely on your Windows PC with an NVIDIA RTX GPU**:
+
+- 🎙️ **Transcribes every word** with timestamps — Whisper large-v3 for English/Hindi, a Telugu-tuned Whisper for Telugu
+- ✂️ **Edit by editing text** — select words in the transcript, hit *Cut*. Silences, fillers and retakes are removed automatically
+- 🤖 **Claude as the editor** — describe the edit ("30 s reel, strongest line first") and Claude writes the cut, titles and callouts, then renders and checks it. Uses **your own Claude Code login** (Pro / Max subscription or API key)
+- 📱 **Auto-reframe 16:9 → 9:16** around the speaker's face
+- 🔤 **Animated word-by-word captions** in four styles, with proper Telugu & Devanagari fonts
+- ✨ **Motion graphics** — hook titles, callouts, lower thirds, CTA, progress bar, punch-in zooms, B-roll, SFX
+- 🔊 **Pro audio** — voice clean-up, music auto-ducked under speech, −14 LUFS for Instagram/YouTube
+- 🗣️ **Voice cloning** of *your* voice (Chatterbox for en/hi, AI4Bharat IndicF5 for te)
+- 🎬 **Motion-graphics ads without footage** (Remotion), including India → state → city map zooms
+- ⚡ **NVENC encoding** — a 60 s reel renders in seconds
+
+Footage, voices and renders never leave your machine. When you use Claude, only transcript text and
+edit plans are sent, through your own Claude Code account.
+
+![Editor](docs/images/editor.png)
+
+## Requirements
+
+| | Minimum | Recommended |
+|---|---|---|
+| OS | Windows 10/11 (64-bit) | Windows 11 |
+| GPU | NVIDIA RTX, 8 GB VRAM | RTX 30/40/50-series, 12 GB+ |
+| Driver | Recent Game Ready / Studio driver (CUDA 12.8 support) | latest |
+| Disk | 30 GB free | 50 GB SSD |
+| Claude | Claude Code signed in with a Claude Pro/Max subscription **or** an Anthropic API key | Pro / Max |
+
+Everything else (Git, Python via uv, FFmpeg with NVENC + libass, Node.js, PyTorch, all models, fonts,
+Claude Code) is installed by the setup script.
+
+## Install — one command
+
+Open **PowerShell** and run:
+
+```powershell
+irm https://raw.githubusercontent.com/RevanthThota55/FreeFrame-Studio/main/install.ps1 | iex
+```
+
+That clones the repo to `%USERPROFILE%\FreeFrame-Studio` and runs `setup.ps1`, which:
+
+1. installs Git, uv, FFmpeg (full build), Node.js LTS via winget (if missing)
+2. creates three Python environments with CUDA 12.8 PyTorch (engine, en/hi voice, te voice)
+3. downloads every model once: Whisper large-v3, Telugu Whisper (converted to CTranslate2), Chatterbox,
+   IndicF5, YuNet face detector
+4. downloads fonts, generates royalty-free SFX, fetches map data
+5. builds the dashboard and installs Remotion
+6. installs Claude Code (official installer)
+
+It takes 30–60 minutes the first time (~20 GB of downloads) and is safe to re-run.
+Already cloned? Run `powershell -ExecutionPolicy Bypass -File setup.ps1` inside the folder.
+Options: `-SkipVoice`, `-SkipMaps`, `-SkipClaude`.
+
+> **Telugu voice cloning** uses a gated model. Once: accept the terms at
+> [huggingface.co/ai4bharat/IndicF5](https://huggingface.co/ai4bharat/IndicF5), run
+> `.\envs\indicf5\Scripts\hf.exe auth login` with a *read* token, then re-run setup. Everything else works without it.
+
+## Use it
+
+```powershell
+cd $env:USERPROFILE\FreeFrame-Studio
+.\vw.cmd studio
+```
+
+The dashboard opens at **http://127.0.0.1:7878**. Drop in a video → pick the language → *Start prep* →
+edit in the transcript or ask Claude in the **Claude** tab → **Render**. Finished videos land in `output\`.
+
+**Full walkthrough, Claude Code setup and example prompts: [docs/TUTORIAL.md](docs/TUTORIAL.md).**
+
+### Or drive it from Claude Code directly
+
+```powershell
+cd $env:USERPROFILE\FreeFrame-Studio
+claude
+```
+
+Claude Code loads `CLAUDE.md` (the editing playbook) automatically. Then:
+
+```
+/reel input\my_talk.mp4 te
+/youtube input\podcast_ep3.mp4 hi  speakers: Anil (host), Priya (guest)
+/shorts-from-podcast input\podcast_ep3.mp4 en
+```
+
+or just ask: *"Edit input\my_talk.mp4 (Telugu) into a 30-second reel and a YouTube cut with chapters."*
+
+### Command line
+
+```powershell
+.\vw.cmd prep   input\clip.mp4 --lang te                  # transcript + face track + first-cut plans
+.\vw.cmd auto   input\clip.mp4 --lang hi --format reel    # fully automatic cut + render
+.\vw.cmd render work\clip\edit_reel.json                  # render a plan
+.\vw.cmd voice enroll --name me --file voices\raw\me_te.wav --lang te
+.\vw.cmd voice say --name me --lang hi --text "नमस्ते दोस्तों" --out work\vo.wav
+```
+
+## How it works
+
+```
+input\clip.mp4
+  └─ prep    Whisper (word timestamps) + YuNet face track + automatic first cut   → work\clip\
+  └─ edit    you (dashboard) or Claude (CLAUDE.md playbook) write edit_*.json plans
+  └─ render  FFmpeg: frame-accurate cuts, 9:16 reframe, zooms, libass captions/graphics,
+             audio clean-up + ducking + loudnorm, NVENC encode                      → output\
+```
+
+| Folder | What |
+|---|---|
+| `studio/` | Dashboard — FastAPI server (`server.py`) + React UI (`web/`) |
+| `pipeline/` | Transcription, auto-edit, reframe, captions, render, voice, music/SFX synth, map data |
+| `motion/` | Remotion motion-graphics projects (`src/examples`, `src/shared`, `src/maps`; your own work in `src/private`, gitignored) |
+| `.claude/` | Claude Code slash commands + UI design skills |
+| `CLAUDE.md` | The editing playbook Claude follows |
+
+## Privacy & responsible use
+
+- Everything runs locally. The only network calls after setup are the ones Claude Code makes to Anthropic
+  when *you* ask Claude to edit.
+- `input/`, `output/`, `work/`, `voices/`, `brand/`, `models/` are gitignored — your media and tokens never get committed.
+- Clone only **your own** voice, or a voice whose owner explicitly agreed. Don't impersonate anyone.
+
+## License
+
+FreeFrame Studio code: [MIT](LICENSE). Models, fonts and libraries are downloaded from their authors and keep
+their own licenses — see [THIRD_PARTY.md](THIRD_PARTY.md). Note that **Remotion** (used only for the
+motion-graphics ads in `motion/`) is free for individuals and companies of up to 3 people; larger companies
+need a Remotion company license.
+
+Built with Claude Code.
