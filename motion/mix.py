@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parent.parent
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--video", required=True)
-    ap.add_argument("--vo")
+    ap.add_argument("--vo", help="voiceover; assumed already polished by pipeline/voice_polish.py")
+    ap.add_argument("--vo-raw", action="store_true", help="VO is unprocessed: apply a basic clean-up chain here")
     ap.add_argument("--music")
     ap.add_argument("--music-volume", type=float, default=0.5)
     ap.add_argument("--sfx", nargs="*", default=[])
@@ -29,8 +30,9 @@ def main():
     n = 1
     if a.vo:
         inputs += ["-i", a.vo]
-        fc.append(f"[{n}:a]aresample=48000,pan=stereo|c0=c0|c1=c0,highpass=f=80,equalizer=f=3500:t=q:w=1.2:g=2,"
-                  "acompressor=threshold=-20dB:ratio=3.5:attack=5:release=110:makeup=3,loudnorm=I=-15:TP=-2[vo]")
+        chain = ("highpass=f=80,equalizer=f=3500:t=q:w=1.2:g=2,acompressor=threshold=-20dB:ratio=3.5:attack=5:release=110:makeup=3,"
+                 if a.vo_raw else "")
+        fc.append(f"[{n}:a]aresample=48000:resampler=soxr,pan=stereo|c0=c0|c1=c0,{chain}loudnorm=I=-15:TP=-2[vo]")
         fc.append("[vo]asplit=2[vo1][vokey]")
         mix.append("[vo1]")
         n += 1

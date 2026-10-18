@@ -54,7 +54,7 @@ def pick_ref(name, lang):
     raise FileNotFoundError(f"No reference clip for voice '{name}'. Run: voice.py enroll --name {name} ...")
 
 
-def say(name, lang, text, out, exaggeration=0.5, cfg_weight=0.5, speed=1.0):
+def say(name, lang, text, out, exaggeration=0.5, cfg_weight=0.5, speed=1.0, polish="ad"):
     """text may be one string, or a list of strings -> out_01.wav, out_02.wav ... (one model load)."""
     engine = ENGINE[lang]
     ref, ref_lang = pick_ref(name, lang)
@@ -84,6 +84,14 @@ def say(name, lang, text, out, exaggeration=0.5, cfg_weight=0.5, speed=1.0):
     if engine == "indicf5":
         for it in items:
             trim_leading_leak(it["out"], it["text"], lang)
+    if polish:
+        # Studio chain (soxr 48 kHz, EQ, de-ess, air, compression, room, -16 LUFS); raw take kept as *_raw.wav
+        from voice_polish import polish as _polish
+        for it in items:
+            o = Path(it["out"])
+            raw = o.with_name(f"{o.stem}_raw{o.suffix}")
+            o.replace(raw)
+            _polish(raw, o, preset=polish)
     print(f"Saved {out}")
     return out
 
@@ -133,6 +141,8 @@ if __name__ == "__main__":
     s.add_argument("--exaggeration", type=float, default=0.5, help="Chatterbox emotion 0.25-1.0")
     s.add_argument("--speed", type=float, default=1.0, help="IndicF5 pace, e.g. 0.9 slower / 1.1 faster")
     s.add_argument("--lines", action="store_true", help="with --script: one output file per non-empty line")
+    s.add_argument("--polish", default="ad", choices=["ad", "narration", "podcast", "none"],
+                   help="studio polish preset applied to the output (default ad; none = raw TTS)")
     a = ap.parse_args()
     if a.cmd == "enroll":
         enroll(a.name, a.file, a.lang, a.start, a.length)
@@ -140,4 +150,4 @@ if __name__ == "__main__":
         text = a.text or Path(a.script).read_text(encoding="utf-8")
         if a.lines:
             text = [l.strip() for l in text.splitlines() if l.strip()]
-        say(a.name, a.lang, text, a.out, a.exaggeration, speed=a.speed)
+        say(a.name, a.lang, text, a.out, a.exaggeration, speed=a.speed, polish=None if a.polish == "none" else a.polish)

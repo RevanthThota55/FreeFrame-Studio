@@ -73,6 +73,10 @@ Run from the project root with `.\vw.cmd ...` (PowerShell) — it sets HF_HOME a
 - Check Indic transcripts for mis-heard words and fix them in transcript.json `words[].w` before rendering.
 
 ## Motion-graphics ads (no footage) — Remotion
+**Always use the `motion-director` skill first** (`.claude/skills/motion-director/`): run
+`pick_style.py history` + `suggest`, pick a style card far from the previous videos, write the big idea + beat map,
+render stills before motion, and `pick_style.py log` the result. Type faces: `motion/src/shared/typefaces.ts` (20 offline
+OFL fonts; specimen = `TypeSpecimen` composition). Never ship two consecutive videos with the same look or signature moves.
 For app/product ads built from a voiceover alone (start from `motion/src/examples/DemoPromo.tsx`):
 1. Generate the voiceover (`vw voice say`), copy it into `motion/public/`.
 2. Transcribe it (`pipeline/transcribe.py <wav> --lang te`) for word timings; for words the ASR misses,
@@ -104,6 +108,9 @@ Remotion 4.0.531 (exact version pinned; free for individuals / companies ≤ 3 p
   Check `voices/me/ref_te.txt` matches the audio exactly — IndicF5 depends on it.
 - `vw voice say --name me --lang hi --text "..." --out work\vo.wav`, or `--script lines.txt --lines` for batches.
 - Add to a plan via `"voiceover": [{"file": "work/vo.wav", "t": 3.0}]`.
+- Every VO gets the studio chain: `vw voice say` applies `pipeline/voice_polish.py` (preset `ad`; `--polish narration|podcast|none`).
+  For hand-assembled VO (multi-take), resample with `voice_polish.resample_48k` (soxr), fade clip edges, then `polish()`.
+  `motion/mix.py` assumes a polished VO (`--vo-raw` to clean up an unprocessed one).
 - Only clone the user's own voice (or voices with explicit permission).
 
 ## Gotchas

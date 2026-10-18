@@ -1,12 +1,38 @@
 {
   "name": "motion",
   "private": true,
-  "scripts": { "studio": "remotion studio src/index.ts", "render": "remotion render src/index.ts" },
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts"
+  },
   "dependencies": {
-    "remotion": "4.0.531",
+    "@fontsource-variable/bricolage-grotesque": "5.3.0",
+    "@fontsource-variable/caveat": "5.3.0",
+    "@fontsource-variable/fraunces": "5.3.0",
+    "@fontsource-variable/geist": "5.3.0",
+    "@fontsource-variable/geist-mono": "5.3.0",
+    "@fontsource-variable/inter-tight": "5.3.0",
+    "@fontsource-variable/jetbrains-mono": "5.3.0",
+    "@fontsource-variable/playfair-display": "5.3.0",
+    "@fontsource-variable/space-grotesk": "5.3.0",
+    "@fontsource-variable/syne": "5.3.0",
+    "@fontsource-variable/unbounded": "5.3.0",
+    "@fontsource/anton": "5.3.0",
+    "@fontsource/archivo-black": "5.3.0",
+    "@fontsource/bebas-neue": "5.3.0",
+    "@fontsource/dm-serif-display": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource/instrument-serif": "5.3.0",
+    "@fontsource/press-start-2p": "5.3.0",
+    "@fontsource/rubik-mono-one": "5.3.0",
+    "@fontsource/vt323": "5.3.0",
     "@remotion/cli": "4.0.531",
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "remotion": "4.0.531"
   },
-  "devDependencies": { "typescript": "5.8.3", "@types/react": "19.1.8" }
+  "devDependencies": {
+    "@types/react": "19.1.8",
+    "typescript": "5.8.3"
+  }
 }
