@@ -84,7 +84,23 @@ the dashboard shows *Claude Code connected* when it's detected.
 > **What gets sent to Anthropic?** Only what Claude reads to do the edit: transcript text, plan JSON, small
 > contact-sheet images when it checks a render. Your video and audio files never leave your PC.
 
-## 4. Your first video in the dashboard
+## 4. Create from a prompt (fastest)
+
+The **Create** page opens first. It works like Higgsfield, but on your own PC:
+
+1. Type what you want: *"Turn my Telugu podcast into 3 punchy reels with bold captions"*.
+2. Click 📎 to attach footage (videos become projects), images (B-roll / logos) or audio (music).
+3. Pick the **mode** (Reel, Podcast → Shorts, YouTube edit, Motion ad, Voiceover), the **language**, the
+   **Claude model** (Opus 5.5 for the best edits, Sonnet 5.5 fast + smart, Haiku 5.5 quickest, Fable 5.1 creative)
+   and the **effort** (Fast → Max).
+4. Press **Generate**. You land in a chat: Claude's steps stream on the left, the finished video plays on the right.
+5. Ask for changes in the same chat — *"shorter hook"*, *"hormozi captions"*, *"add an upbeat music bed"*.
+   Every new version appears in the strip under the player.
+
+Presets under the composer (Viral Reel, Podcast → Shorts, Telugu Captions, YouTube Cut, Motion Ad, City Launch
+Map, Voiceover) load a ready-made prompt. Your model/effort choice is remembered.
+
+## 4b. Editing by hand in the dashboard
 
 ```powershell
 cd $env:USERPROFILE\FreeFrame-Studio

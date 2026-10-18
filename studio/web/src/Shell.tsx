@@ -1,14 +1,15 @@
 import { AnimatePresence, motion } from "motion/react";
 import clsx from "clsx";
-import { Clapperboard, Cpu, Film, LayoutGrid, Sparkles, X } from "lucide-react";
+import { Clapperboard, Cpu, Film, LayoutGrid, Sparkles, Wand2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, type System } from "./api";
 import { lastLog, useStore, type Route } from "./store";
 import { Logo, Spinner } from "./ui";
 
 const NAV: { page: Route["page"]; label: string; icon: typeof Film }[] = [
+  { page: "create", label: "Create", icon: Wand2 },
   { page: "home", label: "Projects", icon: LayoutGrid },
-  { page: "renders", label: "Renders", icon: Film },
+  { page: "renders", label: "Library", icon: Film },
   { page: "system", label: "System", icon: Cpu },
 ];
 
@@ -24,61 +25,48 @@ export function useSystem(poll = 4000) {
   return sys;
 }
 
-export function Sidebar() {
+export function TopBar() {
   const route = useStore((s) => s.route);
   const go = useStore((s) => s.go);
   const sys = useSystem();
-  const active = route.page === "project" ? "home" : route.page;
+  const active = route.page === "project" ? "home" : route.page === "session" ? "create" : route.page;
   const vram = sys?.gpu ? sys.gpu.mem_used / sys.gpu.mem_total : 0;
 
   return (
-    <aside className="relative z-10 flex w-[232px] shrink-0 flex-col border-r border-line bg-base/80 px-3 py-4">
-      <button onClick={() => go({ page: "home" })} className="press mb-7 flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-left">
+    <header className="relative z-20 flex h-[60px] shrink-0 items-center gap-6 border-b border-line bg-ink/70 px-5 backdrop-blur-xl">
+      <button onClick={() => go({ page: "create" })} className="press flex items-center gap-2.5">
         <Logo size={30} />
-        <span className="leading-tight">
-          <span className="block font-display text-[15px] font-bold tracking-[-0.01em]">FreeFrame</span>
-          <span className="block text-[11px] font-medium uppercase tracking-[0.18em] text-mute">Studio</span>
-        </span>
+        <span className="font-display text-[16px] font-bold tracking-[-0.01em]">FreeFrame<span className="ml-1 font-medium text-mute">Studio</span></span>
       </button>
-
-      <nav className="flex flex-col gap-0.5">
+      <nav className="flex items-center gap-1">
         {NAV.map(({ page, label, icon: Icon }) => (
-          <button
-            key={page}
-            onClick={() => go({ page } as Route)}
-            className={clsx("press relative flex h-10 items-center gap-3 rounded-[11px] px-3 text-[14px] font-medium transition-colors", active === page ? "text-fg" : "text-mute hover:text-dim")}
-          >
+          <button key={page} onClick={() => go({ page } as Route)}
+            className={clsx("press relative flex h-9 items-center gap-2 rounded-full px-3.5 text-[13.5px] font-medium transition-colors", active === page ? "text-fg" : "text-mute hover:text-dim")}>
             {active === page && (
-              <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-[11px] bg-white/[.06] shadow-[0_0_0_1px_var(--color-line)]" transition={{ type: "spring", duration: 0.4, bounce: 0.15 }} />
+              <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-white/[.08] shadow-[0_0_0_1px_var(--color-line)]" transition={{ type: "spring", duration: 0.4, bounce: 0.15 }} />
             )}
-            <Icon size={17} className={clsx("relative", active === page && "text-marigold")} />
+            <Icon size={15} className={clsx("relative", active === page && "text-marigold")} />
             <span className="relative">{label}</span>
           </button>
         ))}
       </nav>
-
-      <div className="mt-auto flex flex-col gap-2">
-        <div className="rounded-2xl bg-white/[.025] p-3 shadow-[0_0_0_1px_var(--color-line)]">
-          <div className="mb-2 flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.14em] text-mute">
-            <span>GPU</span>
-            <span className="tnum font-mono normal-case tracking-normal">{sys?.gpu ? `${sys.gpu.temp}°C` : "—"}</span>
-          </div>
-          <div className="truncate text-[12px] text-dim">{sys?.gpu?.name.replace("NVIDIA GeForce ", "") ?? "No NVIDIA GPU"}</div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[.06]">
-            <div className="h-full origin-left rounded-full bg-gradient-to-r from-peacock to-marigold transition-transform duration-700" style={{ transform: `scaleX(${vram})`, transitionTimingFunction: "var(--ease-out)" }} />
-          </div>
-          <div className="mt-1.5 flex justify-between font-mono text-[11px] text-mute tnum">
-            <span>VRAM</span>
-            <span>{sys?.gpu ? `${(sys.gpu.mem_used / 1024).toFixed(1)} / ${(sys.gpu.mem_total / 1024).toFixed(0)} GB` : ""}</span>
-          </div>
-        </div>
-        <div className="flex items-center gap-2 rounded-2xl bg-white/[.025] px-3 py-2.5 text-[12px] shadow-[0_0_0_1px_var(--color-line)]">
-          <span className={clsx("h-2 w-2 rounded-full", sys?.claude ? "bg-peacock shadow-[0_0_10px_var(--color-peacock)]" : "bg-rose")} />
-          <span className="text-dim">{sys?.claude ? "Claude Code connected" : sys ? "Claude Code not found" : "Checking…"}</span>
-        </div>
-        <div className="px-2 pt-1 text-[11px] text-mute">100% offline · ₹0 per video</div>
+      <div className="ml-auto flex items-center gap-2">
+        <button onClick={() => go({ page: "system" })} title={sys?.gpu ? `${sys.gpu.name} · ${sys.gpu.temp}°C` : "GPU"}
+          className="press flex h-9 items-center gap-2.5 rounded-full bg-white/[.04] px-3.5 text-[12px] shadow-[0_0_0_1px_var(--color-line)] hover:bg-white/[.07]">
+          <span className="text-dim">{sys?.gpu?.name.replace("NVIDIA GeForce ", "") ?? "GPU"}</span>
+          <span className="h-1.5 w-14 overflow-hidden rounded-full bg-white/[.08]">
+            <span className="block h-full origin-left rounded-full bg-gradient-to-r from-peacock to-marigold transition-transform duration-700" style={{ transform: `scaleX(${vram})`, transitionTimingFunction: "var(--ease-out)" }} />
+          </span>
+          <span className="font-mono text-mute tnum">{sys?.gpu ? `${(sys.gpu.mem_used / 1024).toFixed(1)}G` : ""}</span>
+        </button>
+        <button onClick={() => go({ page: "system" })}
+          className="press flex h-9 items-center gap-2 rounded-full bg-white/[.04] px-3.5 text-[12px] shadow-[0_0_0_1px_var(--color-line)] hover:bg-white/[.07]">
+          <span className={clsx("h-2 w-2 rounded-full", sys?.claude ? "bg-peacock shadow-[0_0_10px_var(--color-peacock)]" : sys ? "bg-rose" : "bg-mute")} />
+          <span className="text-dim">{sys?.claude ? "Claude connected" : sys ? "Claude not found" : "Checking"}</span>
+        </button>
+        <span className="hidden rounded-full bg-marigold/10 px-3 py-1.5 text-[12px] font-semibold text-marigold-hi shadow-[0_0_0_1px_rgb(255_138_31/.3)] xl:inline">₹0 · unlimited</span>
       </div>
-    </aside>
+    </header>
   );
 }
 
@@ -89,7 +77,7 @@ export function JobDock() {
   const jobs = useStore((s) => s.jobs);
   const events = useStore((s) => s.events);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
-  const onProject = useStore((s) => s.route.page === "project");
+  const onProject = useStore((s) => s.route.page === "project" || s.route.page === "session");
   const list = Object.values(jobs)
     .filter((j) => !hidden.has(j.id) && !(onProject && j.kind === "claude") && (j.status === "queued" || j.status === "running" || j.status === "cancelling"))
     .sort((a, b) => a.created - b.created);

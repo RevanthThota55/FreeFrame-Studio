@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { toast } from "sonner";
 import { api, type JobEvent, type JobInfo } from "./api";
 
-export type Route = { page: "home" } | { page: "project"; id: string } | { page: "renders" } | { page: "system" };
+export type Route = { page: "create" } | { page: "session"; id: string } | { page: "home" } | { page: "project"; id: string } | { page: "renders" } | { page: "system" };
 
 type Listener = (job: JobInfo) => void;
 
@@ -19,10 +19,14 @@ interface State {
 const routeFromHash = (): Route => {
   const h = location.hash.slice(2);
   if (h.startsWith("project/")) return { page: "project", id: decodeURIComponent(h.slice(8)) };
+  if (h.startsWith("s/")) return { page: "session", id: decodeURIComponent(h.slice(2)) };
   if (h === "renders" || h === "system") return { page: h };
-  return { page: "home" };
+  if (h === "projects") return { page: "home" };
+  return { page: "create" };
 };
-const hashFor = (r: Route) => (r.page === "project" ? `#/project/${encodeURIComponent(r.id)}` : r.page === "home" ? "#/" : `#/${r.page}`);
+const hashFor = (r: Route) =>
+  r.page === "project" ? `#/project/${encodeURIComponent(r.id)}` : r.page === "session" ? `#/s/${encodeURIComponent(r.id)}`
+  : r.page === "create" ? "#/" : r.page === "home" ? "#/projects" : `#/${r.page}`;
 
 export const useStore = create<State>((set, get) => ({
   route: routeFromHash(),

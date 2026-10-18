@@ -86,3 +86,39 @@ export const LANG_META: Record<Lang, { name: string; native: string; glyph: stri
   hi: { name: "Hindi", native: "हिन्दी", glyph: "अ" },
   te: { name: "Telugu", native: "తెలుగు", glyph: "అ" },
 };
+
+// ---------------------------------------------------------------- Create sessions
+export type Mode = "reel" | "youtube" | "shorts" | "ad" | "voice";
+export interface ModelInfo { id: string; name: string; tag: string; default?: boolean }
+export interface Attachment { kind: "video" | "image" | "audio"; path: string; file: string; thumb?: string; duration?: number }
+export interface Output { name: string; url: string }
+export interface Turn {
+  prompt: string; job_id: string; model: string | null; effort: string | null; created: number;
+  status: JobInfo["status"]; outputs: Output[]; events: JobEvent[]; result?: { text: string; turns: number; duration_ms: number; is_error: boolean } | null;
+}
+export interface Session {
+  id: string; title: string; mode: Mode; lang: Lang | null; model: string | null; effort: string | null;
+  attachments: Attachment[]; project: string | null; created: number; updated: number; claude_session_id: string | null; turns: Turn[];
+}
+export interface SessionSummary { id: string; title: string; mode: Mode; lang: Lang | null; model: string | null; created: number; updated: number; turns: number; outputs: Output[]; running: boolean }
+
+export const studio = {
+  models: () => req<{ models: ModelInfo[]; efforts: string[] }>("GET", "/api/models"),
+  sessions: () => req<SessionSummary[]>("GET", "/api/sessions"),
+  session: (id: string) => req<Session>("GET", `/api/sessions/${id}`),
+  start: (b: { prompt: string; mode: Mode; lang: Lang | null; model: string; effort: string; attachments: Attachment[] }) =>
+    req<{ session: Session; job: JobInfo }>("POST", "/api/sessions", b),
+  send: (id: string, b: { prompt: string; model: string; effort: string }) => req<{ session: Session; job: JobInfo }>("POST", `/api/sessions/${id}/messages`, b),
+  remove: (id: string) => req("DELETE", `/api/sessions/${id}`),
+  upload: (file: File, onProgress: (f: number) => void) =>
+    new Promise<Attachment & Partial<Project>>((resolve, reject) => {
+      const x = new XMLHttpRequest();
+      const fd = new FormData();
+      fd.append("file", file);
+      x.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
+      x.onload = () => (x.status < 300 ? resolve(JSON.parse(x.responseText)) : reject(new Error(x.responseText)));
+      x.onerror = () => reject(new Error("upload failed"));
+      x.open("POST", "/api/upload");
+      x.send(fd);
+    }),
+};

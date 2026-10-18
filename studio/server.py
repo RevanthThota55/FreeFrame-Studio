@@ -31,7 +31,7 @@ if not PY.exists():
 VIDEO_EXT = {".mp4", ".mov", ".mkv", ".webm", ".m4v"}
 LANGS = {"en": "English", "hi": "हिन्दी", "te": "తెలుగు"}
 CAPTION_STYLES = ["bold_pop", "hormozi", "clean", "minimal"]
-MEDIA_ROOTS = {"input": INPUT, "output": OUTPUT, "work": WORK}
+MEDIA_ROOTS = {"input": INPUT, "output": OUTPUT, "work": WORK, "broll": ROOT / "broll", "music": ROOT / "music"}
 
 app = FastAPI(title="FreeFrame Studio")
 
@@ -288,21 +288,30 @@ def project_thumb(pid: str):
     return FileResponse(thumb_for(src, WORK / pid / "thumb.jpg"), headers={"Cache-Control": "max-age=60"})
 
 
+IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".svg"}
+AUDIO_EXT = {".wav", ".mp3", ".m4a", ".flac", ".ogg"}
+
+
 @app.post("/api/upload")
 async def upload(file: UploadFile):
+    """Videos go to input/ (they become projects), images to broll/, audio to music/."""
     name = Path(file.filename or "clip.mp4").name
-    if Path(name).suffix.lower() not in VIDEO_EXT:
+    ext = Path(name).suffix.lower()
+    folder = INPUT if ext in VIDEO_EXT else ROOT / "broll" if ext in IMAGE_EXT else ROOT / "music" if ext in AUDIO_EXT else None
+    if folder is None:
         raise HTTPException(400, "unsupported file type")
-    stem, ext = Path(name).stem.replace(" ", "_"), Path(name).suffix.lower()
-    dest, k = INPUT / f"{stem}{ext}", 1
+    stem = Path(name).stem.replace(" ", "_")
+    dest, k = folder / f"{stem}{ext}", 1
     while dest.exists():
         k += 1
-        dest = INPUT / f"{stem}_{k}{ext}"
-    INPUT.mkdir(exist_ok=True)
+        dest = folder / f"{stem}_{k}{ext}"
+    folder.mkdir(exist_ok=True)
     with open(dest, "wb") as f:
         while chunk := await file.read(1 << 20):
             f.write(chunk)
-    return project_summary(dest)
+    if ext in VIDEO_EXT:
+        return {"kind": "video", "path": rel(dest), **project_summary(dest)}
+    return {"kind": "image" if ext in IMAGE_EXT else "audio", "path": rel(dest), "file": dest.name}
 
 
 @app.post("/api/projects/{pid}/prep")
@@ -460,15 +469,192 @@ async def ask_claude(req: Request):
         raise HTTPException(424, "Claude Code CLI not found. Install it and run `claude` once to sign in.")
     src = source_for(pid)
     text = prompt if body.get("resume") else CLAUDE_BRIEF.format(pid=pid, src=rel(src), prompt=prompt)
+    job = start_claude(pid, prompt[:80], text, body.get("resume"), body.get("model"), body.get("effort"))
+    return job.public()
+
+
+# ---------------------------------------------------------------- Create: chat sessions (Higgsfield-style)
+MODELS = [
+    {"id": "claude-opus-5-5", "name": "Opus 5.5", "tag": "Best edits", "default": True},
+    {"id": "claude-sonnet-5-5", "name": "Sonnet 5.5", "tag": "Fast + smart"},
+    {"id": "claude-haiku-5-5", "name": "Haiku 5.5", "tag": "Quickest"},
+    {"id": "claude-fable-5-1", "name": "Fable 5.1", "tag": "Creative"},
+]
+EFFORTS = ["low", "medium", "high", "xhigh", "max"]
+SESSIONS = WORK / "_studio" / "sessions"
+
+MODE_BRIEFS = {
+    "reel": "Make a vertical 9:16 Reel/Short (15-60 s) following the 'Reels / Shorts' rules in CLAUDE.md: "
+            "strongest line first, hook overlay, callouts every 4-8 s, push on the payoff, progress bar, CTA.",
+    "youtube": "Make a 16:9 YouTube edit following the 'YouTube / podcast' rules in CLAUDE.md, and give chapters.",
+    "shorts": "Find 3-5 self-contained 20-60 s moments and make a separate Reel for each (CLAUDE.md Reels rules).",
+    "ad": "Make a motion-graphics ad with no footage, following 'Motion-graphics ads' in CLAUDE.md: voiceover, "
+          "Remotion scenes in motion/src/private/<name>/ (register in motion/src/private/registry.tsx), music + SFX, final mix.",
+    "voice": "Generate a voiceover with the user's cloned voice (see 'Voice cloning' in CLAUDE.md).",
+}
+
+SESSION_BRIEF = """You are the creative director and editor inside FreeFrame Studio, a local video studio. Follow CLAUDE.md.
+Task type: {mode_brief}
+Spoken / output language: {lang}
+Attached files (paths relative to the project root): {attachments}
+Rules:
+- Python: envs/main/Scripts/python.exe pipeline/vw.py <prep|render|auto|voice> ... (run from the project root).
+- A footage project lives in work/<clip>/; save plans as work/<clip>/edit_<name>.json so the dashboard lists them.
+- Make it look premium, never static: use the motion features (auto_zoom jump cuts, push on payoffs, hook, callouts,
+  progress bar, b-roll, SFX on cuts, music bed) and check a contact sheet before you finish.
+- Write every finished video to output/ (mp4). Keep going until the video is rendered; don't stop to ask unless blocked.
+- End with a short summary: what you made, the output file name(s), and a posting caption.
+
+User request:
+{prompt}"""
+
+
+def start_claude(project, title, text, resume=None, model=None, effort=None, on_end=None):
+    cb = claude_bin()
+    if not cb:
+        raise HTTPException(424, "Claude Code CLI not found. Install it and run `claude` once to sign in.")
     cmd = [cb, "-p", text, "--output-format", "stream-json", "--verbose", "--permission-mode", "acceptEdits",
            "--allowedTools", "Read", "Glob", "Grep", "Edit", "Write", "Bash"]
-    if body.get("resume"):
-        cmd += ["--resume", body["resume"]]
-    job = Job("claude", pid, prompt[:80], cmd)
+    if model:
+        cmd += ["--model", model]
+    if effort in EFFORTS:
+        cmd += ["--effort", effort]
+    if resume:
+        cmd += ["--resume", resume]
+    job = Job("claude", project, title, cmd)
     JOBS[job.id] = job
     job.emit("status", status="queued")
-    threading.Thread(target=run_process, args=(job, claude_line), daemon=True).start()
-    return job.public()
+
+    def go():
+        run_process(job, claude_line)
+        if on_end:
+            on_end(job)
+    threading.Thread(target=go, daemon=True).start()
+    return job
+
+
+def output_snapshot():
+    OUTPUT.mkdir(exist_ok=True)
+    return {f.name: f.stat().st_mtime for f in OUTPUT.glob("*.mp4")}
+
+
+def session_path(sid):
+    return SESSIONS / f"{safe_id(sid)}.json"
+
+
+def load_session(sid):
+    p = session_path(sid)
+    if not p.exists():
+        raise HTTPException(404, "no such session")
+    return jload(p)
+
+
+_session_lock = threading.Lock()
+
+
+def run_turn(sess, prompt, model, effort, first):
+    before = output_snapshot()
+    sid = sess["id"]
+    if first:
+        atts = ", ".join(a["path"] for a in sess.get("attachments", [])) or "none"
+        text = SESSION_BRIEF.format(mode_brief=MODE_BRIEFS.get(sess["mode"], MODE_BRIEFS["reel"]),
+                                    lang=LANGS.get(sess.get("lang"), "auto-detect"), attachments=atts, prompt=prompt)
+    else:
+        text = prompt
+
+    def on_end(job):
+        after = output_snapshot()
+        new = sorted((n for n, m in after.items() if before.get(n) != m), key=lambda n: -after[n])
+        with _session_lock:
+            s = jload(session_path(sid))
+            for t in s["turns"]:
+                if t["job_id"] == job.id:
+                    t.update(status=job.status, result=job.result,
+                             outputs=[{"name": Path(n).stem, "url": f"/media/output/{n}"} for n in new],
+                             events=[e for e in job.events if e["type"].startswith("claude_")])
+            s["claude_session_id"] = job.session_id or s.get("claude_session_id")
+            s["updated"] = time.time()
+            jsave(s, session_path(sid))
+
+    project = sess.get("project") or "studio"
+    job = start_claude(project, prompt[:80], text, None if first else sess.get("claude_session_id"), model, effort, on_end)
+    job.session = sid
+    sess["turns"].append({"prompt": prompt, "job_id": job.id, "model": model, "effort": effort,
+                          "created": time.time(), "status": "running", "outputs": [], "events": []})
+    sess["updated"] = time.time()
+    jsave(sess, session_path(sid))
+    return job
+
+
+@app.get("/api/models")
+def models():
+    return {"models": MODELS, "efforts": EFFORTS}
+
+
+@app.get("/api/sessions")
+def list_sessions():
+    SESSIONS.mkdir(parents=True, exist_ok=True)
+    out = []
+    for p in SESSIONS.glob("*.json"):
+        try:
+            s = jload(p)
+        except Exception:
+            continue
+        outs = [o for t in s["turns"] for o in t.get("outputs", [])]
+        out.append({k: s.get(k) for k in ("id", "title", "mode", "lang", "model", "created", "updated")} |
+                   {"turns": len(s["turns"]), "outputs": outs[:4],
+                    "running": any(JOBS.get(t["job_id"]) and JOBS[t["job_id"]].status in ("queued", "running") for t in s["turns"])})
+    return sorted(out, key=lambda s: -(s.get("updated") or 0))
+
+
+@app.get("/api/sessions/{sid}")
+def get_session(sid: str):
+    s = load_session(sid)
+    for t in s["turns"]:
+        j = JOBS.get(t["job_id"])
+        if j and j.status in ("queued", "running", "cancelling"):
+            t["status"] = j.status
+    return s
+
+
+@app.post("/api/sessions")
+async def create_session(req: Request):
+    b = await req.json()
+    prompt = (b.get("prompt") or "").strip()
+    if not prompt:
+        raise HTTPException(400, "empty prompt")
+    atts = b.get("attachments") or []
+    project = next((Path(a["path"]).stem for a in atts if a.get("kind") == "video"), None)
+    sid = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
+    sess = {"id": sid, "title": prompt[:60], "mode": b.get("mode", "reel"), "lang": b.get("lang"),
+            "model": b.get("model"), "effort": b.get("effort"), "attachments": atts, "project": project,
+            "created": time.time(), "updated": time.time(), "claude_session_id": None, "turns": []}
+    SESSIONS.mkdir(parents=True, exist_ok=True)
+    job = run_turn(sess, prompt, sess["model"], sess["effort"], first=True)
+    return {"session": sess, "job": job.public()}
+
+
+@app.post("/api/sessions/{sid}/messages")
+async def session_message(sid: str, req: Request):
+    b = await req.json()
+    prompt = (b.get("prompt") or "").strip()
+    if not prompt:
+        raise HTTPException(400, "empty prompt")
+    sess = load_session(sid)
+    if any(JOBS.get(t["job_id"]) and JOBS[t["job_id"]].status in ("queued", "running") for t in sess["turns"]):
+        raise HTTPException(409, "Claude is still working on the last message")
+    model, effort = b.get("model") or sess.get("model"), b.get("effort") or sess.get("effort")
+    sess["model"], sess["effort"] = model, effort
+    job = run_turn(sess, prompt, model, effort, first=not sess.get("claude_session_id"))
+    return {"session": sess, "job": job.public()}
+
+
+@app.delete("/api/sessions/{sid}")
+def delete_session(sid: str):
+    p = session_path(sid)
+    if p.exists():
+        p.unlink()
+    return {"ok": True}
 
 
 @app.get("/media/{path:path}")

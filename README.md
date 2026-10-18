@@ -19,9 +19,11 @@ handle Telugu or Hindi properly. FreeFrame Studio runs **entirely on your Window
 
 - 🎙️ **Transcribes every word** with timestamps — Whisper large-v3 for English/Hindi, a Telugu-tuned Whisper for Telugu
 - ✂️ **Edit by editing text** — select words in the transcript, hit *Cut*. Silences, fillers and retakes are removed automatically
+- 💬 **Prompt-to-video** — type what you want, attach footage, pick the **Claude model** (Opus / Sonnet / Haiku / Fable) and effort, hit *Generate*; iterate in a chat
 - 🤖 **Claude as the editor** — describe the edit ("30 s reel, strongest line first") and Claude writes the cut, titles and callouts, then renders and checks it. Uses **your own Claude Code login** (Pro / Max subscription or API key)
 - 📱 **Auto-reframe 16:9 → 9:16** around the speaker's face
 - 🔤 **Animated word-by-word captions** in four styles, with proper Telugu & Devanagari fonts
+- 🎥 **Never-static camera** — every shot drifts, jump cuts snap-punch, colour grade + auto SFX on cuts
 - ✨ **Motion graphics** — hook titles, callouts, lower thirds, CTA, progress bar, punch-in zooms, B-roll, SFX
 - 🔊 **Pro audio** — voice clean-up, music auto-ducked under speech, −14 LUFS for Instagram/YouTube
 - 🗣️ **Voice cloning** of *your* voice (Chatterbox for en/hi, AI4Bharat IndicF5 for te)
@@ -31,7 +33,9 @@ handle Telugu or Hindi properly. FreeFrame Studio runs **entirely on your Window
 Footage, voices and renders never leave your machine. When you use Claude, only transcript text and
 edit plans are sent, through your own Claude Code account.
 
-![Editor](docs/images/editor.png)
+![Prompt-to-video session](docs/images/session.png)
+
+![Transcript editor](docs/images/editor.png)
 
 ## Requirements
 

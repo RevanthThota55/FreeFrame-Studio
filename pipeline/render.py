@@ -21,6 +21,7 @@ Edit plan schema (all times in seconds; "src" = source-video time, "t" = output 
   "broll": [{"file": "broll/gpu.jpg", "src": 30.0, "d": 2.5}],
   "sfx": [{"file": "sfx/whoosh.wav", "t": 0, "volume": 0.6}],
   "progress_bar": true,
+  "motion": {"drift": 0.06, "punch": 0.10, "grade": true, "auto_sfx": true},   # defaults per format; false = static
   "music": {"file": "music/lofi.mp3", "volume": 0.10, "duck": true},
   "audio": {"enhance": true, "lufs": -14},
   "voiceover": [{"file": "work/x/vo.wav", "t": 3.0, "replace": false}]
@@ -66,12 +67,23 @@ def crop_window(info, W, H, cx, cy, zoom):
     return ev(cw), ev(ch), ev(x), ev(y)
 
 
+def motion_cfg(plan, W, H):
+    """Camera/finish defaults: reels get continuous drift + snap punch-ins, YouTube a gentle drift."""
+    m = plan.get("motion", {})
+    if m is False:
+        return {"drift": 0, "punch": 0, "grade": False, "auto_sfx": False}
+    base = ({"drift": 0.06, "punch": 0.10, "grade": True, "auto_sfx": True} if H > W
+            else {"drift": 0.025, "punch": 0.0, "grade": True, "auto_sfx": False})
+    return {**base, **(m if isinstance(m, dict) else {})}
+
+
 def render_segments(plan, info, W, H, fps, tmp):
     src = resolve(plan["source"])
     needs_track = info["width"] / max(info["height"], 1) != W / H or any(
         sg.get("zoom", 1) != 1 for sg in plan["segments"]) or plan.get("auto_zoom", True)
     track = load_or_track(src) if needs_track else {"points": []}
     files, prev_end, flip = [], None, False
+    mo = motion_cfg(plan, W, H)
     for i, sg in enumerate(plan["segments"]):
         dur = sg["e"] - sg["s"]
         if dur <= 0.05:
@@ -86,9 +98,15 @@ def render_segments(plan, info, W, H, fps, tmp):
         cx, cy = face_center(track, sg["s"], sg["e"])
         cw, ch, x, y = crop_window(info, W, H, cx, cy, zoom)
         vf = f"crop={cw}:{ch}:{x}:{y},scale={W}:{H}:flags=lanczos,setsar=1,fps={fps}"
-        if sg.get("push"):
-            k = 0.08 / max(dur, 0.5)
-            vf += (f",scale=w='trunc({W}*(1+{k:.5f}*t)/2)*2':h='trunc({H}*(1+{k:.5f}*t)/2)*2'"
+        # Camera move: never a dead-static frame. Alternate slow push-in / pull-out per shot, a stronger
+        # push on "push" segments, and a quick decaying punch-in when a jump cut lands.
+        drift = 0.10 if sg.get("push") else mo["drift"]
+        punch = mo["punch"] if i > 0 else 0
+        if drift or punch:
+            inward = sg.get("push") or i % 2 == 0
+            a, b = (0.0, drift / max(dur, 0.5)) if inward else (drift, -drift / max(dur, 0.5))
+            z = f"(1+{a:.4f}+{b:.5f}*t+{punch:.3f}*pow(max(0,1-t/0.28),2))"  # quoted below: commas are safe
+            vf += (f",scale=w='trunc({W}*{z}/2)*2':h='trunc({H}*{z}/2)*2'"
                    f":eval=frame:flags=bicubic,crop={W}:{H}")
         af = f"afade=t=in:d=0.012,afade=t=out:st={max(dur - 0.012, 0):.3f}:d=0.012"
         out = tmp / f"seg_{i:04d}.mkv"
@@ -180,6 +198,12 @@ def render(plan_path):
                   f"format=yuva420p,fade=t=in:st=0:d=0.15:alpha=1,setpts=PTS-STARTPTS+{t0:.3f}/TB[b{n}]")
         fc.append(f"{vlabel}[b{n}]overlay=0:0:eof_action=pass:enable='between(t,{t0:.3f},{t1:.3f})'[v{n}]")
         vlabel, n = f"[v{n}]", n + 1
+    mo = motion_cfg(plan, W, H)
+    if mo["grade"]:
+        # Gentle "finished" look: a little contrast + colour, crisp detail, soft vignette.
+        fc.append(f"{vlabel}eq=contrast=1.06:saturation=1.14:gamma=0.98,unsharp=5:5:0.45:5:5:0,"
+                  f"vignette=angle=PI/7[graded]")
+        vlabel = "[graded]"
     ass_rel = ass.relative_to(ROOT).as_posix()
     fc.append(f"{vlabel}ass='{ass_rel}':fontsdir='fonts'[vout]")
 
@@ -198,7 +222,17 @@ def render(plan_path):
         fc.append(f"[{n}:a]aresample=48000,adelay={ms}|{ms},volume={vo.get('volume', 1.0)}[vo{n}]")
         mix.append(f"[vo{n}]")
         n += 1
-    for fx in [x for x in (to_out_time(s, segs) for s in plan.get("sfx", [])) if x]:
+    auto_fx = []
+    if mo["auto_sfx"]:
+        # Sound design that sells the cuts: soft whoosh into each jump cut, pop under callouts, hit on the hook.
+        sfx_dir = ROOT / "sfx"
+        if (sfx_dir / "whoosh.wav").exists():
+            auto_fx += [{"file": "sfx/whoosh.wav", "t": max(sg["out"] - 0.12, 0), "volume": 0.22} for sg in segs[1:]]
+        if (sfx_dir / "pop.wav").exists():
+            auto_fx += [{"file": "sfx/pop.wav", "t": o["t"], "volume": 0.35} for o in overlays if o["type"] == "callout"]
+        if (sfx_dir / "impact.wav").exists():
+            auto_fx += [{"file": "sfx/impact.wav", "t": max(o["t"], 0), "volume": 0.3} for o in overlays if o["type"] == "hook"]
+    for fx in [x for x in (to_out_time(s, segs) for s in plan.get("sfx", []) + auto_fx) if x]:
         inputs += ["-i", resolve(fx["file"])]
         ms = int(fx["t"] * 1000)
         fc.append(f"[{n}:a]aresample=48000,adelay={ms}|{ms},volume={fx.get('volume', 0.6)}[fx{n}]")

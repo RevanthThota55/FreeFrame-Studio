@@ -82,9 +82,12 @@ def caption_events(words, W, H, lang, style_name="bold_pop"):
                     parts.append(f"{{\\c{hl}{scale}}}{t}{{\\c{WHITE}\\fscx100\\fscy100}}")
                 else:
                     parts.append(t)
-            lead = f"{{\\pos({x},{y})"
             if i == 0 and st["pop"]:
-                lead += "\\fscx75\\fscy75\\t(0,90,\\fscx100\\fscy100)"
+                # Group entrance: rise 24 px with an overshoot scale, so each new line lands with energy.
+                lead = (f"{{\\move({x},{y + 24},{x},{y},0,120)"
+                        "\\fscx70\\fscy70\\t(0,110,\\fscx106\\fscy106)\\t(110,180,\\fscx100\\fscy100)")
+            else:
+                lead = f"{{\\pos({x},{y})"
             events.append((s, e, "Caption", lead + "}" + " ".join(parts)))
     return events
 

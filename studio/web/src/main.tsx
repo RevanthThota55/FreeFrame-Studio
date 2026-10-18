@@ -3,7 +3,9 @@ import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { Toaster } from "sonner";
 import "./index.css";
-import { JobDock, Sidebar } from "./Shell";
+import { JobDock, TopBar } from "./Shell";
+import { Create } from "./pages/Create";
+import { Session } from "./pages/Session";
 import { Home } from "./pages/Home";
 import { Project } from "./pages/Project";
 import { Renders } from "./pages/Renders";
@@ -13,11 +15,11 @@ import { resumeJobs, useStore } from "./store";
 function App() {
   const route = useStore((s) => s.route);
   useEffect(() => { resumeJobs().catch(() => {}); }, []);
-  const key = route.page === "project" ? `project-${route.id}` : route.page;
+  const key = route.page === "project" ? `project-${route.id}` : route.page === "session" ? `s-${route.id}` : route.page;
 
   return (
-    <div className="grain flex h-full">
-      <Sidebar />
+    <div className="grain flex h-full flex-col">
+      <TopBar />
       <main className="relative min-w-0 flex-1 overflow-hidden">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -28,6 +30,8 @@ function App() {
             exit={{ opacity: 0, filter: "blur(4px)", transition: { duration: 0.12 } }}
             transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
           >
+            {route.page === "create" && <Create />}
+            {route.page === "session" && <Session id={route.id} />}
             {route.page === "home" && <Home />}
             {route.page === "project" && <Project id={route.id} />}
             {route.page === "renders" && <Renders />}

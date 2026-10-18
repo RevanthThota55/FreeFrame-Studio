@@ -30,8 +30,12 @@ Run from the project root with `.\vw.cmd ...` (PowerShell) — it sets HF_HOME a
 
 ## FreeFrame Studio dashboard (studio/)
 - `.\vw.cmd studio` → FastAPI (`studio/server.py`) on 127.0.0.1:7878 serving the built React UI (`studio/web/dist`).
-- GPU jobs (prep/render) run one at a time; the Claude tab spawns `claude -p ... --output-format stream-json`
-  with a project brief. Plans must be saved as `work/<clip>/edit_<name>.json` to show up in the UI.
+- **Create** page (Higgsfield-style): prompt composer + mode (reel/shorts/youtube/ad/voice), language, Claude model
+  (`--model`, list in `MODELS` in server.py) and effort (`--effort`). Each prompt starts a chat session saved in
+  `work/_studio/sessions/<id>.json`; follow-ups `--resume` the same Claude session. New/changed mp4s in `output/`
+  during a turn are attached to it automatically — so always write finished videos to `output/`.
+- GPU jobs (prep/render) run one at a time; Claude jobs spawn `claude -p ... --output-format stream-json`.
+  Plans must be saved as `work/<clip>/edit_<name>.json` to show up in the editor.
 - UI design system: "Marigold & Peacock" tokens in `studio/web/src/index.css`; motion follows the
   emil-design-eng skill (ease-out curves, <300ms UI motion, transform/opacity only, press scale .97).
 - After UI changes: `cd studio/web; npm run build` (the server serves dist/).
@@ -50,6 +54,9 @@ Run from the project root with `.\vw.cmd ...` (PowerShell) — it sets HF_HOME a
 - Remove every retake, false start, filler, tangent. Keep sentences tight; jump cuts are fine (auto_zoom alternates framing).
 - `callout` on key words/numbers every ~4–8 s (1 word, use `src` time of that word).
 - `push: true` on the payoff segment. `progress_bar: true`. End with a `cta` (t: -2.5).
+- Never static: render.py's `motion` block (on by default) drifts every shot, snap-punches jump cuts, grades colour
+  and adds whoosh/pop/impact SFX on cuts, callouts and the hook. Tune with `"motion": {"drift": 0.06, "punch": 0.1,
+  "grade": true, "auto_sfx": true}` or `"motion": false` for a locked-off look. Add a music bed (`synth_music.py bed`).
 - Caption style `bold_pop` (or `hormozi` for 2-word hype style).
 - From a long podcast: pick 3–5 self-contained 20–60 s moments with a clear payoff → one plan each
   (`autoedit.py <video> --format reel --range START END` gives a cleaned starting point).
