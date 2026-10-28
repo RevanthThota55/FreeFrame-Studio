@@ -13,6 +13,10 @@ Files in this skill:
 - `pick_style.py`: novelty-scored style picker plus the history ledger (`history.json`).
 - `techniques.md`: the craft vocabulary (transitions, type moves, camera, blur, springs, loops).
 - `audio.md`: music, SFX and **voice polish** standards.
+- `moves.json`, `moves_more.json`, `moves_c.json`: the **motion moves library**: 108 After Effects-grade element
+  animations and seams (AE equivalent + recipe with numbers), 14 concept archetypes and the motion doctrine
+  (vector law at seams, timing caps, overshoot budgets, critic loop). Pick 4–6 signature moves per video from it;
+  Prompt Lab's Moves tab shows each one as a live preview.
 - `references/prompt-motion-index.json`: 235 studied references (title, tags, link, size). Preview
   frames are in `work/_refs/prompt-motion/` (local only; contact sheets in `sheets/`). Refresh with
   `references/refresh_index.py`. Use them for inspiration only: never copy a piece. Take a technique and change

@@ -23,6 +23,8 @@ from fastapi import FastAPI, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
+import promptlab
+
 ROOT = Path(__file__).resolve().parent.parent
 INPUT, WORK, OUTPUT = ROOT / "input", ROOT / "work", ROOT / "output"
 PY = ROOT / "envs" / "main" / "Scripts" / "python.exe"
@@ -31,7 +33,8 @@ if not PY.exists():
 VIDEO_EXT = {".mp4", ".mov", ".mkv", ".webm", ".m4v"}
 LANGS = {"en": "English", "hi": "हिन्दी", "te": "తెలుగు"}
 CAPTION_STYLES = ["bold_pop", "hormozi", "clean", "minimal"]
-MEDIA_ROOTS = {"input": INPUT, "output": OUTPUT, "work": WORK, "broll": ROOT / "broll", "music": ROOT / "music"}
+MEDIA_ROOTS = {"input": INPUT, "output": OUTPUT, "work": WORK, "broll": ROOT / "broll", "music": ROOT / "music",
+               "brand": ROOT / "brand"}
 
 app = FastAPI(title="FreeFrame Studio")
 
@@ -138,6 +141,7 @@ class Job:
         self.status, self.events, self.created = "queued", [], time.time()
         self.started = self.ended = None
         self.result, self.session_id, self.proc = None, None, None
+        self.stdin_text = None  # long prompts go through stdin (Windows caps command lines)
 
     def emit(self, type_, **data):
         self.events.append({"i": len(self.events), "type": type_, "t": time.time(), **data})
@@ -162,9 +166,17 @@ def run_process(job, line_handler=None):
     job.emit("status", status="running")
     try:
         job.proc = subprocess.Popen(job.cmd, cwd=job.cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                    stdin=subprocess.DEVNULL, env=child_env(), text=True, encoding="utf-8",
-                                    errors="replace", bufsize=1,
+                                    stdin=subprocess.PIPE if job.stdin_text else subprocess.DEVNULL, env=child_env(),
+                                    text=True, encoding="utf-8", errors="replace", bufsize=1,
                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        if job.stdin_text:
+            def feed(p=job.proc, text=job.stdin_text):
+                try:
+                    p.stdin.write(text)
+                    p.stdin.close()
+                except OSError:
+                    pass
+            threading.Thread(target=feed, daemon=True).start()
         for line in job.proc.stdout:
             line = line.rstrip("\n")
             if line_handler:
@@ -652,6 +664,190 @@ async def session_message(sid: str, req: Request):
 @app.delete("/api/sessions/{sid}")
 def delete_session(sid: str):
     p = session_path(sid)
+    if p.exists():
+        p.unlink()
+    return {"ok": True}
+
+
+# ---------------------------------------------------------------- Prompt Lab (Prompt Motion-style prompts)
+PROMPT_SYSTEM_FILE = WORK / "_studio" / "promptlab_system.md"
+_prompt_lock = threading.Lock()
+
+
+PROMPT_IDLE_S = 150  # no output at all for this long = stalled (thinking still streams token counts every ~1 s)
+PROMPT_MAX_S = {"low": 240, "medium": 360, "high": 540}
+
+
+def prompt_line(job, line):
+    """Stream Claude's text token by token (--include-partial-messages) so the prompt types itself out.
+    While it thinks, the text is hidden but `system/thinking_tokens` reports a running estimate: pass it on
+    (throttled) so the UI can show progress instead of a frozen spinner."""
+    job.last_activity = time.time()
+    try:
+        ev = json.loads(line)
+    except json.JSONDecodeError:
+        if line.strip():
+            job.emit("log", text=line)
+        return
+    t = ev.get("type")
+    if t == "system" and ev.get("subtype") == "thinking_tokens":
+        if time.time() - job.last_think_emit > 0.8:
+            job.last_think_emit = time.time()
+            job.emit("thinking", tokens=int(ev.get("estimated_tokens") or 0))
+    elif t == "stream_event":
+        e = ev.get("event") or {}
+        if e.get("type") == "content_block_delta":
+            d = e.get("delta") or {}
+            if d.get("type") == "text_delta" and d.get("text"):
+                job.buf.append(d["text"])
+                job.emit("delta", text=d["text"])
+        elif e.get("type") == "content_block_start":
+            kind = (e.get("content_block") or {}).get("type")
+            job.emit("phase", phase="thinking" if kind in ("thinking", "redacted_thinking") else "writing" if kind == "text" else "tool")
+    elif t == "system" and ev.get("subtype") == "init":
+        job.emit("claude_init", model=ev.get("model"), session_id=ev.get("session_id"))
+    elif t == "assistant":
+        for block in ev.get("message", {}).get("content", []):
+            if block.get("type") == "tool_use":
+                inp = block.get("input", {})
+                job.emit("claude_tool", tool=block.get("name"), summary=str(inp.get("file_path") or inp.get("pattern") or "")[:200])
+    elif t == "result":
+        job.on_result(ev)
+
+
+def _thread(tid):
+    try:
+        t = promptlab.load_thread(tid)
+    except ValueError:
+        raise HTTPException(400, "bad id")
+    if not t:
+        raise HTTPException(404, "no such prompt")
+    return t
+
+
+@app.get("/api/promptlab/meta")
+def promptlab_meta():
+    return promptlab.meta()
+
+
+@app.get("/api/promptlab/refs")
+def promptlab_refs(q: str = "", tags: str = ""):
+    return promptlab.similar_refs(q, [t for t in tags.split(",") if t], n=8)
+
+
+@app.post("/api/promptlab/craft")
+async def promptlab_craft(req: Request):
+    """Body: {op: new|refine|variation, thread?, need, template, target, settings, context, draft?, base?,
+    base_concept?, instruction?, model, effort}. Read-only Claude, lean context, prompt via stdin."""
+    b = await req.json()
+    op = b.get("op", "new")
+    if op == "new" and not (b.get("need") or "").strip():
+        raise HTTPException(400, "Describe what you need first")
+    cb = claude_bin()
+    if not cb:
+        raise HTTPException(424, "Claude Code CLI not found. Install it and run `claude` once to sign in.")
+    thread = _thread(b["thread"]) if b.get("thread") else promptlab.new_thread(b)
+    PROMPT_SYSTEM_FILE.parent.mkdir(parents=True, exist_ok=True)
+    PROMPT_SYSTEM_FILE.write_text(promptlab.SYSTEM, encoding="utf-8")
+    cmd = [cb, "-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
+           "--tools", "Read,Glob,Grep", "--strict-mcp-config", "--setting-sources", "project",
+           "--disable-slash-commands", "--no-session-persistence", "--system-prompt-file", str(PROMPT_SYSTEM_FILE)]
+    model, effort = b.get("model"), b.get("effort")
+    if effort in ("xhigh", "max"):  # minutes of thinking for one prompt; "high" already gives the concept depth
+        effort = "high"
+    if model:
+        cmd += ["--model", model]
+    if effort in EFFORTS:
+        cmd += ["--effort", effort]
+    job = Job("prompt", "promptlab", {"refine": "Refine prompt", "variation": "New variation"}.get(op, "Craft prompt"), cmd)
+    job.stdin_text, job.buf = promptlab.build_message(b, thread), []
+
+    def on_result(ev):
+        raw = ev.get("result") or "".join(job.buf)
+        prompt, meta = promptlab.parse(raw)
+        meta = promptlab.audit(prompt, meta, b.get("settings") or {})
+        if not prompt or "<<<PROMPT" not in raw and ev.get("is_error"):
+            job.result = {"is_error": True, "error": (raw or ev.get("subtype") or "Claude returned nothing")[:600]}
+            return
+        with _prompt_lock:
+            t = promptlab.load_thread(thread["id"]) or thread
+            v = promptlab.add_version(t, {"op": op, "instruction": b.get("instruction"), "source": "claude",
+                                          "prompt": prompt, "meta": meta, "model": model, "effort": effort,
+                                          "template": b.get("template"), "target": b.get("target"),
+                                          "settings": b.get("settings"), "cost_usd": ev.get("total_cost_usd"),
+                                          "duration_ms": ev.get("duration_ms")})
+        job.result = {"is_error": False, "thread": thread["id"], "version": v}
+
+    job.on_result = on_result
+    job.last_activity, job.last_think_emit = time.time(), 0.0
+    JOBS[job.id] = job
+    job.emit("status", status="queued")
+    threading.Thread(target=run_process, args=(job, prompt_line), daemon=True).start()
+    threading.Thread(target=prompt_watchdog, args=(job, PROMPT_MAX_S.get(effort, 600)), daemon=True).start()
+    return {"job": job.public(), "thread": thread["id"]}
+
+
+def prompt_watchdog(job, max_s):
+    """Never let a craft spin forever: stop it when Claude goes silent or runs past the effort's time budget."""
+    while job.status in ("queued", "running"):
+        time.sleep(3)
+        if job.status != "running" or not job.proc or job.result:
+            continue
+        idle, total = time.time() - job.last_activity, time.time() - (job.started or time.time())
+        reason = (f"Claude sent nothing for {int(idle)} s, so the run was stopped. Try again, or pick a lower effort."
+                  if idle > PROMPT_IDLE_S else
+                  f"Stopped after {int(total // 60)} min: past the time budget for this effort. Lower the effort and try again."
+                  if total > max_s else None)
+        if reason:
+            job.result = {"is_error": True, "error": reason}
+            job.emit("log", text=reason)
+            if os.name == "nt":
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(job.proc.pid)], capture_output=True)
+            else:
+                job.proc.kill()
+            return
+
+
+@app.post("/api/promptlab/save")
+async def promptlab_save(req: Request):
+    """Save an instant template draft or a hand edit as a version: {thread?, need, template, target, settings, prompt, source}."""
+    b = await req.json()
+    if not (b.get("prompt") or "").strip():
+        raise HTTPException(400, "empty prompt")
+    with _prompt_lock:
+        t = _thread(b["thread"]) if b.get("thread") else promptlab.new_thread(b)
+        v = promptlab.add_version(t, {"op": b.get("op", "template"), "source": b.get("source", "template"),
+                                      "prompt": b["prompt"], "meta": b.get("meta") or {}, "template": b.get("template"),
+                                      "target": b.get("target"), "settings": b.get("settings")})
+    return {"thread": t["id"], "version": v}
+
+
+@app.get("/api/promptlab/library")
+def promptlab_library():
+    return promptlab.library()
+
+
+@app.get("/api/promptlab/library/{tid}")
+def promptlab_get(tid: str):
+    return _thread(tid)
+
+
+@app.patch("/api/promptlab/library/{tid}")
+async def promptlab_patch(tid: str, req: Request):
+    b = await req.json()
+    with _prompt_lock:
+        t = _thread(tid)
+        if "starred" in b:
+            t["starred"] = bool(b["starred"])
+        if (b.get("title") or "").strip():
+            t["title"] = b["title"].strip()[:80]
+        promptlab.save_thread(t)
+    return {"ok": True}
+
+
+@app.delete("/api/promptlab/library/{tid}")
+def promptlab_delete(tid: str):
+    p = promptlab.thread_path(safe_id(tid))
     if p.exists():
         p.unlink()
     return {"ok": True}

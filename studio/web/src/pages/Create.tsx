@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { ArrowRight, Clapperboard, Film, Map as MapIcon, Megaphone, Mic, Play, Scissors, Sparkles, Type } from "lucide-react";
+import { ArrowRight, Clapperboard, Film, Map as MapIcon, Megaphone, Mic, Play, Scissors, Sparkles, Type, Wand2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { api, studio, type Mode, type Render, type SessionSummary } from "../api";
@@ -35,6 +35,15 @@ export function Create() {
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
   const [renders, setRenders] = useState<Render[]>([]);
   const top = useRef<HTMLDivElement>(null);
+  const composerSeed = useStore((s) => s.composerSeed);
+  const setLab = useStore((s) => s.setLab);
+
+  // A prompt sent over from Prompt Lab lands in the composer.
+  useEffect(() => {
+    if (!composerSeed) return;
+    setSeed({ ...composerSeed, n: Date.now() });
+    useStore.getState().seedComposer(null);
+  }, [composerSeed]);
 
   useEffect(() => {
     studio.sessions().then(setSessions).catch(() => {});
@@ -84,6 +93,10 @@ export function Create() {
                 <m.icon size={13} /> {m.label}
               </button>
             ))}
+            <button onClick={() => setLab(true)} title="Craft a Prompt Motion-style prompt you can copy and use anywhere"
+              className="press lab-launch flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium text-fg">
+              <Wand2 size={13} className="text-marigold-hi" /> Prompt Lab
+            </button>
           </div>
         </div>
       </section>

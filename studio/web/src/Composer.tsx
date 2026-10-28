@@ -30,8 +30,8 @@ const pref = {
 };
 
 /** Pill that opens an origin-aware menu (scales from its trigger, 180 ms ease-out). */
-export function PillMenu<T extends string>({ icon, label, value, options, onChange, align = "left", title }: {
-  icon: ReactNode; label: ReactNode; value: T; title: string; align?: "left" | "right";
+export function PillMenu<T extends string>({ icon, label, value, options, onChange, align = "left", side = "top", title, className }: {
+  icon: ReactNode; label: ReactNode; value: T; title: string; align?: "left" | "right"; side?: "top" | "bottom"; className?: string;
   options: { value: T; label: ReactNode; hint?: ReactNode }[]; onChange: (v: T) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -45,10 +45,10 @@ export function PillMenu<T extends string>({ icon, label, value, options, onChan
     return () => { window.removeEventListener("mousedown", close); window.removeEventListener("keydown", esc); };
   }, [open]);
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative" data-menu-open={open || undefined}>
       <button type="button" title={title} onClick={() => setOpen(!open)}
         className={clsx("press flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors",
-          open ? "bg-white/[.12] text-fg" : "bg-white/[.06] text-dim hover:bg-white/[.09] hover:text-fg")}>
+          open ? "bg-white/[.12] text-fg" : "bg-white/[.06] text-dim hover:bg-white/[.09] hover:text-fg", className)}>
         <span className="text-mute">{icon}</span>{label}<ChevronDown size={13} className="text-mute" />
       </button>
       <AnimatePresence>
@@ -58,8 +58,9 @@ export function PillMenu<T extends string>({ icon, label, value, options, onChan
             animate={{ opacity: 1, transform: "scale(1) translateY(0px)" }}
             exit={{ opacity: 0, transform: "scale(0.98)", transition: { duration: 0.12 } }}
             transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-            style={{ transformOrigin: align === "left" ? "bottom left" : "bottom right" }}
-            className={clsx("absolute bottom-[calc(100%+8px)] z-50 min-w-[230px] rounded-2xl bg-[#13131b] p-1.5 shadow-[0_0_0_1px_var(--color-line-strong),0_24px_60px_-12px_rgb(0_0_0/.9)]", align === "left" ? "left-0" : "right-0")}
+            style={{ transformOrigin: `${side === "top" ? "bottom" : "top"} ${align}` }}
+            className={clsx("absolute z-50 max-h-[340px] min-w-[230px] overflow-y-auto rounded-2xl bg-[#13131b] p-1.5 shadow-[0_0_0_1px_var(--color-line-strong),0_24px_60px_-12px_rgb(0_0_0/.9)]",
+              side === "top" ? "bottom-[calc(100%+8px)]" : "top-[calc(100%+8px)]", align === "left" ? "left-0" : "right-0")}
           >
             <div className="px-2.5 pt-1.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-mute">{title}</div>
             {options.map((o) => (

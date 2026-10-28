@@ -31,6 +31,8 @@ export function TopBar() {
   const sys = useSystem();
   const active = route.page === "project" ? "home" : route.page === "session" ? "create" : route.page;
   const vram = sys?.gpu ? sys.gpu.mem_used / sys.gpu.mem_total : 0;
+  const labOpen = useStore((s) => s.labOpen);
+  const setLab = useStore((s) => s.setLab);
 
   return (
     <header className="relative z-20 flex h-[60px] shrink-0 items-center gap-6 border-b border-line bg-ink/70 px-5 backdrop-blur-xl">
@@ -51,6 +53,11 @@ export function TopBar() {
         ))}
       </nav>
       <div className="ml-auto flex items-center gap-2">
+        <button onClick={() => setLab(!labOpen)} title="Prompt Lab: craft a Prompt Motion-style prompt to use anywhere (Alt+P)"
+          className={clsx("press lab-launch flex h-9 items-center gap-2 rounded-full px-3.5 text-[12.5px] font-semibold text-fg", labOpen && "!bg-marigold/25")}>
+          <Wand2 size={14} className="text-marigold-hi" />Prompt Lab
+          <kbd className="hidden rounded-md bg-black/30 px-1.5 py-px font-mono text-[10px] font-medium text-mute lg:inline">Alt P</kbd>
+        </button>
         <button onClick={() => go({ page: "system" })} title={sys?.gpu ? `${sys.gpu.name} · ${sys.gpu.temp}°C` : "GPU"}
           className="press flex h-9 items-center gap-2.5 rounded-full bg-white/[.04] px-3.5 text-[12px] shadow-[0_0_0_1px_var(--color-line)] hover:bg-white/[.07]">
           <span className="text-dim">{sys?.gpu?.name.replace("NVIDIA GeForce ", "") ?? "GPU"}</span>
@@ -70,7 +77,7 @@ export function TopBar() {
   );
 }
 
-const KIND_ICON = { prep: Clapperboard, render: Film, claude: Sparkles };
+const KIND_ICON = { prep: Clapperboard, render: Film, claude: Sparkles, prompt: Wand2 };
 
 /** Bottom-right stack of live jobs. Enters from the same edge it leaves (spatial consistency). */
 export function JobDock() {
@@ -78,12 +85,13 @@ export function JobDock() {
   const events = useStore((s) => s.events);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const onProject = useStore((s) => s.route.page === "project" || s.route.page === "session");
+  const labOpen = useStore((s) => s.labOpen);
   const list = Object.values(jobs)
-    .filter((j) => !hidden.has(j.id) && !(onProject && j.kind === "claude") && (j.status === "queued" || j.status === "running" || j.status === "cancelling"))
+    .filter((j) => !hidden.has(j.id) && j.kind !== "prompt" && !(onProject && j.kind === "claude") && (j.status === "queued" || j.status === "running" || j.status === "cancelling"))
     .sort((a, b) => a.created - b.created);
 
   return (
-    <div className={clsx("pointer-events-none fixed bottom-5 z-40 flex w-[360px] flex-col gap-2", onProject ? "right-[400px] bottom-[150px]" : "right-5")}>
+    <div className={clsx("pointer-events-none fixed bottom-5 z-40 flex w-[360px] flex-col gap-2", labOpen ? "right-[min(660px,calc(100vw-380px))]" : onProject ? "right-[400px] bottom-[150px]" : "right-5")}>
       <AnimatePresence initial={false}>
         {list.map((j) => {
           const Icon = KIND_ICON[j.kind];

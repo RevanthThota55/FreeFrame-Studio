@@ -21,7 +21,7 @@ export interface Plan {
 export interface Render { name: string; url: string; size: number; mtime: number; srt: string | null; thumb: string; duration: number; width: number; height: number }
 
 export interface JobInfo {
-  id: string; kind: "prep" | "render" | "claude"; project: string; title: string;
+  id: string; kind: "prep" | "render" | "claude" | "prompt"; project: string; title: string;
   status: "queued" | "running" | "done" | "failed" | "cancelled" | "cancelling";
   created: number; started: number | null; ended: number | null; result: any; session_id: string | null;
 }
@@ -31,7 +31,10 @@ export type JobEvent =
   | { i: number; type: "claude_init"; model: string; session_id: string }
   | { i: number; type: "claude_text"; text: string }
   | { i: number; type: "claude_tool"; tool: string; summary: string }
-  | { i: number; type: "claude_result"; text: string; cost_usd: number; turns: number; duration_ms: number; is_error: boolean };
+  | { i: number; type: "claude_result"; text: string; cost_usd: number; turns: number; duration_ms: number; is_error: boolean }
+  | { i: number; type: "delta"; text: string }
+  | { i: number; type: "phase"; phase: "thinking" | "writing" | "tool" }
+  | { i: number; type: "thinking"; tokens: number };
 
 export interface System {
   gpu: { name: string; mem_total: number; mem_used: number; temp: number; util: number; driver: string } | null;
@@ -121,4 +124,35 @@ export const studio = {
       x.open("POST", "/api/upload");
       x.send(fd);
     }),
+};
+
+// ---------------------------------------------------------------- Prompt Lab
+export interface LabMeta {
+  styles: { id: string; name: string; best_for: string; palettes: string[][]; faces: Record<string, string>; motion: string }[];
+  history: { project: string; style: string; date: string; transitions?: string }[];
+  typefaces: { key: string; family: string; note: string }[];
+  brands: { id: string; name: string; colors: Record<string, string>; say?: string; notes?: string; logo?: string | null }[];
+  skills: { id: string; description: string }[];
+  refs: { count: number; tags: Record<string, number> };
+  library: number;
+  motion?: import("./promptlab/motion/MovesPane").MotionLib;
+}
+export interface LabPromptMeta { title?: string; concept?: string; style?: string; moves?: string[]; checks?: Record<string, boolean>; what_it_does?: string[]; run_on?: { model?: string; effort?: string }; tags?: string[] }
+export interface LabVersion {
+  n: number; created: number; op: string; instruction?: string | null; source: "claude" | "template" | "edited"; prompt: string; meta: LabPromptMeta;
+  model?: string | null; effort?: string | null; template?: string; target?: string; settings?: Record<string, unknown>; cost_usd?: number | null; duration_ms?: number | null;
+}
+export interface LabThread { id: string; title: string; need: string; template: string; target: string; settings: Record<string, unknown>; created: number; updated: number; starred: boolean; versions: LabVersion[] }
+export interface LabThreadSummary { id: string; title: string; need: string; template: string; target: string; created: number; updated: number; starred: boolean; versions: number; concept?: string; source?: string; preview: string }
+export interface LabRef { url: string; title: string; author: string; tags: string[]; thumb: string | null; size: string }
+
+export const lab = {
+  meta: () => req<LabMeta>("GET", "/api/promptlab/meta"),
+  refs: (q: string, tags: string[]) => req<LabRef[]>("GET", `/api/promptlab/refs?q=${encodeURIComponent(q)}&tags=${encodeURIComponent(tags.join(","))}`),
+  craft: (b: Record<string, unknown>) => req<{ job: JobInfo; thread: string }>("POST", "/api/promptlab/craft", b),
+  save: (b: Record<string, unknown>) => req<{ thread: string; version: LabVersion }>("POST", "/api/promptlab/save", b),
+  library: () => req<LabThreadSummary[]>("GET", "/api/promptlab/library"),
+  thread: (id: string) => req<LabThread>("GET", `/api/promptlab/library/${id}`),
+  patch: (id: string, b: { starred?: boolean; title?: string }) => req("PATCH", `/api/promptlab/library/${id}`, b),
+  remove: (id: string) => req("DELETE", `/api/promptlab/library/${id}`),
 };

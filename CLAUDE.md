@@ -34,6 +34,23 @@ Run from the project root with `.\vw.cmd ...` (PowerShell) — it sets HF_HOME a
   (`--model`, list in `MODELS` in server.py) and effort (`--effort`). Each prompt starts a chat session saved in
   `work/_studio/sessions/<id>.json`; follow-ups `--resume` the same Claude session. New/changed mp4s in `output/`
   during a turn are attached to it automatically — so always write finished videos to `output/`.
+- **Prompt Lab** (TopBar button or Alt+P; `studio/promptlab.py` + `studio/web/src/promptlab/`): writes prompts in the
+  prompt-motion.com format (`<direction> <structure> <build> <gotchas> <start>`, fields in ⟦ ⟧) for Claude Code/HTML,
+  Remotion, three.js, FreeFrame or AI video models. "Instant" fills a template offline (`templates.ts`); "Craft" runs a
+  lean `claude -p` (read-only tools, own system prompt, no MCP/plugins, prompt via stdin) fed with the motion-director
+  skill, style history, brand kits (`brand/<name>/brand.json`), past prompts and the Prompt Motion index.
+  Library: `work/_studio/prompts/<id>.json` (versions per refine/variation).
+  Prompt engineering is evidence-based: `.claude/skills/motion-director/prompting.md` (playbook + 10-point rubric, from
+  Prompt Motion's analysis of 230 real prompts) and `exemplars/*.md` (our own example prompts, 2 matched per craft).
+  Winners say what is ON SCREEN (real material via `<inputs>`), one concept, look, beat timing, one banned line, the
+  ending, and 2-4 idea-specific build tricks; they do NOT micromanage timings. Directed 180-550 words, Freedom 30-80.
+  The Brief's "Real material" section (URL, promise, moments, assets, pasted reference prompt) is the biggest lever.
+  `promptlab.audit()` recounts words server-side (the model's self-check overclaims). prompt-motion.com robots.txt:
+  ai-train=no, so never fine-tune on or bulk-feed their prompts; use them as human reference only.
+  **Moves** tab: 108 After Effects-grade element animations + seams with live canvas previews
+  (`studio/web/src/promptlab/motion/`, data in `.claude/skills/motion-director/moves*.json`: moves, 14 concept
+  archetypes, motion doctrine, sources). Picked moves/concept go into the draft and Craft brief; Craft must write
+  per-scene seams + layer choreography tables. Add a move = JSON entry + a `draw(g, t)` in `previews/*.ts` (same id).
 - GPU jobs (prep/render) run one at a time; Claude jobs spawn `claude -p ... --output-format stream-json`.
   Plans must be saved as `work/<clip>/edit_<name>.json` to show up in the editor.
 - UI design system: "Marigold & Peacock" tokens in `studio/web/src/index.css`; motion follows the

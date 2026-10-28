@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { Toaster } from "sonner";
 import "./index.css";
 import { JobDock, TopBar } from "./Shell";
+import { PromptLab } from "./promptlab/PromptLab";
 import { Create } from "./pages/Create";
 import { Session } from "./pages/Session";
 import { Home } from "./pages/Home";
@@ -39,6 +40,7 @@ function App() {
           </motion.div>
         </AnimatePresence>
       </main>
+      <PromptLab />
       <JobDock />
       <Toaster theme="dark" position="top-center" toastOptions={{ className: "!bg-panel !border-line !text-fg !rounded-2xl !font-sans" }} />
     </div>

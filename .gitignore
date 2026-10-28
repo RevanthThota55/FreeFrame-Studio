@@ -63,3 +63,7 @@ Thumbs.db
 # motion-director: per-user ledger + scraped third-party index (rebuild with references/refresh_index.py)
 .claude/skills/motion-director/history.json
 .claude/skills/motion-director/references/prompt-motion-index.json
+
+# third-party reference media (downloaded reels/videos for style study) and downloaded toolkits
+reference/
+WeAreNoCode-YouTube-Editor/

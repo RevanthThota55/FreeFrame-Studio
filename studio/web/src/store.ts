@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { toast } from "sonner";
-import { api, type JobEvent, type JobInfo } from "./api";
+import { api, type JobEvent, type JobInfo, type Mode } from "./api";
 
 export type Route = { page: "create" } | { page: "session"; id: string } | { page: "home" } | { page: "project"; id: string } | { page: "renders" } | { page: "system" };
 
@@ -14,6 +14,12 @@ interface State {
   /** bumps whenever any job finishes, so pages can refetch */
   tick: number;
   track: (job: JobInfo, onDone?: Listener) => void;
+  /** Prompt Lab drawer */
+  labOpen: boolean;
+  setLab: (open: boolean) => void;
+  /** a prompt handed to the Create composer from elsewhere (Prompt Lab → "Send to Create") */
+  composerSeed: { prompt: string; mode?: Mode } | null;
+  seedComposer: (seed: { prompt: string; mode?: Mode } | null) => void;
 }
 
 const routeFromHash = (): Route => {
@@ -37,6 +43,10 @@ export const useStore = create<State>((set, get) => ({
   jobs: {},
   events: {},
   tick: 0,
+  labOpen: false,
+  setLab: (labOpen) => set({ labOpen }),
+  composerSeed: null,
+  seedComposer: (composerSeed) => set({ composerSeed }),
   track: (job, onDone) => {
     set((s) => ({ jobs: { ...s.jobs, [job.id]: job }, events: { ...s.events, [job.id]: s.events[job.id] ?? [] } }));
     const es = new EventSource(`/api/jobs/${job.id}/events`);
@@ -77,5 +87,5 @@ export function lastLog(evs?: JobEvent[]) {
 export async function resumeJobs() {
   const js = await api.jobs();
   const { track } = useStore.getState();
-  js.filter((j) => j.status === "queued" || j.status === "running").forEach((j) => track(j));
+  js.filter((j) => j.kind !== "prompt" && (j.status === "queued" || j.status === "running")).forEach((j) => track(j));
 }

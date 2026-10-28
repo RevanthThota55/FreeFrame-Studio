@@ -197,6 +197,18 @@ input, textarea, select { font: inherit; color: inherit; }
 @keyframes gen { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
 .gen-shimmer { background: linear-gradient(180deg, transparent, rgb(255 138 31 / .14), rgb(34 199 181 / .12), transparent); animation: gen 2.4s var(--ease-in-out) infinite; }
 
+/* ---------------------------------------------------------------- Prompt Lab */
+.lab-panel {
+  background: linear-gradient(180deg, rgb(14 14 20 / .94), rgb(9 9 13 / .96));
+  backdrop-filter: blur(24px) saturate(140%);
+  box-shadow: -40px 0 90px -40px rgb(0 0 0 / .9), inset 1px 0 0 rgb(255 255 255 / .03);
+}
+@keyframes caret-blink { 0%, 45% { opacity: 1; } 55%, 100% { opacity: 0; } }
+.caret { animation: caret-blink 1s steps(1) infinite; }
+.lab-launch { background: linear-gradient(100deg, rgb(255 138 31 / .16), rgb(34 199 181 / .12)); box-shadow: 0 0 0 1px rgb(255 193 69 / .28); }
+@media (hover: hover) and (pointer: fine) { .lab-launch:hover { box-shadow: 0 0 0 1px rgb(255 193 69 / .5), 0 6px 20px -8px rgb(255 138 31 / .5); } }
+
 @media (prefers-reduced-motion: reduce) {
+  .caret { animation: none; }
   .composer, .gen-shimmer, .preset-art::before, .preset-art::after { animation: none !important; }
 }
