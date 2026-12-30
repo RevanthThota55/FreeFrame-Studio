@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import clsx from "clsx";
-import { Clapperboard, Cpu, Film, LayoutGrid, Sparkles, Wand2, X } from "lucide-react";
+import { Bookmark, Clapperboard, Cpu, Film, LayoutGrid, Sparkles, Wand2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, type System } from "./api";
 import { lastLog, useStore, type Route } from "./store";
@@ -8,8 +8,10 @@ import { Logo, Spinner } from "./ui";
 
 const NAV: { page: Route["page"]; label: string; icon: typeof Film }[] = [
   { page: "create", label: "Create", icon: Wand2 },
+  { page: "director", label: "Director", icon: Clapperboard },
   { page: "home", label: "Projects", icon: LayoutGrid },
   { page: "renders", label: "Library", icon: Film },
+  { page: "refs", label: "References", icon: Bookmark },
   { page: "system", label: "System", icon: Cpu },
 ];
 
@@ -35,7 +37,7 @@ export function TopBar() {
   const setLab = useStore((s) => s.setLab);
 
   return (
-    <header className="relative z-20 flex h-[60px] shrink-0 items-center gap-6 border-b border-line bg-ink/70 px-5 backdrop-blur-xl">
+    <header className="studio-top relative z-20 flex h-[60px] shrink-0 items-center gap-6 border-b border-line bg-ink/70 px-5 backdrop-blur-xl">
       <button onClick={() => go({ page: "create" })} className="press flex items-center gap-2.5">
         <Logo size={30} />
         <span className="font-display text-[16px] font-bold tracking-[-0.01em]">FreeFrame<span className="ml-1 font-medium text-mute">Studio</span></span>
@@ -77,7 +79,7 @@ export function TopBar() {
   );
 }
 
-const KIND_ICON = { prep: Clapperboard, render: Film, claude: Sparkles, prompt: Wand2 };
+const KIND_ICON = { prep: Clapperboard, render: Film, claude: Sparkles, prompt: Wand2, ref: Bookmark };
 
 /** Bottom-right stack of live jobs. Enters from the same edge it leaves (spatial consistency). */
 export function JobDock() {

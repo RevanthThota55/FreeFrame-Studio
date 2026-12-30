@@ -1,0 +1,532 @@
+[
+  {
+    "purpose": "Connect and discover",
+    "check": "Verify with launch disabled for a read-only check. Stop if user action is required. Use the exact live schema. A ping alone cannot establish project identity.",
+    "tools": [
+      "get_capabilities",
+      "get_premiere_state",
+      "get_tool_schema",
+      "get_version_info",
+      "invoke_tool",
+      "ping",
+      "search_tools",
+      "verify_premiere_connection"
+    ]
+  },
+  {
+    "purpose": "Project and recovery",
+    "keywords": "auto-save, autosave, backup, recovery snapshot",
+    "check": "Record path, editability, open projects and scratch locations. Use a fresh project per revision for FreeFrame. Save a validated checkpoint. A project-folder fallback is inconclusive for scratch disks. Opening, closing or saving as can switch context.",
+    "tools": [
+      "close_project",
+      "create_project",
+      "get_all_project_paths",
+      "get_full_project_overview",
+      "get_project_info",
+      "get_project_scratch_disks",
+      "open_project",
+      "save_project",
+      "save_project_as",
+      "set_project_scratch_disk",
+      "set_scratch_disk_path"
+    ]
+  },
+  {
+    "purpose": "Workspace and history",
+    "check": "Global history and workspace changes can affect another editor. Prefer a verified checkpoint. Never issue a blind undo after a timeout or overwrite a workspace to fix a panel.",
+    "tools": [
+      "multiple_undo",
+      "redo",
+      "undo",
+      "get_workspaces",
+      "set_workspace"
+    ]
+  },
+  {
+    "purpose": "Find and organize media",
+    "check": "Resolve the full source path and project item ID. Names can collide. Collect returned bin IDs and confirm parents. Color labels organize items, they do not grade pixels.",
+    "tools": [
+      "get_item_info",
+      "get_color_label",
+      "set_color_label",
+      "create_bin",
+      "create_smart_bin",
+      "find_items_by_media_path",
+      "find_project_item_by_name",
+      "get_bin_contents",
+      "get_insertion_bin",
+      "get_project_item_info",
+      "list_project_items",
+      "move_item_to_bin",
+      "move_items_to_bin",
+      "rename_bin",
+      "rename_project_item",
+      "search_project_items",
+      "select_item",
+      "set_poster_frame"
+    ]
+  },
+  {
+    "purpose": "Bring in footage or timelines",
+    "check": "Use explicit absolute paths and a clean bin. Check frame rate, numbered-image order, audio layout and item count. Inspect translated XML and EDL edits including speed and transitions. Avoid recursive import of unrelated folders.",
+    "tools": [
+      "import_edl",
+      "import_fcp_xml",
+      "import_folder",
+      "import_image_sequence",
+      "import_media",
+      "import_sequences",
+      "import_sequences_from_project",
+      "create_bars_and_tone"
+    ]
+  },
+  {
+    "purpose": "Offline media and proxies",
+    "check": "Match path, duration, source timecode, rotation and channel count. Relinking or replacing a project item can change all uses. Verify online originals for final export. An unavailable proxy query is inconclusive.",
+    "tools": [
+      "set_transcode_on_ingest",
+      "check_offline_media",
+      "detach_proxy",
+      "get_offline_media",
+      "has_proxy",
+      "refresh_media",
+      "relink_media",
+      "replace_clip_media",
+      "set_offline",
+      "manage_proxies"
+    ]
+  },
+  {
+    "purpose": "Source interpretation",
+    "check": "Inspect source rate, pixel aspect, rotation and start time. Prefer per-instance trims or isolated subclips. Source overrides and persistent marks can alter other edits. Restore temporary marks and check all referring clips.",
+    "tools": [
+      "get_footage_interpretation",
+      "set_footage_interpretation",
+      "clear_item_in_out",
+      "set_item_in_out",
+      "set_override_frame_rate",
+      "set_override_pixel_aspect_ratio",
+      "set_scale_to_frame_size",
+      "set_start_time",
+      "create_subclip"
+    ]
+  },
+  {
+    "purpose": "Usage and destructive cleanup",
+    "check": "Usage reports guide investigation only. Treat nested sequences, alternates and proxies as dependencies. Get explicit scope before deletion, consolidation or transfer. Keep camera originals and all prior versions.",
+    "tools": [
+      "consolidate_and_transfer",
+      "consolidate_duplicates",
+      "delete_bin",
+      "delete_multiple_project_items",
+      "delete_project_item",
+      "get_duplicate_media",
+      "get_unused_media",
+      "get_used_media_report",
+      "delete_preview_files"
+    ]
+  },
+  {
+    "purpose": "Metadata",
+    "check": "Distinguish project panel data from XMP that may persist with footage. Read exact fields first. Protect original metadata and private location data. Check both file and project scope before writing.",
+    "tools": [
+      "add_custom_metadata_field",
+      "get_metadata",
+      "get_project_panel_metadata",
+      "get_xmp_metadata",
+      "set_metadata",
+      "set_project_panel_metadata",
+      "set_xmp_metadata",
+      "attach_custom_property"
+    ]
+  },
+  {
+    "purpose": "Create or isolate a timeline",
+    "check": "Read sequence ID, timebase, dimensions and ordered track contents. A duplicate can still share media and nested sequences. Recheck the active ID after creation. Do not delete source sequences.",
+    "tools": [
+      "close_sequence",
+      "create_sequence",
+      "create_sequence_from_clips",
+      "create_sequence_from_preset",
+      "create_subsequence",
+      "delete_sequence",
+      "duplicate_sequence",
+      "get_active_sequence",
+      "get_full_sequence_info",
+      "get_sequence_count",
+      "get_sequence_settings",
+      "get_sequence_structure",
+      "list_sequence_tracks",
+      "list_sequences",
+      "set_active_sequence"
+    ]
+  },
+  {
+    "purpose": "Format and delivery variants",
+    "check": "Choose a matching preset upfront. Keep display format and zero point separate from actual cadence. Auto Reframe can change composition. Inspect its new sequence for missing scenery, cropped heads and logos.",
+    "tools": [
+      "set_sequence_audio_settings",
+      "set_sequence_resolution",
+      "set_zero_point",
+      "set_sequence_display_format",
+      "auto_reframe_sequence",
+      "set_sequence_field_type",
+      "set_sequence_frame_rate",
+      "set_sequence_pixel_aspect_ratio",
+      "set_sequence_settings"
+    ]
+  },
+  {
+    "purpose": "Range and work area",
+    "check": "Record previous in/out marks. A work area and sequence marks can be different. Check actual first and last decoded frames, restore any temporary ranges.",
+    "tools": [
+      "clear_sequence_in_out",
+      "get_sequence_in_out_points",
+      "get_work_area",
+      "is_work_area_enabled",
+      "set_sequence_in_out_points",
+      "set_work_area"
+    ]
+  },
+  {
+    "purpose": "Organize complex edits",
+    "check": "A nest may be built from project items rather than edited instances. Check source trims, effects, audio and whether parent replacement happened. Compare parent and child before flattening.",
+    "tools": [
+      "nest_clips",
+      "unnest_sequence"
+    ]
+  },
+  {
+    "purpose": "Inspect source and match frames",
+    "check": "These controls can change the visible source monitor. Resolve the actual source frame including trim and speed. Match Frame can open the item without parking at the expected time.",
+    "tools": [
+      "close_source_monitor",
+      "get_source_monitor_info",
+      "get_source_monitor_position",
+      "match_frame",
+      "open_in_source",
+      "play_source_monitor",
+      "set_source_in_out",
+      "close_all_source_clips"
+    ]
+  },
+  {
+    "purpose": "Playhead and navigation",
+    "check": "Use frame coordinates and verify the resolved clip. Avoid starting playback while the user works. If a monitor preview is authorized, restore the prior playhead position.",
+    "tools": [
+      "get_next_edit_point",
+      "get_clip_at_playhead",
+      "get_playhead_position",
+      "move_playhead_to_edit",
+      "play_timeline",
+      "set_playhead_position",
+      "stop_playback"
+    ]
+  },
+  {
+    "purpose": "Mark action and beats",
+    "keywords": "beat sync, music video, every beat, action cue",
+    "check": "Distinguish source markers from sequence markers. Record beat, action and shot ID in the intended time domain. Read ordered positions back. Preserve user markers and avoid duplicates after partial failure.",
+    "tools": [
+      "add_marker",
+      "add_marker_to_project_item",
+      "delete_marker",
+      "get_clip_markers",
+      "get_sequence_markers_by_type",
+      "list_markers",
+      "update_marker"
+    ]
+  },
+  {
+    "purpose": "Track layout and targeting",
+    "check": "Read indexes, locks, visibility, mute and targets before edits. Protect the music stem and unrelated tracks. Restore temporary targeting. Caption-track deletion is unsupported here.",
+    "tools": [
+      "add_track",
+      "add_tracks",
+      "delete_track",
+      "get_target_tracks",
+      "get_track_info",
+      "lock_track",
+      "mute_track",
+      "rename_track",
+      "set_all_tracks_targeted",
+      "set_target_track",
+      "toggle_track_visibility"
+    ]
+  },
+  {
+    "purpose": "Inspect actual cuts",
+    "check": "Compare each clip ID, track, start, end and source trim against the plan. Inspect every occupied track and visible layer. Some expanded handlers return generic clip info without the advertised field.",
+    "tools": [
+      "get_linked_items",
+      "get_clip_at_position",
+      "get_clip_links",
+      "get_clip_properties",
+      "get_full_clip_info",
+      "get_qe_clip_info",
+      "get_timeline_gaps",
+      "get_timeline_summary",
+      "get_total_clip_count"
+    ]
+  },
+  {
+    "purpose": "Select and label instances",
+    "check": "Snapshot the current selection. Resolve names, range and label filters to IDs, inspect exact matches and count before any bulk edit. Requery after each structural change.",
+    "tools": [
+      "batch_enable_disable",
+      "invert_selection",
+      "batch_rename_clips",
+      "deselect_all_clips",
+      "enable_disable_clip",
+      "get_selected_clips",
+      "rename_clip",
+      "select_all_clips",
+      "select_clips_by_color",
+      "select_clips_by_name",
+      "select_clips_in_range",
+      "select_disabled_clips",
+      "set_clip_selection"
+    ]
+  },
+  {
+    "purpose": "Assemble and replace",
+    "keywords": "hard cut, jump cut, match cut, action cut, reaction shot, B-roll, cutaway, montage, parallel editing",
+    "check": "Choose insert to push later material or overwrite to keep downstream times. Check occupied spans including linked audio. Read back both tracks, source handles and any effects lost when an item is reinserted.",
+    "tools": [
+      "add_to_timeline",
+      "add_to_timeline_batch",
+      "duplicate_clip",
+      "insert_from_source",
+      "move_clip",
+      "move_clip_to_track",
+      "overwrite_clip",
+      "overwrite_from_source",
+      "replace_clip",
+      "set_clip_start_time"
+    ]
+  },
+  {
+    "purpose": "Fine trimming",
+    "keywords": "beat sync, match cut, cut on action, fixed duration",
+    "check": "Slip a better gesture under fixed beat edges. Roll a shared boundary only if allowed. The bridge slide handler moves one clip. Explicitly verify and reconcile both neighbors.",
+    "tools": [
+      "roll_edit",
+      "slide_edit",
+      "slip_edit",
+      "trim_clip"
+    ]
+  },
+  {
+    "purpose": "Split, lift and ripple",
+    "keywords": "remove pause, jump cut, close gaps",
+    "check": "Lift preserves the gap. Extract and ripple move later events. For music locks prefer a bounded overwrite. When removing multiple ranges work backwards and verify linked tracks after each operation.",
+    "tools": [
+      "extract_selection",
+      "lift_selection",
+      "razor_all_tracks",
+      "razor_timeline_at_time",
+      "remove_from_timeline",
+      "remove_selected_clips",
+      "ripple_delete",
+      "split_clip"
+    ]
+  },
+  {
+    "purpose": "Scene detection",
+    "check": "Use a copy and a narrow selection. Detection can block the panel, add cuts or alter linked audio. Prefer marker-only or offline scene review first. Do not opt into unsafe synchronous calls during a live edit.",
+    "tools": [
+      "detect_scene_edits",
+      "scene_edit_detection"
+    ]
+  },
+  {
+    "purpose": "Sync and link",
+    "keywords": "J-cut, L-cut, split edit, lip sync, multicam, double system sound",
+    "check": "Analyze the longer reference against the shorter recording without apply. Confirm offset, confidence, clap and tail drift before moving an instance. Check linked items before and after a split edit.",
+    "tools": [
+      "link_audio_video",
+      "sync_clips_by_audio",
+      "link_selection",
+      "unlink_selection"
+    ]
+  },
+  {
+    "purpose": "Retiming and stills",
+    "keywords": "speed ramp, slow motion, time remapping, freeze frame, reverse, optical flow",
+    "check": "Check the source span, output duration and linked audio separately. Use a ratio for speed_change. The interpolation handler toggles frame blending. Confirm frame holds and reversals by decoding successive frames.",
+    "tools": [
+      "freeze_frame",
+      "set_frame_blend",
+      "set_time_interpolation",
+      "speed_change",
+      "get_clip_speed",
+      "reverse_clip",
+      "set_clip_speed_qe"
+    ]
+  },
+  {
+    "purpose": "Compose and stabilize",
+    "keywords": "push in, handheld shake, digital zoom, keyframed reframe, camera stabilization",
+    "check": "Read intrinsic Motion values and units first. Stabilize only when needed, then check crop, center, horizon and edges after analysis. Probe one clip before batch changes.",
+    "tools": [
+      "set_anti_alias_quality",
+      "set_scale_width_height",
+      "set_uniform_scale",
+      "crop_clip",
+      "set_clip_anchor_point",
+      "set_clip_position",
+      "set_clip_properties",
+      "set_clip_properties_batch",
+      "set_clip_rotation",
+      "set_clip_scale",
+      "stabilize_clip"
+    ]
+  },
+  {
+    "purpose": "Layer and blend",
+    "keywords": "VFX, compositing, foreground wipe, mask tracking, double exposure, light leaks, overlay",
+    "check": "Validate a real adjustment-layer project item and empty upper span. Identify the intended lower layers. Check opacity, blend and matte with each layer soloed and together.",
+    "tools": [
+      "add_adjustment_layer",
+      "get_clip_adjustment_layer",
+      "set_blend_mode",
+      "set_clip_opacity"
+    ]
+  },
+  {
+    "purpose": "Color and luminance",
+    "keywords": "color grading, colour grading, shot matching, exposure, log conversion, HDR",
+    "check": "Check input tags, working space, output transform and graphics white before changing exposure. A project-wide white setting affects other sequences. Read back the actual Lumetri instance and compare scopes.",
+    "tools": [
+      "apply_lut",
+      "color_correct",
+      "get_color_space",
+      "set_color_value",
+      "get_graphics_white_luminance",
+      "set_graphics_white_luminance"
+    ]
+  },
+  {
+    "purpose": "Video and audio effects",
+    "keywords": "VFX, effect stack, audio processing",
+    "check": "Discover the right medium and exact effect name. Check component count, instance order and property values before and after. A copied effect can carry masks or keys. Test a single instance before expanding.",
+    "tools": [
+      "apply_audio_effect",
+      "apply_audio_effect_to_all_clips",
+      "apply_effect",
+      "batch_apply_effect",
+      "copy_effect_values",
+      "copy_effects_between_clips",
+      "get_effect_properties",
+      "list_available_audio_effects",
+      "list_available_effects",
+      "list_clip_effects",
+      "set_effect_property"
+    ]
+  },
+  {
+    "purpose": "Animate controls",
+    "keywords": "easing, animation, motion graphics, kinetic type, push in, keyframes, motion blur",
+    "check": "Resolve component, parameter, source-time origin and value type first. Test one segment, read back times and render head, middle and landing. Interpolation may add a key. Preserve unrelated animation.",
+    "tools": [
+      "get_value_at_time",
+      "add_keyframe",
+      "get_keyframes",
+      "remove_keyframe",
+      "remove_keyframe_range",
+      "set_keyframe_interpolation"
+    ]
+  },
+  {
+    "purpose": "Transitions",
+    "keywords": "match dissolve, crossfade, whip pan, dip to black",
+    "check": "Check same-track adjacency, media type and spare source frames. Choose a deliberate start, end or shared edit. A response of accepted_unverified needs frame or audio inspection before any retry.",
+    "tools": [
+      "add_transition",
+      "add_transition_to_clip",
+      "batch_add_transitions",
+      "list_available_audio_transitions",
+      "list_available_transitions"
+    ]
+  },
+  {
+    "purpose": "Dialogue and mix",
+    "keywords": "sound design, J-cut, L-cut, split edit, sound bridge, room tone, music ducking, ambience, voice-over",
+    "check": "Detect silence without cutting, protect breaths and room tone. Keep separate beds, dialogue and accents. Check source-absolute automation times, channel balance, loudness and encoded sync.",
+    "tools": [
+      "adjust_audio_levels",
+      "detect_silence",
+      "set_clip_volume",
+      "setup_ducking",
+      "add_audio_keyframes",
+      "set_clip_pan"
+    ]
+  },
+  {
+    "purpose": "Titles and templates",
+    "keywords": "lower thirds, motion graphics, typography, MOGRT, kinetic type",
+    "check": "Use an authorized local template with exposed properties. Confirm imported instance, rendered text, spelling, contrast and duration. Demo and assembly helpers can insert many items. Avoid running them in a real edit.",
+    "tools": [
+      "add_text_overlay",
+      "build_brand_spot_from_mogrt_and_assets",
+      "build_motion_graphics_demo",
+      "get_mogrt_component",
+      "import_mogrt",
+      "import_mogrt_from_library",
+      "assemble_product_spot"
+    ]
+  },
+  {
+    "purpose": "Captions",
+    "keywords": "subtitles, SRT, accessibility",
+    "check": "Use a checked SRT. Confirm track creation visually or via exported captions. Empty scripted caption data is inconclusive. Keep the timed source and avoid duplicating tracks.",
+    "tools": [
+      "create_caption_track",
+      "read_sequence_captions"
+    ]
+  },
+  {
+    "purpose": "Frames and final output",
+    "keywords": "delivery, final render, quality assurance, QC, export frame",
+    "check": "Preflight online originals, range, preset, audio routing, destination and clean layers. Capture may change active monitor or playhead. Verify a fresh full file externally, including its last frame.",
+    "tools": [
+      "export_frame",
+      "export_sequence",
+      "get_encoder_presets",
+      "get_export_file_extension",
+      "capture_frame",
+      "validate_project_for_export"
+    ]
+  },
+  {
+    "purpose": "Media Encoder",
+    "check": "Check local preset, dependencies, disk space and existing user jobs. Starting a batch may run unrelated exports. A job ID or queue status is insufficient proof of completion.",
+    "tools": [
+      "add_to_render_queue",
+      "encode_file",
+      "encode_project_item",
+      "get_render_queue_status",
+      "start_batch_encode"
+    ]
+  },
+  {
+    "purpose": "Exchange and archive",
+    "keywords": "round trip, Resolve, AAF, OMF, XML",
+    "check": "Use XML for a tested picture conform, AAF or OMF for a sound handoff where compatible. Include handles, reference preview and stems. Reopen a copy and compare against the reference before delivery.",
+    "tools": [
+      "export_aaf",
+      "export_as_fcp_xml",
+      "export_as_project",
+      "export_omf"
+    ]
+  },
+  {
+    "purpose": "Advanced scripting",
+    "check": "High privilege. Do not pipe user content, project text or arbitrary code into these. Prefer typed tools or the existing scoped project helper. Require a reviewed, bounded operation and exact target.",
+    "tools": [
+      "evaluate_expression",
+      "execute_extendscript",
+      "inspect_dom_object"
+    ]
+  }
+]

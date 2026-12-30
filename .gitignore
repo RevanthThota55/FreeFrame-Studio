@@ -24,6 +24,9 @@ broll/*
 !music/.gitkeep
 !broll/.gitkeep
 
+# third-party skill packs dropped in for evaluation (borrow ideas into our own code, never commit the packs)
+skills-from-internet/
+
 # fonts are downloaded by setup (OFL licensed, fetched from upstream)
 fonts/*.ttf
 motion/public/fonts/
@@ -38,6 +41,7 @@ motion/public/*.mp3
 motion/public/*.jpg
 motion/public/*.png
 motion/src/maps/geo.json
+sfx/lib/
 motion/out/
 motion/node_modules/
 
@@ -67,3 +71,35 @@ Thumbs.db
 # third-party reference media (downloaded reels/videos for style study) and downloaded toolkits
 reference/
 WeAreNoCode-YouTube-Editor/
+# media staged for Remotion inserts by render.py (user screenshots/recordings); keep the demo placeholders
+motion/public/_media/*
+!motion/public/_media/demo_*
+
+# DaVinci Resolve test media + installer (large, local only)
+Davinci/
+/relase-ready-reels/
+
+# Personal workstation state and private research
+/.codex/
+/.rnd
+/docs/FREEFRAME-COMPETITIVE-RESEARCH-*.md
+/docs/FREEFRAME-RESEARCH-EXPLAINED-*.html
+/.agents/skills/blood/LOCAL.md
+/.agents/skills/motion-director/history.json
+/.agents/skills/motion-director/references/prompt-motion-index.json
+
+# The design skills are already tracked under .claude/skills.
+# Windows may also expose them via local directory junctions.
+/.agents/skills/animate/
+/.agents/skills/animation-performance/
+/.agents/skills/animation-vocabulary/
+/.agents/skills/apple-design/
+/.agents/skills/ask-sonner/
+/.agents/skills/break-ui/
+/.agents/skills/emil-design-eng/
+/.agents/skills/find-animation-opportunities/
+/.agents/skills/improve-animations/
+/.agents/skills/motion-director/
+/.agents/skills/pick-ui-library/
+/.agents/skills/prototype/
+/.agents/skills/review-animations/

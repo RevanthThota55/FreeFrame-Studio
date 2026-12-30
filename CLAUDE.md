@@ -1,5 +1,30 @@
 # FreeFrame Studio — editor playbook
 
+Paths below are relative to the project root. Use full absolute paths in user-facing instructions.
+If `work/local-guides/CLAUDE.md` exists, read it for this workstation’s private preferences and examples.
+Keep personal media, credentials, local research and workstation details out of version control.
+
+## How to explain FreeFrame
+
+- Lead with the honest answer in simple, everyday English. Explain new ideas as if teaching a child, while respecting the reader. Use short sentences, small paragraphs and concrete examples from the user’s footage.
+- Keep the technical meaning intact. Explain each necessary technical term when it first appears. Preserve important numbers, units, trade-offs, failures, assumptions, risks and what still needs testing. Use short sections or tables for detail.
+- Separate what we tested, what code or other people claim, what we propose and what remains unknown. Say what a test proves and where its evidence ends.
+
+## Master research for FreeFrame Studio
+
+For product strategy, architecture, priorities and competitive comparisons, use the local master when available at
+`.\docs\FREEFRAME-COMPETITIVE-RESEARCH-2026-12-30.md`.
+Use its feature numbers and benchmark briefs for continuity. Check current code and primary sources before treating a capability as proven. Keep later evidence dated and distinguish proposals from approved work.
+The plain-English companion at `.\docs\FREEFRAME-RESEARCH-EXPLAINED-2026-12-30.html` covers each numbered idea and the 30 December checks.
+
+## Shared project memory
+
+Use Claude-Mem with the explicit project `AI-Video-Workflow` for continuity with Codex.
+Before resuming work, look up relevant prior decisions from both clients and verify the current files.
+After meaningful changes, save the outcome, checks, and unfinished work, identify Claude Code
+as the source, and read the entry back. Report failed saves. Never include credentials,
+private transcripts, or unrelated personal data. Respect requests to skip saving.
+
 Claude is the editor. Local tools do the mechanics; Claude makes the creative decisions by
 reading the transcript and writing `edit.json` plans. Everything runs offline on the user's
 NVIDIA RTX GPU (built on an RTX 5070, 12 GB). No paid APIs, no per-video cost. Languages: English (en), Hindi (hi), Telugu (te).
@@ -13,8 +38,29 @@ input/<clip>.mp4
                                            → work/<clip>/edit_reel.json, edit_youtube.json (auto first cut)
   └─ Claude edits/creates work/<clip>/edit_*.json
   └─ vw render work\<clip>\edit_reel.json  → output/<name>.mp4 (+ .srt)
+  └─ vw qa work\<clip>\edit_reel.json      → PASS/WARN/FAIL checks + work/<clip>/qa_<name>.png frame sheet
+vw ref <url> [<url> ...] [--style nick] [--lang en]
+                                           → reference/[<style>/]<creator>_<id>.mp4 + _hook.png (first 6 s) +
+                                             _sheet.png + .ref.json (cuts, avg shot, wpm with --lang)
+vw style [name]                            → list named editing styles / show one
 ```
 Run from the project root with `.\vw.cmd ...` (PowerShell) — it sets HF_HOME and uses envs\main.
+**Styles + references** (`reference/`, gitignored; Studio → References; Create → style picker): reels the user
+wants their edits to feel like, downloaded with yt-dlp (`vw ref --update` when a site breaks; Instagram profiles
+can't be listed, so paste reel links). A **named style** is `reference/<name>/`: its reels, `style.json` (label,
+summary, aggregate stats, `preset` = plan defaults) and `STYLE.md` (the playbook: hook, pacing, captions, graphics,
+sound, cover, don'ts). When the user says "edit in <name> style": read STYLE.md + the `_hook.png`/`_sheet.png`
+files, put `"style": "<name>"` in the plan (render.py deep-merges the preset under the plan), and follow the playbook.
+**A style is what a creator does repeatedly, so it is never built from one video**: each style holds 5–10 of the
+creator's reels (enforced: `vw ref` stops at 10, the Studio refuses more). Status: `draft` (<5 reels) → `study`
+(5–10 reels, playbook not finalised) → `ready` after `vw style <name> --finalize` (refuses unless 5–10 reels, a
+written STYLE.md and a preset) → `stale` if reels change later. render.py refuses `draft`/`study` styles, and the
+Create picker only lists ready ones. To study a style: look at `_board.png` (one row per reel: hook + arc) and every
+reel's `_hook.png`/`_sheet.png`, compare `.ref.json` stats (shot length, wpm, first-word time), and write STYLE.md
+from what recurs in most reels (state how many reels it was based on; ignore one-offs). Set the preset (captions
+style/accent, motion drift/punch/grade, progress_bar, auto_zoom, music...), then finalise. If the user asks for a
+style that isn't ready, tell them how many more reels it needs instead of guessing it from one video.
+Study technique only: never reuse a reference's footage, branding, layouts or text.
 
 | Job | Tool | Env |
 |---|---|---|
@@ -33,7 +79,9 @@ Run from the project root with `.\vw.cmd ...` (PowerShell) — it sets HF_HOME a
 - **Create** page (Higgsfield-style): prompt composer + mode (reel/shorts/youtube/ad/voice), language, Claude model
   (`--model`, list in `MODELS` in server.py) and effort (`--effort`). Each prompt starts a chat session saved in
   `work/_studio/sessions/<id>.json`; follow-ups `--resume` the same Claude session. New/changed mp4s in `output/`
-  during a turn are attached to it automatically — so always write finished videos to `output/`.
+  during a turn are attached to it automatically — so always write finished videos to `output/`, in a project folder:
+  `output/<project>/`, superseded cuts in `output/<project>/drafts/`.
+  The Studio scans `output/` recursively; never leave files loose at its top level.
 - **Prompt Lab** (TopBar button or Alt+P; `studio/promptlab.py` + `studio/web/src/promptlab/`): writes prompts in the
   prompt-motion.com format (`<direction> <structure> <build> <gotchas> <start>`, fields in ⟦ ⟧) for Claude Code/HTML,
   Remotion, three.js, FreeFrame or AI video models. "Instant" fills a template offline (`templates.ts`); "Craft" runs a
@@ -61,9 +109,22 @@ Run from the project root with `.\vw.cmd ...` (PowerShell) — it sets HF_HOME a
 1. `vw prep` the clip, then read `work/<clip>/transcript.md`.
 2. Decide the cut. Segment times are SOURCE seconds; take them from word timestamps in
    transcript.json (`words[].s/e`) so cuts land between words. Pad ~0.06 s before, ~0.12 s after.
+   Retakes: the LAST full take of each line wins; drop the earlier attempts and repeated words, but keep real
+   ad-libs, and check the script first (an opening repeat like "If I said... If I said..." can be deliberate).
+   Edit the whole clip you were given; if part of it can't be used, say so instead of stopping silently.
 3. Write the plan JSON (schema in the docstring at the top of pipeline/render.py).
-4. Render, then extract a contact sheet to check visually:
-   `ffmpeg -i out.mp4 -vf "fps=1/2,scale=270:480,tile=8x1" -frames:v 1 work\sheet.png`
+4. Render, then `vw qa work\<clip>\edit_<name>.json`. It checks format, loudness (−14 LUFS, TP ≤ −1), keyframes,
+   black frames, cuts inside words, dead air, SFX sync, the reel/YouTube rules below and em/en dashes on screen
+   (exit 1 on FAIL). Fix every FAIL and re-render; judge each WARN. Then LOOK at every frame of
+   `work/<clip>/qa_<name>.png` (frames just after each overlay/insert lands; red = app UI zones):
+   - nothing on the face or mouth, even at the tightest zoom; no text under the red UI zones
+   - captions readable on their background; the key word is clearly the hero
+   - every visual matches the exact words at that moment (numbers, time of day, what is being shown)
+   - frames are varied (no beat looks like the previous one); typography looks human (words never merge,
+     no wide-tracked uppercase labels, even gaps between text, icons and cards)
+   - the last frame is a deliberate ending (CTA, payoff word or clean hold), not a mid-word cut
+   - on-screen language is the one asked for; no invented stats (flag illustrative UI numbers to the user)
+   `vw qa <video.mp4>` checks any file (format, loudness, keyframes, black frames, sheet in work/_qa/).
 5. Report what was cut and why; give the YouTube chapters / caption for posting.
 
 ### Reels / Shorts (format "reel", 1080x1920, 15–60 s)
@@ -72,16 +133,59 @@ Run from the project root with `.\vw.cmd ...` (PowerShell) — it sets HF_HOME a
 - `callout` on key words/numbers every ~4–8 s (1 word, use `src` time of that word).
 - `push: true` on the payoff segment. `progress_bar: true`. End with a `cta` (t: -2.5).
 - Never static: render.py's `motion` block (on by default) drifts every shot, snap-punches jump cuts, grades colour
-  and adds whoosh/pop/impact SFX on cuts, callouts and the hook. Tune with `"motion": {"drift": 0.06, "punch": 0.1,
+  and scores the on-screen moments with SFX (see Sound effects below). Tune with `"motion": {"drift": 0.06, "punch": 0.1,
   "grade": true, "auto_sfx": true}` or `"motion": false` for a locked-off look. Add a music bed (`synth_music.py bed`).
-- Caption style `bold_pop` (or `hormozi` for 2-word hype style).
+- Caption style `bold_pop` (or `hormozi` for 2-word hype style, or `word`: one word at a time, with
+  `"emphasis": ["free", "AI editor", 31.4]` phrases/src times switching to an italic serif in `"accent"`; numbers are
+  emphasised automatically), or `reveal`: 2–4 word phrases revealed word by word in place, `"ink": "auto"` measures the
+  wall behind the caption band and picks dark/light ink, `"y"`, `"over_inserts": {"y": 0.70}` (light ink over
+  full-screen inserts and on segments marked `"ink": "light"`). Colours accept names or `#RRGGBB`.
+  `"accent": "auto"` (and a headline's `"color": "auto"`) measures the room behind the speaker and picks the colour
+  opposite its light (red/orange room → ice cyan, blue/teal → amber or pink, green → violet; deep tones on bright
+  walls); a neutral room keeps the default. A brand kit's colours always win over auto.
+- Screen-first tool reels (the `nick` style): `"layout": {"face_y": 0.74}` frames the speaker low (the wall is
+  extended upward if the footage lacks headroom; per-segment `face_y`/`zoom` for a face-only ending), a `headline`
+  overlay (`"text"` line + italic `"box"` line on the accent box, word-by-word build), and `Window` inserts:
+  real screenshots/recordings (`"file": "broll/<clip>/x.png"`, staged automatically into motion/public/_media/) as
+  floating cards, `layout: "top"` (alpha, above the speaker; drops below a headline automatically) or `"full"` (dark
+  blurred backdrop), with `chrome` browser/terminal/phone, `highlight`, `zoom`, `stat` pill and a `side` card.
+- Explainer/tutorial reels (the step-by-step look): a `chapter` overlay per section (`"step": 2, "of": 4, "label":
+  "Tools"`, optional typed `"text"`; holds until the next chapter), full-screen `inserts` keyed to the words
+  (`Checklist`, `Tree`, `Terminal`, `Timeline`; `Stat` = alpha counter card over the speaker; props = the exported
+  `*Props` types in `motion/src/inserts/*.tsx`; use `{"src": t}` inside props and render.py turns it into insert-local
+  `at`), and one `behind` pattern interrupt (giant word behind the speaker via a MODNet person matte, B&W shot).
+  Inserts render through Remotion (~3 s per insert second, cached in work/<clip>/inserts/); keep `behind` off inserts.
+  Leave the insert's own `step` prop out when a `chapter` overlay is already on screen.
 - From a long podcast: pick 3–5 self-contained 20–60 s moments with a clear payoff → one plan each
   (`autoedit.py <video> --format reel --range START END` gives a cleaned starting point).
+
+### Sound effects (`pipeline/sfx.py`, `vw sfx list|preview|synth|import`)
+- Library `sfx/lib/<category>/` + `library.json` (gitignored, rebuilt by `vw sfx synth`): 20 categories (whoosh, swish,
+  swipe, slide, page, click, tick, pop, blip, ding, error, glitch, digital, hit, clank, riser, drop, type, shutter,
+  coins), many takes each: our own numpy-synth takes (CC0) + CC0 Kenney packs (kenney.nl: Interface Sounds, UI Audio,
+  Impact Sounds, Digital Audio, Casino Audio, RPG Audio). Add any pack: `vw sfx import <zip|dir> --source "Name"
+  --license CC0` (categories guessed from file names; `--cat` forces one). Only royalty-free packs whose license
+  allows use in monetised videos (CC0, Pixabay, Mixkit...); never rip sounds from other creators' videos.
+- `auto_sfx` keys sounds to what happens on screen (`sfx.ROLES`): full-screen insert → whoosh, card over the speaker
+  → swipe, next Window card → slide, stat lands → ding, typed terminal line → keyboard, checklist row → tick, callout
+  → pop, hook → hit, opening headline → soft thump, CTA → ding, jump cut → swish only when the framing visibly changes
+  (zoom/face_y/punch; never under a full-screen insert). Each category deals a different take every time (seeded, so
+  renders stay deterministic) with a little pitch/gain variation, and a take's loudest moment lands on its moment.
+  Never one sound on every cut. Across videos, `sfx/lib/usage.json` logs each video's takes (keyed by output name) and
+  a new video draws the takes the last 6 videos didn't use first (re-renders keep their own takes), so no two videos
+  share the same sounds; the render summary says how many takes were shared. Tune per plan: `"auto_sfx": {"volume": 0.8, "cuts": false, "roles": {"insert":
+  "slide", "headline": false}}`; extra sounds: `"sfx": [{"cat": "riser", "t": 3.5}, {"id": "hit/ff_hit_04", "src": 21}]`.
+- What got placed (role, category, take) is in `work/<clip>/last_render_timeline.json` → `sfx`.
 
 ### YouTube / podcast (format "youtube", 1920x1080)
 - Keep the content; remove dead air (> 0.45 s), fillers, obvious mistakes, long off-topic stretches.
 - `lower_third` for each speaker the first time they talk. Caption style `clean` (or disable captions and upload the .srt).
 - Light `callout`s only for key points; occasional `push` for emphasis. No progress bar.
+- Long-form rhythm: a designed beat every 1–3 sentences, chosen by what the words literally say (key word callout →
+  real UI / the user's own screenshot as a `Window` or B-roll → back to the speaker; nothing real fits → stay on the
+  speaker). `push` only on impact lines, about 4–6 per minute, never every time text appears. A pattern break
+  (chapter, full-screen insert, B-roll, `behind`) every 30–60 s. Prefer real UI over invented cards.
+- Leave the last 20 s free of graphics when the video gets YouTube end screens. `vw qa` warns on both.
 - Produce chapter timestamps (in OUTPUT time — see work/<clip>/last_render_timeline.json) for the description.
 
 ### Language notes
@@ -103,9 +207,12 @@ For app/product ads built from a voiceover alone (start from `motion/src/example
    Show captions only where no on-screen headline already repeats the spoken line.
 4. Meta/Instagram Reels safe zone: keep text/logos between y=270 and y=1248 (top 14%, bottom 35% are UI).
    Fill the bottom with decorative motion (skyline/road) only.
-5. Music + SFX: `pipeline/synth_music.py bed --dur <s> --outro-hit <cta s>` and `... sfx` (original, royalty-free).
+5. Music: `pipeline/synth_music.py bed --dur <s> --outro-hit <cta s>` (original, royalty-free). SFX come from the
+   library (`vw sfx list`; `vw sfx preview whoosh` to audition the takes).
 6. Render muted: `cd motion; npx remotion render src/index.ts <Comp> ..\work\x.mp4 --muted --crf=16`,
-   then mix/mux with `motion/mix.py --video .. --vo .. --music .. --sfx whoosh@4.05:0.5 ..` (VO compress → music sidechain-ducked → SFX on beats →
+   then mix/mux with `motion/mix.py --video .. --vo .. --music .. --sfx whoosh@4.05:0.5 hit@5.1 ..` (a category name = a different take each time,
+   `hit+soft`/`whoosh+heavy` narrows it to tagged takes; or a take id like `hit/ff_hit_04`; `--seed <name>` makes per-platform
+   versions of one video share their sounds) (VO compress → music sidechain-ducked → SFX on beats →
    loudnorm −14 LUFS, TP −2). Check contact sheets; clamp spring overshoot on large translations.
 Remotion 4.0.531 (exact version pinned; free for individuals / companies ≤ 3 people).
 

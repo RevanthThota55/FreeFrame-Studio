@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreeFrame · Screening room</title>
+<style>
+:root{color-scheme:dark;--paper:#f6f5ee;--dim:#a4b4c3;--air:#b5e1fc;--night:#111d27;--rule:#364754}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--paper);font:16px/1.45 'Segoe UI',system-ui,sans-serif}
+header,main{width:min(1120px,92%);margin:auto}
+header{display:flex;align-items:center;gap:15px;padding:19px 0;color:var(--dim);font-size:14px}
+header b{font-size:18px;letter-spacing:-.55px;color:var(--paper)}
+header b:before{content:"";display:inline-block;border:2px solid var(--air);border-inline-width:5px;width:14px;height:13px;margin-right:9px;transform:translateY(2px)}
+header span{margin-right:auto}
+main{display:grid;grid-template-columns:minmax(295px,min(40%,47vh)) 1fr;gap:clamp(26px,5vw,80px);align-items:start;padding:1.5vh 0 6vh}
+aside{position:sticky;top:3vh}
+video{display:block;aspect-ratio:9/16;width:100%;background:#071019;object-fit:contain;border-radius:7px;box-shadow:0 14px 44px #06101c77}
+section{min-width:0;padding-top:1vh}
+h1,h2{font-family:Georgia,serif;line-height:1.08;font-weight:400;letter-spacing:-.035em;margin:0}
+h1{font-size:clamp(36px,4.1vw,64px);text-wrap:balance}
+h2{font-size:clamp(26px,2.4vw,36px);margin:22px 0 6px}
+p{margin:5px 0 15px;color:var(--dim);max-width:55ch}
+button{font:inherit;color:inherit;cursor:pointer;min-height:38px;border:1px solid #526571;border-radius:6px;background:transparent;padding:7px 14px}
+button:hover{background:#223849}
+button:focus-visible,summary:focus-visible{outline:3px solid #f8c487;outline-offset:3px}
+button[aria-pressed=true],.save{background:var(--air);border-color:transparent;color:#0d202d;font-weight:600}
+button.save:hover{background:#d1edff}
+button:disabled{opacity:.57;cursor:default}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin:23px 0 11px}
+nav button{flex:1;white-space:nowrap;min-width:70px}
+#time,small{font:13px/1.6 Consolas,monospace;color:var(--dim)}
+#time{color:var(--air);margin-left:auto}
+.row,footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+footer{margin-top:10px;font-size:14px;color:var(--dim)}
+#filmstrip{display:flex;height:clamp(65px,10vh,116px);gap:3px;margin:9px 0}
+#filmstrip button{min-width:0;padding:0;overflow:hidden;position:relative;border:0;border-radius:3px}
+#filmstrip img{width:100%;height:100%;object-fit:cover;opacity:.65}
+#filmstrip button:hover img,#filmstrip button[aria-pressed=true] img{opacity:1}
+#filmstrip button[aria-pressed=true]:after{content:"";position:absolute;inset:0;border:3px solid var(--air);border-radius:3px}
+#detail{padding:14px 0 0}
+#shot{font-size:20px;font-weight:600}
+#detail p{font-size:15px}
+#detail button{font-size:14px}
+#status{font-size:14px;color:var(--air);min-height:21px;margin:12px 0}
+summary{cursor:pointer;color:var(--air);margin:12px 0}
+#choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#choices img{width:100%;height:115px;object-fit:contain;background:#0b151d}
+#choices p{font-size:14px}
+#choices button{width:100%;padding-inline:4px}
+.line{margin-top:21px;border-top:1px solid var(--rule);padding-top:18px}
+#undo{font-size:14px}
+#hint{font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:760px){
+header{padding:10px 0}header span{display:none}header b{margin-right:auto}main{display:flex;flex-direction:column;gap:9px;padding-top:0}aside{width:min(62vw,28vh);margin:auto;position:static}aside footer{display:none}
+section{width:100%}h1{font-size:31px}nav{margin:13px 0 0}h2{font-size:24px;margin-top:14px}button{padding:7px 10px}#choices{grid-template-columns:1fr}#filmstrip{gap:2px;height:68px}#filmstrip button[aria-pressed=true]:after{border-width:2px}.line{margin-top:12px;padding-top:12px}}
+</style></head>
+<body>
+<header><b>FreeFrame</b><span>Screening room</span><button id="blind" aria-pressed="false">Hide direction</button></header>
+<main>
+<aside><video id="screen" controls preload="metadata" playsinline></video>
+<footer>Switch cuts with 1–4 <small id="time">0.00 / 17.20 s</small></footer>
+</aside>
+<section>
+<h1 id="title"></h1>
+<nav id="tabs" aria-label="Versions"></nav>
+<div id="context"><h2 id="name"></h2><p id="idea"></p></div>
+<div class="row"><button id="save" class="save">Use this direction next time</button><button id="undo" hidden>Undo last choice</button></div>
+<div class="line">
+<div class="row"><b id="count"></b><small id="hint">Select a frame to pause on its cue</small></div>
+<div id="filmstrip" aria-label="Shot timeline"></div>
+<div id="detail">
+<div class="row"><span id="shot"></span><small id="stamp"></small></div>
+<p id="reason"></p>
+<div class="row"><button id="keep">Favour this clip</button><button id="avoid">Avoid this clip</button></div>
+</div>
+<div id="status" role="status"></div>
+<details id="more"><summary>Explore alternatives</summary>
+<p>Choosing a preview favours that recording and avoids the current one in future travel edits. Your films stay unchanged.</p>
+<div id="choices"></div></details>
+</div>
+</section>
+</main>
+<script>
+'use strict';
+const data=/*DATA*/;
+const $=id=>document.getElementById(id),v=$('screen'),live=!!data.token;
+const create=(kind,text)=>{const el=document.createElement(kind);if(text)el.textContent=text;return el};
+const press=(b,x)=>b.setAttribute('aria-pressed',String(!!x));
+let selected=-1,current=-1,blind=false,state={votes:{}},busy=false,request=0;
+const cut=()=>data.cuts[selected], shot=()=>cut().shots[current];
+$('title').textContent=document.title=data.title;
+function update(){
+ if(current<0)return;
+ const vote=state.votes[shot().asset],saved=state.style===cut().style;
+ $('save').hidden=!live||!cut().style;
+ $('save').textContent=saved?'Saved for travel edits':'Use this direction next time';
+ $('save').disabled=busy||saved;
+ $('undo').hidden=!live||!state.last;
+ for(const [id,value] of [['keep',1],['avoid',-1]]){
+  $(id).hidden=!live;$(id).disabled=busy||vote===value;press($(id),vote===value);
+ }
+}
+async function send(action,subject,other){
+ if(busy||!live)return;
+ v.pause();busy=true;update();
+ try{
+ const r=await fetch(action?'/choice':'/state',action?{method:'POST',headers:{'Content-Type':'application/json','X-FreeFrame':data.token},body:JSON.stringify({action,subject,other})}:{});
+ if(!r.ok)throw Error();
+ state=await r.json();
+ if(action)$('status').textContent=action==='undo'?'Last choice undone.':action==='replace'?'Replacement preference saved. The current film stays unchanged.':'Preference saved on this PC.';
+ }catch{$('status').textContent='Could not reach FreeFrame. Reopen the review launcher and try again.'}
+ finally{busy=false;update()}
+}
+function show(i){
+ if(i===current||i<0)return;
+ current=i;
+ const s=shot();
+ Array.from($('filmstrip').children).forEach((b,j)=>press(b,i===j));
+ $('shot').textContent=s.name;
+ $('stamp').textContent='#'+s.num+'  ·  '+(s.start/30).toFixed(2)+'–'+(s.end/30).toFixed(2)+' s';
+ $('reason').textContent=s.description;
+ $('choices').replaceChildren();
+ $('more').hidden=blind||!s.alternatives?.length;
+ for(const alt of s.alternatives||[]){
+  const box=create('div'),im=create('img');im.src=alt.image;im.alt='';
+  const btn=create('button','Prefer #'+alt.num);btn.hidden=!live;
+  btn.onclick=()=>send('replace',s.asset,alt.asset);
+  box.append(im,create('p',alt.description),btn);$('choices').append(box);
+ }
+ update()
+}
+function tick(){
+ const t=v.currentTime,f=Math.min(Math.floor(t*30+.0001),cut().shots.at(-1).end-1);
+ $('time').textContent=t.toFixed(2)+' / '+(cut().shots.at(-1).end/30).toFixed(2)+' s';
+ show(cut().shots.findIndex(s=>s.start<=f&&f<s.end));
+}
+function switchTo(i){
+ if(i===selected||i>=data.cuts.length)return;
+ const key=++request, resume=!v.paused&&!v.ended, t=v.ended?0:v.currentTime;
+ v.pause();selected=i;current=-1;
+ const c=cut();
+ Array.from($('tabs').children).forEach((b,j)=>press(b,i===j));
+ $('name').textContent=c.title;
+ $('idea').textContent=c.idea;
+ $('count').textContent=c.shots.length+' shots';
+ $('filmstrip').replaceChildren();$('more').open=false;
+ c.shots.forEach((s,j)=>{
+  const b=create('button'),im=create('img'); b.title=s.name;b.setAttribute('aria-label','Jump to '+s.name);
+  im.src=s.image;im.alt='';b.style.flexGrow=Math.sqrt(s.end-s.start);b.style.flexBasis=0;
+  b.append(im);b.onclick=()=>{v.pause();v.currentTime=s.cue/30;show(j)};$('filmstrip').append(b);
+ });
+ v.onloadedmetadata=()=>{if(key!==request)return;v.currentTime=Math.min(t,v.duration-.033);if(resume)v.play().catch(()=>{});tick()};
+ v.poster=c.poster;v.src=c.file;
+ show(0)
+}
+data.cuts.forEach((c,i)=>{const b=create('button',c.key);b.onclick=()=>switchTo(i);$('tabs').append(b)});
+v.ontimeupdate=tick;v.onseeked=tick;
+v.onerror=()=>{$('status').textContent='Movie unavailable. Keep the films in their original folders.'};
+$('more').ontoggle=()=>{if($('more').open)v.pause()};
+$('blind').onclick=()=>{blind=!blind;press($('blind'),blind);$('blind').textContent=blind?'Show direction':'Hide direction';
+ for(const id of ['context','detail'])$(id).hidden=blind;
+ $('more').hidden=blind||!shot().alternatives?.length};
+$('save').onclick=()=>send('style',cut().style);
+$('undo').onclick=()=>send('undo',state.last);
+$('keep').onclick=()=>send('keep',shot().asset);
+$('avoid').onclick=()=>send('avoid',shot().asset);
+document.addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.altKey&&!e.metaKey&&/^[1-4]$/.test(e.key))switchTo(+e.key-1)});
+switchTo(0);
+if(live)send();else $('status').textContent=data.offline;
+</script>
+</body></html>

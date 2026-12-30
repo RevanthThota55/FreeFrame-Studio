@@ -1,0 +1,117 @@
+[
+  {
+    "id": "aura",
+    "title": "One look, then the proof",
+    "tags": "aura farm define aura tuff main character gen z entry hero flex",
+    "signal": "observed",
+    "fit": "A confident walk, turn or raised hands. Virlo saw short aura prompts in its 28 Dec sample.",
+    "edit": "Open with an ordinary wide and a very short prompt. Clear it. Let a single confident gesture answer on the drop. Try one outline pulse, then hold the landscape.",
+    "check": "The prompt is the observed format. The outline is a new treatment. If the pose needs explanation, choose a clearer action.",
+    "sources": [
+      "virlo",
+      "mask"
+    ]
+  },
+  {
+    "id": "wrapped",
+    "title": "Travel year in chapters",
+    "tags": "travel wrapped recap year in review 2026 chapter locations montage",
+    "signal": "observed",
+    "fit": "Several locations with genuinely different imagery. Virlo tracked annual travel summaries on 28 Dec.",
+    "edit": "Organise clips by what changed. Try departures, people, then a view you earned. Use one short chapter marker and a new tempo per group. End back at a familiar place.",
+    "check": "Check location names and chronology. Skip unverified numbers and copied branding. Each added shot should show something new.",
+    "sources": [
+      "virlo",
+      "later"
+    ]
+  },
+  {
+    "id": "months",
+    "title": "Quiet year, visual answer",
+    "tags": "anti recap monthly receipts months year end montage denial",
+    "signal": "observed",
+    "fit": "A modest opening and an archive full of ordinary memories. Later documented a month-by-month reversal on 20 Nov.",
+    "edit": "Start on an empty seat or a quiet room. Follow with one distinct moment per verified month. Cut faster in the middle and hold the final memory for two beats.",
+    "check": "Do not invent missing months. Group the memories by feeling or place if timestamps are uncertain.",
+    "sources": [
+      "later"
+    ]
+  },
+  {
+    "id": "question",
+    "title": "One question, many answers",
+    "tags": "recap question answer camera roll drop memories highlight reel",
+    "signal": "observed",
+    "fit": "A surprising range of answers in the archive. Lightreel documented a question opening into a montage in its 19–26 Dec report.",
+    "edit": "Ask an original question such as “Which road would I take twice?” Hold the first road long enough to read. Answer with several different journeys and end on the one that matters most.",
+    "check": "Keep the question legible. Each shot should answer it even with sound off. Remove anything included only for colour.",
+    "sources": [
+      "question"
+    ]
+  },
+  {
+    "id": "then",
+    "title": "Same gesture years apart",
+    "tags": "then now before after younger 2016 old match pose throwback",
+    "signal": "observed",
+    "fit": "Two real shots from different times. Later’s 4 Dec example pairs early and present moments. TikTok recorded a wider nostalgia trend.",
+    "edit": "Match a horizon, raised hand or posture. Hold the older moment, cut to the newer one in the same position and let the new action continue. Carry one real sound across the change.",
+    "check": "Verify the people, dates and permission. If there is no archive match, use two places from this trip without an age claim.",
+    "sources": [
+      "later",
+      "tiktok",
+      "nest"
+    ]
+  },
+  {
+    "id": "reality",
+    "title": "The plan and what happened",
+    "tags": "vision board reality intention result expectations vs reality",
+    "signal": "observed",
+    "fit": "An original plan or destination image alongside what really happened. New Engen listed the comparison on 25 Dec.",
+    "edit": "Show a simple plan, then cut to the real outcome with similar framing. Alternate two or three pairs. Let the last imperfect, funny or beautiful outcome linger.",
+    "check": "Use your own notes or images. Cover private booking details. If there is no evidence of a plan, use an ordinary preparation shot.",
+    "sources": [
+      "nest"
+    ]
+  },
+  {
+    "id": "tiny",
+    "title": "A story in three shots",
+    "tags": "microdrama mini vlog storytelling India plot twist short episode",
+    "signal": "social",
+    "fit": "A goal, obstacle and visible result. Meta India and YouTube both featured short serial storytelling in 2026.",
+    "edit": "Show a consequence first, reveal why it happened, then give the viewer a payoff. For example, wet shoes, a flooded path, then a wide view reached from the other side.",
+    "check": "Do not fabricate a cause with unrelated footage. Finish the small story even if you intend another part.",
+    "sources": [
+      "india",
+      "shorts"
+    ]
+  },
+  {
+    "id": "candid",
+    "title": "Let the outtake win",
+    "tags": "raw unpolished anti edit candid reality phone vlog imperfect behind scenes scenic",
+    "signal": "social",
+    "fit": "A friend laughing, a missed pose or a genuine turn towards the view. Creator discussions in Mumbai highlighted spontaneity.",
+    "edit": "Begin with two polished shots. Drop the typography and effects. Stay on the real reaction and bring its original sound up for a beat before leaving.",
+    "check": "Check consent and private dialogue. If the original sound is unusable, leave the natural timing intact under the music.",
+    "sources": [
+      "real",
+      "hook"
+    ]
+  },
+  {
+    "id": "walk",
+    "title": "A small walk becomes a trip",
+    "tags": "POV hard cut travel tiny premise epic destination reveal contrast",
+    "signal": "observed",
+    "fit": "A normal departure and a much larger destination. Later’s 25 Dec setup turns an everyday walk into a surprise.",
+    "edit": "Open with a door, shoe or bus step. Cut abruptly on contact to a mountain path or coast. Keep the foot moving in the same direction. Leave a beat for the scale of the view to register.",
+    "check": "A busy transition can spoil the joke. Remove the caption if the movement alone explains it.",
+    "sources": [
+      "later",
+      "match"
+    ]
+  }
+]

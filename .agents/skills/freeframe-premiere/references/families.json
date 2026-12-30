@@ -1,0 +1,680 @@
+{
+  "camera-input": {
+    "group": "video_fx",
+    "use": "Develop a matching original camera format before grading.",
+    "check": "Source settings may affect every use. Check codec, transfer function and other instances. Never add these to a baked proxy.",
+    "names": [
+      "ARRIRAW Development Settings",
+      "Canon Cinema RAW Light Source Settings",
+      "CinemaDNG Source Settings",
+      "Cineon Source Settings",
+      "MPEG Source Settings",
+      "MXF/ARRIRAW Development Settings",
+      "PRORES RAW Source Settings",
+      "RED Source Settings",
+      "Sony RAW MXF Source Settings"
+    ]
+  },
+  "color-pipeline": {
+    "group": "video_fx",
+    "use": "Convert between known color spaces, exchange color decisions or constrain final output.",
+    "check": "Check source tags, working space, output scope and white point. Avoid a second normalization or highlight clamp.",
+    "names": [
+      "ASC CDL",
+      "Broadcast Colors",
+      "Cineon Converter",
+      "Color Space Transform",
+      "LUT Transform",
+      "SDR Conform",
+      "Video Limiter"
+    ]
+  },
+  "shot-match": {
+    "keywords": "color grading, colour grading, white balance, skin tones",
+    "group": "video_fx",
+    "use": "Match exposure, white balance, black level and contrast across adjacent angles.",
+    "check": "Balance the face, sky and neutral reference side by side on scopes. Keep detail in both ends.",
+    "names": [
+      "Brightness & Contrast",
+      "Color And Contrast",
+      "Color Balance (HLS)",
+      "Color Balance (RGB)",
+      "Contrast",
+      "Gamma Correction",
+      "Levels",
+      "Lumetri Color",
+      "Midtones",
+      "ProcAmp"
+    ]
+  },
+  "select-color": {
+    "group": "video_fx",
+    "use": "Isolate a hue or protect a subject while changing the background.",
+    "check": "Review the moving selection on hair, hands, skin and near hues throughout the shot.",
+    "names": [
+      "Color Mixer",
+      "Color Pass",
+      "Color Replace",
+      "Color Shift",
+      "HSL Mask",
+      "Hue/Saturation",
+      "Variable Vibrance"
+    ]
+  },
+  "look": {
+    "keywords": "color grading, colour grading, cinematic look",
+    "group": "video_fx",
+    "use": "Create a deliberate palette, flashback or gentle edge emphasis after balancing.",
+    "check": "A/B against the neutral grade. Check gradients, white shirts, skin and corner falloff at phone size.",
+    "names": [
+      "Black & White",
+      "Film Color",
+      "Gradient Tint",
+      "Invert",
+      "Tint",
+      "Vignette"
+    ]
+  },
+  "framing": {
+    "group": "video_fx",
+    "use": "Reposition, flip, crop, extend edges or align an insert and animate a reserved push.",
+    "check": "Inspect intrinsic Motion first. Keep horizons, feet and surrounding space. Watch mirrored lettering and repeated borders.",
+    "names": [
+      "Auto Align",
+      "Auto Reframe",
+      "Crop (Legacy)",
+      "Horizontal Flip",
+      "Motion",
+      "Motion Tile",
+      "Offset",
+      "Rounded Crop",
+      "Transform",
+      "Vector Motion",
+      "Vertical Flip"
+    ]
+  },
+  "stability": {
+    "keywords": "handheld shake, camera stabilization",
+    "group": "video_fx",
+    "use": "Correct lens distortion, camera shake or interlace flicker before compositing.",
+    "check": "Wait for analysis. Check architecture, faces, crop and motion cadence at full resolution. Preserve intentional movement.",
+    "names": [
+      "Lens Distortion",
+      "Reduce Interlace Flicker",
+      "Warp Stabilizer"
+    ]
+  },
+  "animation": {
+    "group": "video_fx",
+    "use": "Add a short movement accent to an insert or graphic.",
+    "check": "Define the pivot and resting pose, test the center of motion and land on a marked frame. Confirm controls on this host.",
+    "names": [
+      "3D Rotate",
+      "Camera Shake",
+      "Grow",
+      "Move",
+      "Shrink",
+      "Spacer",
+      "Spin",
+      "Wiggle"
+    ]
+  },
+  "pin-warp": {
+    "keywords": "screen replacement, planar tracking, perspective, VFX",
+    "group": "video_fx",
+    "use": "Fit media to a plane, mirror a motif or distort a transition.",
+    "check": "Corner Pin needs verified moving coordinates for a moving plate. Check perspective, straight edges, occlusion and motion blur.",
+    "names": [
+      "Basic 3D",
+      "Bend",
+      "Corner Pin",
+      "Mirror",
+      "Spherize",
+      "Turbulent Displace",
+      "Twirl",
+      "Twirl (Legacy)",
+      "Wave Warp"
+    ]
+  },
+  "matte": {
+    "keywords": "mask tracking, rotoscoping, roto, alpha, reveal, foreground wipe, VFX",
+    "group": "video_fx",
+    "use": "Reveal an underlying shot, isolate a foreground silhouette or combine a matte and fill.",
+    "check": "Check track routing, inversion, alpha interpretation and feather on contrasting backgrounds. Mask labels do not prove tracking support.",
+    "names": [
+      "Alpha Adjust",
+      "Edge Feather (Legacy)",
+      "Eight-Point Garbage Matte",
+      "Extract",
+      "Four-Point Garbage Matte",
+      "Logo Cutout",
+      "Mask",
+      "Mask2",
+      "Opacity",
+      "Sixteen-Point Garbage Matte",
+      "Track Matte Key"
+    ]
+  },
+  "key": {
+    "keywords": "green screen, blue screen, chroma key, background removal, VFX",
+    "group": "video_fx",
+    "use": "Remove an even backing or extract a bright practical element such as sparks.",
+    "check": "Inspect alpha at 100 percent for spill, holes, crushed translucency and edge chatter. Preserve the original plate.",
+    "names": [
+      "Blue Screen Key",
+      "Chroma Key",
+      "Color Key",
+      "Luma Key",
+      "RGB Difference Key",
+      "Ultra Key"
+    ]
+  },
+  "blur": {
+    "keywords": "depth of field, rack focus, motion blur, bokeh",
+    "group": "video_fx",
+    "use": "Separate focus planes, soften a moving insert or direct attention to a detail.",
+    "check": "Keep important edges sharp and inspect mask motion and frame boundaries. Avoid synthetic focus on hair.",
+    "names": [
+      "Bokeh Blur",
+      "Camera Blur (Legacy)",
+      "Channel Blur",
+      "Compound Blur",
+      "Directional Blur",
+      "Directional Blur (Legacy)",
+      "Fast Blur",
+      "Focus Blur",
+      "Gaussian Blur",
+      "Gaussian Blur (Legacy)",
+      "Magnify",
+      "Magnify (Legacy)",
+      "Radial Blur",
+      "Zoom Blur"
+    ]
+  },
+  "detail": {
+    "keywords": "film grain, sharpen, pixelate, censor",
+    "group": "video_fx",
+    "use": "Match texture across cameras, sharpen a soft insert or obscure a region.",
+    "check": "Check ringing, moving grain and compression on the encoded file. Review every frame of any privacy mask.",
+    "names": [
+      "Mosaic",
+      "Mosaic (Legacy)",
+      "Noise",
+      "Noise (Legacy)",
+      "Sharpen",
+      "Unsharp Mask"
+    ]
+  },
+  "light": {
+    "keywords": "light leaks, bloom, halation, flares",
+    "group": "video_fx",
+    "use": "Tie a glow, flare or light leak to a real light source or reflection.",
+    "check": "Follow the light direction, limit duration and check clipping, black lift and skin tone. Switch off if lighting disagrees.",
+    "names": [
+      "Alpha Glow (Legacy)",
+      "Echo Glow",
+      "Edge Glow",
+      "Flare",
+      "Glint",
+      "Lens Flare",
+      "Light Leaks",
+      "Lighting Effects",
+      "Volumetric Rays",
+      "Wonder Glow"
+    ]
+  },
+  "time": {
+    "group": "video_fx",
+    "use": "Use trails or stepped cadence for a specific memory, dance or designed accent.",
+    "check": "Check action readability frame by frame. Avoid flashing and strobe treatments by default.",
+    "names": [
+      "Echo",
+      "Posterize Time",
+      "Strobe Light"
+    ]
+  },
+  "stylize": {
+    "group": "video_fx",
+    "use": "Abstract a graphic or brief visual insert through texture, tone steps or channel separation.",
+    "check": "Check legibility, edge shimmer and compression. Return to clean imagery before the main gesture.",
+    "names": [
+      "Brush Strokes",
+      "Color Emboss (Legacy)",
+      "Find Edges",
+      "Posterize",
+      "Posterize (Legacy)",
+      "RGB Split",
+      "Replicate (Legacy)",
+      "Roughen Edges",
+      "Texture"
+    ]
+  },
+  "graphic": {
+    "group": "video_fx",
+    "use": "Design readable text, fills, shadows, gradients and outlines for a graphic.",
+    "check": "Verify layer support and alpha. Use a real template or prepared overlay for titles. Check phone margins and spelling.",
+    "names": [
+      "4-Color Gradient",
+      "Bevel & Emboss",
+      "Bevel Alpha",
+      "Drop Shadow",
+      "Fill",
+      "Gradient",
+      "Group",
+      "Long Shadow",
+      "Ramp (Legacy)",
+      "Shape",
+      "Simple Text",
+      "Stroke",
+      "Text"
+    ]
+  },
+  "burn-in": {
+    "group": "video_fx",
+    "use": "Identify source names and frame time on a review copy.",
+    "check": "Compare display format and offsets to the source. Exclude burn-ins from the final clean master.",
+    "names": [
+      "Clip Name",
+      "Metadata & Timecode Burn-in",
+      "Timecode"
+    ]
+  },
+  "effect-reveal": {
+    "group": "video_fx",
+    "use": "Animate a clip-level wipe over a separate layer.",
+    "check": "Check underlying coverage, start and end opacity. These labels are legacy effects. Prefer a current transition or a matte.",
+    "names": [
+      "Block Dissolve (Legacy)",
+      "Gradient Wipe (Legacy)",
+      "Linear Wipe (Legacy)"
+    ]
+  },
+  "immersive-fx": {
+    "group": "video_fx",
+    "use": "Reorient or process spherical footage in its proper projection.",
+    "check": "Check seams and poles in an immersive viewer. Keep these out of ordinary flat portrait edits.",
+    "names": [
+      "VR Blur",
+      "VR Chromatic Aberrations",
+      "VR Color Gradients",
+      "VR De-Noise",
+      "VR Digital Glitch",
+      "VR Fractal Noise",
+      "VR Glow",
+      "VR Plane to Sphere",
+      "VR Projection",
+      "VR Rotate Sphere",
+      "VR Sharpen"
+    ]
+  },
+  "soft-cut": {
+    "keywords": "fade to black, time passing, dissolve",
+    "group": "video_cut",
+    "use": "Bridge a time change, breathe between chapters or dissolve views with a common shape.",
+    "check": "Test handles on both sides and watch for double faces or frozen tails. Keep strict beat boundaries hard when requested.",
+    "names": [
+      "Additive Dissolve",
+      "Additive Dissolve (Legacy)",
+      "Blur Dissolve",
+      "Cross Dissolve",
+      "Cross Dissolve (Legacy)",
+      "Dip to Black",
+      "Dip to Black (Legacy)",
+      "Dip to Color",
+      "Dip to White",
+      "Dip to White (Legacy)",
+      "Dither Dissolve",
+      "Film Dissolve",
+      "Film Dissolve (Legacy)",
+      "Non-Additive Dissolve (Legacy)"
+    ]
+  },
+  "spoken-repair": {
+    "keywords": "talking head, jump cut, interview",
+    "group": "video_cut",
+    "use": "Hide a small interview jump between near-identical locked angles.",
+    "check": "Allow analysis then check lips, eyes, background and fingers. Use a cutaway if any bend or duplicate.",
+    "names": [
+      "Morph Cut"
+    ]
+  },
+  "wipe": {
+    "group": "video_cut",
+    "use": "Reveal another place along an existing boundary or start a graphic chapter.",
+    "check": "Match edge, angle and screen direction. Use a foreground matte if a straight wipe crosses the subject.",
+    "names": [
+      "Band Wipe",
+      "Barn Doors (Legacy)",
+      "Center Merge",
+      "Center Split (Legacy)",
+      "Clock Wipe",
+      "Clock Wipe (Legacy)",
+      "Curtain",
+      "Doors",
+      "Linear Wipe",
+      "Louver",
+      "Panel Wipe",
+      "Plateau Wipe",
+      "Radial Wipe",
+      "Radial Wipe (Legacy)",
+      "Random Wipe",
+      "Soft Wipe",
+      "Split",
+      "Split (Legacy)",
+      "Star Wipe",
+      "Stretch Wipe",
+      "Stripe",
+      "Venetian Blinds",
+      "Wedge Wipe",
+      "Wipe (Legacy)"
+    ]
+  },
+  "slide": {
+    "keywords": "whip pan, swish pan",
+    "group": "video_cut",
+    "use": "Follow a pan, swap panels, or move from detail to context with directional momentum.",
+    "check": "Choose a matching exit and entry vector. Check visible borders, acceleration and landing point.",
+    "names": [
+      "Band Slide",
+      "Inset (Legacy)",
+      "Motion Camera",
+      "Motion Tween",
+      "Pop Motion",
+      "Pull Motion",
+      "Push",
+      "Push (Legacy)",
+      "Roll",
+      "Slash Slide",
+      "Slide",
+      "Slide (Legacy)",
+      "Sliding Bands",
+      "Sliding Boxes",
+      "Spring Motion",
+      "Swap",
+      "Travel Motion",
+      "Whip",
+      "Whip (Legacy)"
+    ]
+  },
+  "zoom-spin": {
+    "group": "video_cut",
+    "use": "Connect two similar centers of interest through scale, rotation or motion blur.",
+    "check": "Align the subject at both ends. Keep movement brief and check horizon, motion comfort and available resolution.",
+    "names": [
+      "3D Roll",
+      "3D Spin",
+      "3D Spinback",
+      "Cross Stretch",
+      "Cross Zoom",
+      "Cross Zoom (Legacy)",
+      "Directional Blur",
+      "Earthquake",
+      "Multi-Spin",
+      "Pinwheel",
+      "Radial Blur",
+      "Spin",
+      "Spin Away",
+      "Spin Motion",
+      "Stretch",
+      "Stretch In",
+      "Stretch Over",
+      "Swing In",
+      "Swing Out",
+      "Swirl",
+      "Zoom",
+      "Zoom Blur",
+      "Zoom Trails"
+    ]
+  },
+  "shape": {
+    "group": "video_cut",
+    "use": "Use a circle, graphic tile or split for a deliberate pattern, logo or multi-view reveal.",
+    "check": "Match the geometry and visual center. Check small screens for details lost at the seam.",
+    "names": [
+      "Block Motion",
+      "Checker Wipe",
+      "CheckerBoard",
+      "Frame",
+      "Iris Box (Legacy)",
+      "Iris Cross (Legacy)",
+      "Iris Diamond (Legacy)",
+      "Iris Points",
+      "Iris Round (Legacy)",
+      "Iris Shapes",
+      "Iris Star",
+      "Mosaic",
+      "Random Blocks",
+      "Shape Dissolve",
+      "Shape Flow",
+      "Slice",
+      "Spiral Boxes",
+      "Zig-Zag Blocks",
+      "Zoom Boxes"
+    ]
+  },
+  "surface": {
+    "group": "video_cut",
+    "use": "Turn a page, flip a card or reveal a printed or dimensional graphic.",
+    "check": "Use a spatial reason for the fold. Inspect the back face, shadow and exit frame.",
+    "names": [
+      "Center Peel",
+      "Flip Motion",
+      "Fold Motion",
+      "Fold Up",
+      "Page Peel",
+      "Page Turn",
+      "Peel Back",
+      "Roll Away",
+      "Three-D",
+      "Tumble Away"
+    ]
+  },
+  "matte-cut": {
+    "group": "video_cut",
+    "use": "Use brightness, color, texture or alpha to motivate the change.",
+    "check": "Confirm which source drives the map. Inspect highlights for early holes. Build an explicit matte for precise timing.",
+    "names": [
+      "Burn Alpha",
+      "Burn Chroma",
+      "Channel Map",
+      "Grunge",
+      "Luma Fade",
+      "Luminance Map",
+      "Paint Splatter",
+      "Texturize"
+    ]
+  },
+  "optical": {
+    "group": "video_cut",
+    "use": "Use real glints, reflections, flare or defocus as a bridge.",
+    "check": "Match exposure direction. Avoid flicker and repeated flashes. Confirm the brightest frame and preserve highlight detail.",
+    "names": [
+      "Chroma Leak",
+      "Flare",
+      "Flash",
+      "Flicker",
+      "Glow",
+      "Lens Blur",
+      "Light Leak",
+      "Light Sweep",
+      "Neon Wipe",
+      "Phosphor",
+      "Ray",
+      "Solarize"
+    ]
+  },
+  "distort": {
+    "group": "video_cut",
+    "use": "Mark a signal break, water motif, dream or deliberate discontinuity.",
+    "check": "Reserve for a motivated moment. Check for rapid luminance changes, codec breakup and distorted faces.",
+    "names": [
+      "Chaos",
+      "Displace",
+      "Film Roll",
+      "Glass",
+      "Glitch",
+      "Kaleidoscope",
+      "Liquid Distortion",
+      "Mirror",
+      "Random Invert",
+      "TV Power",
+      "VHS Damage",
+      "Wave"
+    ]
+  },
+  "type-cut": {
+    "group": "video_cut",
+    "use": "Animate type in a designed chapter break.",
+    "check": "Check letter shapes, reading time and actual template compatibility. Render a title separately if needed.",
+    "names": [
+      "Text Animator",
+      "Typewriter"
+    ]
+  },
+  "immersive-cut": {
+    "group": "video_cut",
+    "use": "Transition within a spherical sequence.",
+    "check": "Review headset framing, orientation, seam and poles before using.",
+    "names": [
+      "VR Chroma Leaks",
+      "VR Gradient Wipe",
+      "VR Iris Wipe",
+      "VR Light Leaks",
+      "VR Light Rays",
+      "VR Mobius Zoom",
+      "VR Random Blocks",
+      "VR Spherical Blur"
+    ]
+  },
+  "restore": {
+    "keywords": "voice cleanup, remove noise, dialogue denoise, speech cleanup",
+    "group": "audio_fx",
+    "use": "Repair clicks, hum, sibilance, room noise or excessive reflections before leveling.",
+    "check": "Compare level matched samples including breaths, tails and quiet consonants. Back off metallic or watery artifacts.",
+    "names": [
+      "Adaptive Noise Reduction",
+      "Automatic Click Remover",
+      "DeEsser",
+      "DeHummer",
+      "DeNoise",
+      "DeReverb"
+    ]
+  },
+  "tone": {
+    "group": "audio_fx",
+    "use": "Remove rumble or resonances and carve space for speech, engine or surf.",
+    "check": "Sweep narrowly to identify the problem. Compare in the full mix and on a phone for lost body.",
+    "names": [
+      "Bandpass",
+      "Bass",
+      "FFT Filter",
+      "Graphic Equalizer (10 Bands)",
+      "Graphic Equalizer (20 Bands)",
+      "Graphic Equalizer (30 Bands)",
+      "Highpass",
+      "Lowpass",
+      "Notch Filter",
+      "Parametric Equalizer",
+      "Scientific Filter",
+      "Simple Notch Filter",
+      "Simple Parametric EQ",
+      "Treble",
+      "Vocal Enhancer"
+    ]
+  },
+  "dynamics": {
+    "group": "audio_fx",
+    "use": "Control transient peaks and audible variation across dialogue, ambience and music.",
+    "check": "Check gain reduction and release across a loud-to-quiet change. Measure the encoded master for clipping and pumping.",
+    "names": [
+      "Dynamics",
+      "Dynamics Processing",
+      "Hard Limiter",
+      "Mastering",
+      "Multiband Compressor",
+      "Single-band Compressor",
+      "Tube-modeled Compressor"
+    ]
+  },
+  "meters": {
+    "keywords": "LUFS, true peak, mix levels",
+    "group": "audio_fx",
+    "use": "Measure overall loudness, dynamics and short-term changes against the delivery brief.",
+    "check": "Confirm the meter sees the full mix, reset before playback and independently measure the file.",
+    "names": [
+      "Loudness Meter",
+      "Loudness Radar"
+    ]
+  },
+  "routing": {
+    "keywords": "stereo, mono, phase, channel mapping",
+    "group": "audio_fx",
+    "use": "Correct left/right channels, polarity, gain and stereo placement.",
+    "check": "Solo both channels and check mono. Never fill over a distinct microphone or sum out-of-phase copies.",
+    "names": [
+      "Amplify",
+      "Balance",
+      "Channel Mixer",
+      "Channel Volume",
+      "Fill Left with Right",
+      "Fill Right with Left",
+      "Invert",
+      "Mute",
+      "Stereo Expander",
+      "Swap Channels",
+      "Volume"
+    ]
+  },
+  "space": {
+    "keywords": "sound design, J-cut, L-cut, sound bridge, reverb",
+    "group": "audio_fx",
+    "use": "Match an insert to the location or carry a sound beyond a cut.",
+    "check": "Preserve the dry attack. Check tail length, early echoes, channel layout and the next spoken word.",
+    "names": [
+      "Analog Delay",
+      "Convolution Reverb",
+      "Delay",
+      "Multitap Delay",
+      "Studio Reverb",
+      "Surround Reverb"
+    ]
+  },
+  "sound-design": {
+    "group": "audio_fx",
+    "use": "Change timbre, pitch or motion for a deliberate sound motif.",
+    "check": "Compare against the original sync sound. Keep speech intelligible, level match and listen for pitch artifacts.",
+    "names": [
+      "Chorus/Flanger",
+      "Distortion",
+      "Flanger",
+      "GuitarSuite",
+      "Phaser",
+      "Pitch Shifter"
+    ]
+  },
+  "equal-power": {
+    "keywords": "sound bridge, crossfade, ambience",
+    "group": "audio_cut",
+    "use": "Crossfade unrelated ambiences or music beds while maintaining perceived energy.",
+    "check": "Listen for a level swell on correlated material and check mono.",
+    "names": [
+      "Constant Power"
+    ]
+  },
+  "linear-fade": {
+    "group": "audio_cut",
+    "use": "Use a linear crossfade for closely related or aligned sounds.",
+    "check": "Listen for a dip on dissimilar material and phase cancellation.",
+    "names": [
+      "Constant Gain"
+    ]
+  },
+  "tail-fade": {
+    "group": "audio_cut",
+    "use": "Ease a room or music tail into silence.",
+    "check": "Check the final encoded samples for a chopped tail, noise jump or click.",
+    "names": [
+      "Exponential Fade"
+    ]
+  }
+}

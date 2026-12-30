@@ -74,6 +74,9 @@ def transcribe(video, lang="en", model_name=None, prompt=None):
             text = w.word.strip()
             if not text:
                 continue
+            if sw and len(text) > 1 and text[0] == "-":  # "retention" + "-focused": one hyphenated word
+                sw[-1].update(w=sw[-1]["w"] + text, e=round(w.end, 3), p=min(sw[-1]["p"], round(w.probability, 3)))
+                continue
             sw.append({"w": text, "s": round(w.start, 3), "e": round(w.end, 3), "p": round(w.probability, 3)})
         if not sw:
             continue

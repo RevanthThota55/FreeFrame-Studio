@@ -1,0 +1,135 @@
+[
+  {
+    "id": "accent",
+    "title": "Cut on the action",
+    "tags": "beat sync music rhythm strike drops attack on beat",
+    "signal": "technique",
+    "fit": "A foot landing, wrist turning, light switching or fabric opening near a distinct sound.",
+    "edit": "Mark the chosen attack in the actual audio. Find the source action frame. Start the shot early enough for that movement to hit the sound.",
+    "check": "Compare the final rendered event against the exported waveform. Also watch at normal speed. A zero audio offset can still feel late.",
+    "sources": [
+      "beat",
+      "match"
+    ],
+    "local": "V22 · cut timing verified against selected attacks"
+  },
+  {
+    "id": "velocity",
+    "title": "Velocity ramp",
+    "tags": "velocity slowmo speed ramp gen z tuff phonk fan edit",
+    "signal": "technique",
+    "fit": "A clear acceleration, turning point and recovery with enough source on both sides.",
+    "edit": "Rush through the approach, ease into the apex over 8–14 frames, linger for 12–24 frames and return over 6–10. Anchor the exact apex before adjusting speed.",
+    "check": "Use real high-frame-rate footage for slow motion when possible. At 60 fps playback, 120 fps gives half speed with unique frames. Inspect fingers and water for warps.",
+    "sources": [
+      "velocity",
+      "time",
+      "flow"
+    ]
+  },
+  {
+    "id": "lock",
+    "title": "Body lock",
+    "tags": "body tracking chest lock face lock center stabilization camera follow",
+    "signal": "technique",
+    "fit": "A walk or a turn with visible shoulders and crop margin.",
+    "edit": "Track the chest and counter only part of its movement for one beat. Use two points for scale and tilt. Ease the original camera drift back as the subject exits.",
+    "check": "Inspect the corners and horizon. Reduce the lock before cropping away the surrounding place or turning a wide into a close-up.",
+    "sources": [
+      "track"
+    ]
+  },
+  {
+    "id": "impact",
+    "title": "Kick and settle",
+    "tags": "punch zoom shake impact bounce bass phonk tuff gen z flashy",
+    "signal": "technique",
+    "fit": "One grounded hit such as a heel strike or door closing.",
+    "edit": "Push 3–5% towards the point of contact over 2–4 frames. Add a single short directional nudge. Settle in 5–8 frames with a little overshoot.",
+    "check": "Leave crop margin and level the horizon afterwards. Skip the nudge on shaky source. Use sound instead of added flash.",
+    "sources": [
+      "impact",
+      "transition",
+      "fan"
+    ]
+  },
+  {
+    "id": "burst",
+    "title": "Variable-speed montage",
+    "tags": "beat burst rapid cuts fast pacing music sync drop travel edit gen z",
+    "signal": "technique",
+    "fit": "A musical phrase that changes from long notes to short attacks.",
+    "edit": "Start wide for two beats. Use two action shots at one beat each, then four details on audible subdivisions. Return to a wide for two beats. A gesture can carry a beat without a cut.",
+    "check": "Reject subdivisions you cannot hear. Check at full playback speed that the listener can identify each detail. Anchor the first and last hits.",
+    "sources": [
+      "fan",
+      "beat"
+    ],
+    "local": "V22 · changing cut density across musical phrases"
+  },
+  {
+    "id": "repeat",
+    "title": "Action replay",
+    "tags": "reverse boomerang beat repeat stutter rewind time backspin",
+    "signal": "technique",
+    "fit": "A compact movement that reads in both directions, such as a rotating wheel or a jacket turn.",
+    "edit": "Play the final 6–10 frames of motion backwards once on a pickup, skipping the repeated endpoint. Continue forward into the new shot on the main hit.",
+    "check": "Leave dialogue and background ambience running forward. Reject backward water, unnatural knees or doubled endpoint frames.",
+    "sources": [
+      "time",
+      "echo"
+    ]
+  },
+  {
+    "id": "step",
+    "title": "Stepped motion",
+    "tags": "stop motion posterize staccato stepped fps freeze frames",
+    "signal": "idea",
+    "fit": "A clean dance move or a fast object passing over steady surroundings.",
+    "edit": "Hold isolated subject poses for 4–5 output frames at a time across half a beat. Keep the background smooth. Return to continuous movement just before contact.",
+    "check": "Keep the output frame rate constant. If viewers see a playback fault, reduce the stepped section to two deliberate freezes.",
+    "sources": [
+      "echo",
+      "mask"
+    ]
+  },
+  {
+    "id": "silence",
+    "title": "Pause before the drop",
+    "tags": "silence fakeout mute silence tension drop release hold",
+    "signal": "idea",
+    "fit": "A real inhale, a look, or a moment just before a jump or a view opens.",
+    "edit": "Let the last shot breathe through a short musical rest. Dip the bed gently and bring up genuine room or wind sound. Release picture and bass together.",
+    "check": "Preserve the supplied song’s time position. Use short audio fades at edit edges. If no rest exists, hold the image and leave the music alone.",
+    "sources": [
+      "fan",
+      "match"
+    ]
+  },
+  {
+    "id": "rush",
+    "title": "Slow subject in a rushing world",
+    "tags": "slow motion speed crowd time freeze speed background hyperlapse",
+    "signal": "observed",
+    "fit": "A moving crowd around a centred still figure. New Engen covered a slow, deliberate performance in a busy scene on 25 Dec.",
+    "edit": "Choose a take where the person moves minimally and other people keep walking. Let a single head turn or arm lift land at normal speed after the slow moment.",
+    "check": "Try the real take first. Separate speeds require a clean background and foreground occlusion masks. Reject ghost limbs or recognisable bystanders in a distracting close-up.",
+    "sources": [
+      "nest",
+      "mask",
+      "flow"
+    ]
+  },
+  {
+    "id": "audio",
+    "title": "Sound leads the next place",
+    "tags": "J cut L cut sound bridge ambience transition scene texture",
+    "signal": "technique",
+    "fit": "Two clearly distinct environments, for example a train and a beach.",
+    "edit": "Let the next sound arrive about 0.2–0.4 seconds early. Change the picture at a related motion. For the reverse effect, carry the departing sound a little beyond its shot.",
+    "check": "Listen on a phone in mono. Keep the attack that drives the visual clear and remove an ambience layer if it competes.",
+    "sources": [
+      "match"
+    ]
+  }
+]

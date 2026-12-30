@@ -1,0 +1,87 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "role",
+    "decision",
+    "findings",
+    "unverified"
+  ],
+  "properties": {
+    "role": {
+      "type": "string",
+      "enum": [
+        "skin_fabric",
+        "light_continuity",
+        "technical",
+        "lead"
+      ]
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "mix",
+        "tie",
+        "insufficient_evidence"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "frame",
+          "region",
+          "evidence",
+          "interpretation",
+          "alternative",
+          "test",
+          "risk",
+          "confidence"
+        ],
+        "properties": {
+          "frame": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "region": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "interpretation": {
+            "type": "string"
+          },
+          "alternative": {
+            "type": "string"
+          },
+          "test": {
+            "type": "string"
+          },
+          "risk": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      }
+    },
+    "unverified": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

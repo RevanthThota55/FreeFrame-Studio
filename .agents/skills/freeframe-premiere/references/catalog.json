@@ -1,0 +1,2704 @@
+{
+ "date": "2026-12-28",
+ "premiere": {
+  "version": "27.0.1",
+  "build": "7"
+ },
+ "mcp": "1.3.0",
+ "tools": {
+  "add_adjustment_layer": {
+   "group": "graphics",
+   "args": [],
+   "required": []
+  },
+  "add_audio_keyframes": {
+   "group": "effects",
+   "args": [
+    "clipId",
+    "keyframes"
+   ],
+   "required": [
+    "clipId",
+    "keyframes"
+   ]
+  },
+  "add_custom_metadata_field": {
+   "group": "metadata",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "add_keyframe": {
+   "group": "effects",
+   "args": [
+    "clipId",
+    "componentName",
+    "paramName",
+    "time",
+    "value"
+   ],
+   "required": [
+    "clipId",
+    "componentName",
+    "paramName",
+    "time",
+    "value"
+   ]
+  },
+  "add_marker": {
+   "group": "markers",
+   "args": [
+    "sequenceId",
+    "time",
+    "name",
+    "comment",
+    "color",
+    "duration"
+   ],
+   "required": [
+    "sequenceId",
+    "time",
+    "name"
+   ]
+  },
+  "add_marker_to_project_item": {
+   "group": "markers",
+   "args": [],
+   "required": []
+  },
+  "add_text_overlay": {
+   "group": "graphics",
+   "args": [
+    "text",
+    "text2",
+    "text3",
+    "text4",
+    "sequenceId",
+    "trackIndex",
+    "startTime",
+    "duration",
+    "mogrtPath",
+    "textPropertyName",
+    "rollbackOnTextFailure"
+   ],
+   "required": [
+    "text",
+    "sequenceId",
+    "trackIndex",
+    "startTime",
+    "duration"
+   ]
+  },
+  "add_to_render_queue": {
+   "group": "export",
+   "args": [
+    "sequenceId",
+    "outputPath",
+    "presetPath",
+    "presetName",
+    "sourceRange",
+    "allowOverwrite",
+    "removeOnCompletion",
+    "startImmediately"
+   ],
+   "required": [
+    "sequenceId",
+    "outputPath"
+   ]
+  },
+  "add_to_timeline": {
+   "group": "timeline",
+   "args": [
+    "sequenceId",
+    "projectItemId",
+    "trackIndex",
+    "time",
+    "insertMode",
+    "linkAudio",
+    "sourceInPoint",
+    "sourceOutPoint"
+   ],
+   "required": [
+    "sequenceId",
+    "projectItemId",
+    "trackIndex",
+    "time"
+   ]
+  },
+  "add_to_timeline_batch": {
+   "group": "timeline",
+   "args": [
+    "sequenceId",
+    "clips"
+   ],
+   "required": [
+    "sequenceId",
+    "clips"
+   ]
+  },
+  "add_track": {
+   "group": "timeline",
+   "args": [
+    "sequenceId",
+    "trackType",
+    "position"
+   ],
+   "required": [
+    "sequenceId",
+    "trackType"
+   ]
+  },
+  "add_tracks": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "add_transition": {
+   "group": "effects",
+   "args": [
+    "clipId1",
+    "clipId2",
+    "transitionName",
+    "duration"
+   ],
+   "required": [
+    "clipId1",
+    "clipId2",
+    "transitionName",
+    "duration"
+   ]
+  },
+  "add_transition_to_clip": {
+   "group": "effects",
+   "args": [
+    "clipId",
+    "transitionName",
+    "position",
+    "duration"
+   ],
+   "required": [
+    "clipId",
+    "transitionName",
+    "position",
+    "duration"
+   ]
+  },
+  "adjust_audio_levels": {
+   "group": "audio",
+   "args": [
+    "clipId",
+    "level"
+   ],
+   "required": [
+    "clipId",
+    "level"
+   ]
+  },
+  "apply_audio_effect": {
+   "group": "effects",
+   "args": [
+    "clipId",
+    "effectName",
+    "parameters"
+   ],
+   "required": [
+    "clipId",
+    "effectName"
+   ]
+  },
+  "apply_audio_effect_to_all_clips": {
+   "group": "effects",
+   "args": [
+    "sequenceId",
+    "effectName",
+    "parameters"
+   ],
+   "required": [
+    "sequenceId",
+    "effectName"
+   ]
+  },
+  "apply_effect": {
+   "group": "effects",
+   "args": [
+    "clipId",
+    "effectName",
+    "parameters"
+   ],
+   "required": [
+    "clipId",
+    "effectName"
+   ]
+  },
+  "apply_lut": {
+   "group": "effects",
+   "args": [
+    "clipId",
+    "lutPath",
+    "intensity"
+   ],
+   "required": [
+    "clipId",
+    "lutPath"
+   ]
+  },
+  "assemble_product_spot": {
+   "group": "other",
+   "args": [
+    "sequenceName",
+    "assetPaths",
+    "clipDuration",
+    "videoTrackIndex",
+    "transitionName",
+    "transitionDuration",
+    "motionStyle",
+    "clipPlan"
+   ],
+   "required": [
+    "sequenceName",
+    "assetPaths"
+   ]
+  },
+  "attach_custom_property": {
+   "group": "other",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "auto_reframe_sequence": {
+   "group": "sequence",
+   "args": [
+    "sequenceId",
+    "numerator",
+    "denominator",
+    "motionPreset",
+    "newName"
+   ],
+   "required": [
+    "sequenceId",
+    "numerator",
+    "denominator"
+   ]
+  },
+  "batch_add_transitions": {
+   "group": "effects",
+   "args": [
+    "sequenceId",
+    "trackIndex",
+    "transitionName",
+    "duration"
+   ],
+   "required": [
+    "sequenceId",
+    "trackIndex",
+    "transitionName",
+    "duration"
+   ]
+  },
+  "batch_apply_effect": {
+   "group": "effects",
+   "args": [],
+   "required": []
+  },
+  "batch_enable_disable": {
+   "group": "other",
+   "args": [],
+   "required": []
+  },
+  "batch_rename_clips": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "build_brand_spot_from_mogrt_and_assets": {
+   "group": "graphics",
+   "args": [
+    "sequenceName",
+    "assetPaths",
+    "mogrtPath",
+    "clipDuration",
+    "videoTrackIndex",
+    "titleTrackIndex",
+    "titleStartTime",
+    "transitionName",
+    "transitionDuration",
+    "motionStyle",
+    "clipPlan",
+    "applyDefaultPolish"
+   ],
+   "required": [
+    "sequenceName",
+    "assetPaths"
+   ]
+  },
+  "build_motion_graphics_demo": {
+   "group": "graphics",
+   "args": [
+    "sequenceName"
+   ],
+   "required": []
+  },
+  "capture_frame": {
+   "group": "other",
+   "args": [],
+   "required": []
+  },
+  "check_offline_media": {
+   "group": "media",
+   "args": [],
+   "required": []
+  },
+  "clear_item_in_out": {
+   "group": "other",
+   "args": [],
+   "required": []
+  },
+  "clear_sequence_in_out": {
+   "group": "sequence",
+   "args": [],
+   "required": []
+  },
+  "close_all_source_clips": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "close_project": {
+   "group": "project",
+   "args": [],
+   "required": []
+  },
+  "close_sequence": {
+   "group": "sequence",
+   "args": [],
+   "required": []
+  },
+  "close_source_monitor": {
+   "group": "source",
+   "args": [],
+   "required": []
+  },
+  "color_correct": {
+   "group": "effects",
+   "args": [
+    "clipId",
+    "brightness",
+    "contrast",
+    "saturation",
+    "hue",
+    "highlights",
+    "shadows",
+    "temperature",
+    "tint"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "consolidate_and_transfer": {
+   "group": "export",
+   "args": [],
+   "required": []
+  },
+  "consolidate_duplicates": {
+   "group": "export",
+   "args": [],
+   "required": []
+  },
+  "copy_effect_values": {
+   "group": "effects",
+   "args": [],
+   "required": []
+  },
+  "copy_effects_between_clips": {
+   "group": "effects",
+   "args": [],
+   "required": []
+  },
+  "create_bars_and_tone": {
+   "group": "other",
+   "args": [],
+   "required": []
+  },
+  "create_bin": {
+   "group": "media",
+   "args": [
+    "name",
+    "parentBinName"
+   ],
+   "required": [
+    "name"
+   ]
+  },
+  "create_caption_track": {
+   "group": "graphics",
+   "args": [
+    "sequenceId",
+    "projectItemId",
+    "startTime",
+    "captionFormat"
+   ],
+   "required": [
+    "sequenceId",
+    "projectItemId"
+   ]
+  },
+  "create_project": {
+   "group": "project",
+   "args": [
+    "name",
+    "location"
+   ],
+   "required": [
+    "name",
+    "location"
+   ]
+  },
+  "create_sequence": {
+   "group": "sequence",
+   "args": [
+    "name",
+    "presetPath"
+   ],
+   "required": [
+    "name",
+    "presetPath"
+   ]
+  },
+  "create_sequence_from_clips": {
+   "group": "sequence",
+   "args": [],
+   "required": []
+  },
+  "create_sequence_from_preset": {
+   "group": "sequence",
+   "args": [],
+   "required": []
+  },
+  "create_smart_bin": {
+   "group": "media",
+   "args": [],
+   "required": []
+  },
+  "create_subclip": {
+   "group": "timeline",
+   "args": [
+    "projectItemId",
+    "name",
+    "startTime",
+    "endTime",
+    "hasHardBoundaries",
+    "takeAudio",
+    "takeVideo"
+   ],
+   "required": [
+    "projectItemId",
+    "name",
+    "startTime",
+    "endTime"
+   ]
+  },
+  "create_subsequence": {
+   "group": "sequence",
+   "args": [
+    "sequenceId",
+    "ignoreTrackTargeting"
+   ],
+   "required": [
+    "sequenceId"
+   ]
+  },
+  "crop_clip": {
+   "group": "timeline",
+   "args": [
+    "clipId",
+    "left",
+    "right",
+    "top",
+    "bottom",
+    "zoom",
+    "edgeFeather"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "delete_bin": {
+   "group": "media",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "delete_marker": {
+   "group": "markers",
+   "args": [
+    "sequenceId",
+    "markerId"
+   ],
+   "required": [
+    "sequenceId",
+    "markerId"
+   ]
+  },
+  "delete_multiple_project_items": {
+   "group": "media",
+   "args": [],
+   "required": []
+  },
+  "delete_preview_files": {
+   "group": "other",
+   "args": [],
+   "required": []
+  },
+  "delete_project_item": {
+   "group": "media",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "delete_sequence": {
+   "group": "sequence",
+   "args": [
+    "sequenceId"
+   ],
+   "required": [
+    "sequenceId"
+   ]
+  },
+  "delete_track": {
+   "group": "timeline",
+   "args": [
+    "sequenceId",
+    "trackType",
+    "trackIndex"
+   ],
+   "required": [
+    "sequenceId",
+    "trackType",
+    "trackIndex"
+   ]
+  },
+  "deselect_all_clips": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "detach_proxy": {
+   "group": "media",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "detect_scene_edits": {
+   "group": "other",
+   "args": [
+    "sequenceId",
+    "action",
+    "applyCutsToLinkedAudio",
+    "sensitivity",
+    "allowUnsafeSynchronous"
+   ],
+   "required": [
+    "sequenceId"
+   ]
+  },
+  "detect_silence": {
+   "group": "audio",
+   "args": [
+    "mediaPath",
+    "projectItemId",
+    "noiseThresholdDb",
+    "minDurationSeconds"
+   ],
+   "required": []
+  },
+  "duplicate_clip": {
+   "group": "timeline",
+   "args": [
+    "clipId",
+    "offset"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "duplicate_sequence": {
+   "group": "sequence",
+   "args": [
+    "sequenceId",
+    "newName",
+    "clearContents"
+   ],
+   "required": [
+    "sequenceId",
+    "newName"
+   ]
+  },
+  "enable_disable_clip": {
+   "group": "timeline",
+   "args": [
+    "clipId",
+    "enabled"
+   ],
+   "required": [
+    "clipId",
+    "enabled"
+   ]
+  },
+  "encode_file": {
+   "group": "export",
+   "args": [],
+   "required": []
+  },
+  "encode_project_item": {
+   "group": "export",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "evaluate_expression": {
+   "group": "scripting",
+   "args": [],
+   "required": []
+  },
+  "execute_extendscript": {
+   "group": "scripting",
+   "args": [],
+   "required": []
+  },
+  "export_aaf": {
+   "group": "export",
+   "args": [
+    "sequenceId",
+    "outputPath",
+    "mixDownVideo",
+    "explodeToMono",
+    "sampleRate",
+    "bitsPerSample"
+   ],
+   "required": [
+    "sequenceId",
+    "outputPath"
+   ]
+  },
+  "export_as_fcp_xml": {
+   "group": "export",
+   "args": [
+    "sequenceId",
+    "outputPath"
+   ],
+   "required": [
+    "sequenceId",
+    "outputPath"
+   ]
+  },
+  "export_as_project": {
+   "group": "export",
+   "args": [],
+   "required": []
+  },
+  "export_frame": {
+   "group": "export",
+   "args": [
+    "sequenceId",
+    "time",
+    "outputPath",
+    "format"
+   ],
+   "required": [
+    "sequenceId",
+    "time",
+    "outputPath"
+   ]
+  },
+  "export_omf": {
+   "group": "export",
+   "args": [],
+   "required": []
+  },
+  "export_sequence": {
+   "group": "export",
+   "args": [
+    "sequenceId",
+    "outputPath",
+    "presetPath",
+    "presetName",
+    "sourceRange",
+    "allowOverwrite",
+    "removeOnCompletion",
+    "format",
+    "quality",
+    "resolution"
+   ],
+   "required": [
+    "sequenceId",
+    "outputPath"
+   ]
+  },
+  "extract_selection": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "find_items_by_media_path": {
+   "group": "media",
+   "args": [],
+   "required": []
+  },
+  "find_project_item_by_name": {
+   "group": "media",
+   "args": [
+    "name",
+    "type"
+   ],
+   "required": [
+    "name"
+   ]
+  },
+  "freeze_frame": {
+   "group": "other",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "get_active_sequence": {
+   "group": "sequence",
+   "args": [],
+   "required": []
+  },
+  "get_all_project_paths": {
+   "group": "project",
+   "args": [],
+   "required": []
+  },
+  "get_bin_contents": {
+   "group": "media",
+   "args": [],
+   "required": []
+  },
+  "get_capabilities": {
+   "group": "connection",
+   "args": [
+    "checkConnection"
+   ],
+   "required": []
+  },
+  "get_clip_adjustment_layer": {
+   "group": "graphics",
+   "args": [],
+   "required": []
+  },
+  "get_clip_at_playhead": {
+   "group": "playback",
+   "args": [],
+   "required": []
+  },
+  "get_clip_at_position": {
+   "group": "timeline",
+   "args": [
+    "sequenceId",
+    "trackType",
+    "trackIndex",
+    "time"
+   ],
+   "required": [
+    "sequenceId",
+    "trackType",
+    "trackIndex",
+    "time"
+   ]
+  },
+  "get_clip_links": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "get_clip_markers": {
+   "group": "markers",
+   "args": [],
+   "required": []
+  },
+  "get_clip_properties": {
+   "group": "timeline",
+   "args": [
+    "clipId",
+    "sequenceId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "get_clip_speed": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "get_color_label": {
+   "group": "effects",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "get_color_space": {
+   "group": "effects",
+   "args": [],
+   "required": []
+  },
+  "get_duplicate_media": {
+   "group": "media",
+   "args": [],
+   "required": []
+  },
+  "get_effect_properties": {
+   "group": "effects",
+   "args": [],
+   "required": []
+  },
+  "get_encoder_presets": {
+   "group": "export",
+   "args": [
+    "directories"
+   ],
+   "required": []
+  },
+  "get_export_file_extension": {
+   "group": "export",
+   "args": [],
+   "required": []
+  },
+  "get_footage_interpretation": {
+   "group": "media",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "get_full_clip_info": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "get_full_project_overview": {
+   "group": "project",
+   "args": [],
+   "required": []
+  },
+  "get_full_sequence_info": {
+   "group": "sequence",
+   "args": [],
+   "required": []
+  },
+  "get_graphics_white_luminance": {
+   "group": "graphics",
+   "args": [],
+   "required": []
+  },
+  "get_insertion_bin": {
+   "group": "media",
+   "args": [],
+   "required": []
+  },
+  "get_item_info": {
+   "group": "discovery",
+   "args": [],
+   "required": []
+  },
+  "get_keyframes": {
+   "group": "effects",
+   "args": [
+    "clipId",
+    "componentName",
+    "paramName"
+   ],
+   "required": [
+    "clipId",
+    "componentName",
+    "paramName"
+   ]
+  },
+  "get_linked_items": {
+   "group": "discovery",
+   "args": [],
+   "required": []
+  },
+  "get_metadata": {
+   "group": "metadata",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "get_mogrt_component": {
+   "group": "graphics",
+   "args": [],
+   "required": []
+  },
+  "get_next_edit_point": {
+   "group": "discovery",
+   "args": [],
+   "required": []
+  },
+  "get_offline_media": {
+   "group": "media",
+   "args": [],
+   "required": []
+  },
+  "get_playhead_position": {
+   "group": "playback",
+   "args": [
+    "sequenceId"
+   ],
+   "required": [
+    "sequenceId"
+   ]
+  },
+  "get_premiere_state": {
+   "group": "connection",
+   "args": [],
+   "required": []
+  },
+  "get_project_info": {
+   "group": "project",
+   "args": [],
+   "required": []
+  },
+  "get_project_item_info": {
+   "group": "media",
+   "args": [],
+   "required": []
+  },
+  "get_project_panel_metadata": {
+   "group": "metadata",
+   "args": [],
+   "required": []
+  },
+  "get_project_scratch_disks": {
+   "group": "project",
+   "args": [],
+   "required": []
+  },
+  "get_qe_clip_info": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "get_render_queue_status": {
+   "group": "export",
+   "args": [],
+   "required": []
+  },
+  "get_selected_clips": {
+   "group": "timeline",
+   "args": [
+    "sequenceId"
+   ],
+   "required": [
+    "sequenceId"
+   ]
+  },
+  "get_sequence_count": {
+   "group": "sequence",
+   "args": [],
+   "required": []
+  },
+  "get_sequence_in_out_points": {
+   "group": "sequence",
+   "args": [
+    "sequenceId"
+   ],
+   "required": [
+    "sequenceId"
+   ]
+  },
+  "get_sequence_markers_by_type": {
+   "group": "markers",
+   "args": [],
+   "required": []
+  },
+  "get_sequence_settings": {
+   "group": "sequence",
+   "args": [
+    "sequenceId"
+   ],
+   "required": [
+    "sequenceId"
+   ]
+  },
+  "get_sequence_structure": {
+   "group": "sequence",
+   "args": [],
+   "required": []
+  },
+  "get_source_monitor_info": {
+   "group": "source",
+   "args": [],
+   "required": []
+  },
+  "get_source_monitor_position": {
+   "group": "source",
+   "args": [],
+   "required": []
+  },
+  "get_target_tracks": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "get_timeline_gaps": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "get_timeline_summary": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "get_tool_schema": {
+   "group": "connection",
+   "args": [
+    "name"
+   ],
+   "required": [
+    "name"
+   ]
+  },
+  "get_total_clip_count": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "get_track_info": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "get_unused_media": {
+   "group": "media",
+   "args": [],
+   "required": []
+  },
+  "get_used_media_report": {
+   "group": "media",
+   "args": [],
+   "required": []
+  },
+  "get_value_at_time": {
+   "group": "discovery",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "get_version_info": {
+   "group": "connection",
+   "args": [],
+   "required": []
+  },
+  "get_work_area": {
+   "group": "sequence",
+   "args": [
+    "sequenceId"
+   ],
+   "required": [
+    "sequenceId"
+   ]
+  },
+  "get_workspaces": {
+   "group": "project",
+   "args": [],
+   "required": []
+  },
+  "get_xmp_metadata": {
+   "group": "metadata",
+   "args": [],
+   "required": []
+  },
+  "has_proxy": {
+   "group": "media",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "import_edl": {
+   "group": "media",
+   "args": [
+    "filePath"
+   ],
+   "required": [
+    "filePath"
+   ]
+  },
+  "import_fcp_xml": {
+   "group": "media",
+   "args": [
+    "filePath"
+   ],
+   "required": [
+    "filePath"
+   ]
+  },
+  "import_folder": {
+   "group": "media",
+   "args": [
+    "folderPath",
+    "binName",
+    "recursive"
+   ],
+   "required": [
+    "folderPath"
+   ]
+  },
+  "import_image_sequence": {
+   "group": "media",
+   "args": [],
+   "required": []
+  },
+  "import_media": {
+   "group": "media",
+   "args": [
+    "filePath",
+    "binName"
+   ],
+   "required": [
+    "filePath"
+   ]
+  },
+  "import_mogrt": {
+   "group": "graphics",
+   "args": [
+    "sequenceId",
+    "mogrtPath",
+    "time",
+    "videoTrackIndex",
+    "audioTrackIndex"
+   ],
+   "required": [
+    "sequenceId",
+    "mogrtPath",
+    "time"
+   ]
+  },
+  "import_mogrt_from_library": {
+   "group": "graphics",
+   "args": [
+    "sequenceId",
+    "libraryName",
+    "mogrtName",
+    "time",
+    "videoTrackIndex",
+    "audioTrackIndex"
+   ],
+   "required": [
+    "sequenceId",
+    "libraryName",
+    "mogrtName",
+    "time"
+   ]
+  },
+  "import_sequences": {
+   "group": "media",
+   "args": [],
+   "required": []
+  },
+  "import_sequences_from_project": {
+   "group": "media",
+   "args": [
+    "projectPath",
+    "sequenceIds"
+   ],
+   "required": [
+    "projectPath",
+    "sequenceIds"
+   ]
+  },
+  "insert_from_source": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "inspect_dom_object": {
+   "group": "scripting",
+   "args": [],
+   "required": []
+  },
+  "invert_selection": {
+   "group": "other",
+   "args": [],
+   "required": []
+  },
+  "invoke_tool": {
+   "group": "connection",
+   "args": [
+    "name",
+    "arguments"
+   ],
+   "required": [
+    "name"
+   ]
+  },
+  "is_work_area_enabled": {
+   "group": "sequence",
+   "args": [],
+   "required": []
+  },
+  "lift_selection": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "link_audio_video": {
+   "group": "audio",
+   "args": [
+    "clipId",
+    "linked"
+   ],
+   "required": [
+    "clipId",
+    "linked"
+   ]
+  },
+  "link_selection": {
+   "group": "other",
+   "args": [],
+   "required": []
+  },
+  "list_available_audio_effects": {
+   "group": "effects",
+   "args": [],
+   "required": []
+  },
+  "list_available_audio_transitions": {
+   "group": "effects",
+   "args": [],
+   "required": []
+  },
+  "list_available_effects": {
+   "group": "effects",
+   "args": [],
+   "required": []
+  },
+  "list_available_transitions": {
+   "group": "effects",
+   "args": [],
+   "required": []
+  },
+  "list_clip_effects": {
+   "group": "effects",
+   "args": [],
+   "required": []
+  },
+  "list_markers": {
+   "group": "markers",
+   "args": [
+    "sequenceId"
+   ],
+   "required": [
+    "sequenceId"
+   ]
+  },
+  "list_project_items": {
+   "group": "media",
+   "args": [
+    "includeBins",
+    "includeMetadata"
+   ],
+   "required": []
+  },
+  "list_sequence_tracks": {
+   "group": "sequence",
+   "args": [
+    "sequenceId"
+   ],
+   "required": [
+    "sequenceId"
+   ]
+  },
+  "list_sequences": {
+   "group": "sequence",
+   "args": [],
+   "required": []
+  },
+  "lock_track": {
+   "group": "timeline",
+   "args": [
+    "sequenceId",
+    "trackType",
+    "trackIndex",
+    "locked"
+   ],
+   "required": [
+    "sequenceId",
+    "trackType",
+    "trackIndex",
+    "locked"
+   ]
+  },
+  "manage_proxies": {
+   "group": "other",
+   "args": [
+    "projectItemId",
+    "action",
+    "proxyPath"
+   ],
+   "required": [
+    "projectItemId",
+    "action"
+   ]
+  },
+  "match_frame": {
+   "group": "source",
+   "args": [],
+   "required": []
+  },
+  "move_clip": {
+   "group": "timeline",
+   "args": [
+    "clipId",
+    "newTime"
+   ],
+   "required": [
+    "clipId",
+    "newTime"
+   ]
+  },
+  "move_clip_to_track": {
+   "group": "timeline",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "move_item_to_bin": {
+   "group": "media",
+   "args": [
+    "projectItemId",
+    "targetBinId"
+   ],
+   "required": [
+    "projectItemId",
+    "targetBinId"
+   ]
+  },
+  "move_items_to_bin": {
+   "group": "media",
+   "args": [],
+   "required": []
+  },
+  "move_playhead_to_edit": {
+   "group": "playback",
+   "args": [],
+   "required": []
+  },
+  "multiple_undo": {
+   "group": "other",
+   "args": [],
+   "required": []
+  },
+  "mute_track": {
+   "group": "timeline",
+   "args": [
+    "sequenceId",
+    "trackIndex",
+    "muted"
+   ],
+   "required": [
+    "sequenceId",
+    "trackIndex",
+    "muted"
+   ]
+  },
+  "nest_clips": {
+   "group": "sequence",
+   "args": [],
+   "required": []
+  },
+  "open_in_source": {
+   "group": "source",
+   "args": [],
+   "required": []
+  },
+  "open_project": {
+   "group": "project",
+   "args": [
+    "path"
+   ],
+   "required": [
+    "path"
+   ]
+  },
+  "overwrite_clip": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "overwrite_from_source": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "ping": {
+   "group": "connection",
+   "args": [],
+   "required": []
+  },
+  "play_source_monitor": {
+   "group": "source",
+   "args": [],
+   "required": []
+  },
+  "play_timeline": {
+   "group": "playback",
+   "args": [],
+   "required": []
+  },
+  "razor_all_tracks": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "razor_timeline_at_time": {
+   "group": "timeline",
+   "args": [
+    "sequenceId",
+    "time",
+    "videoTrackIndices",
+    "audioTrackIndices"
+   ],
+   "required": [
+    "time"
+   ]
+  },
+  "read_sequence_captions": {
+   "group": "graphics",
+   "args": [
+    "sequenceId"
+   ],
+   "required": []
+  },
+  "redo": {
+   "group": "other",
+   "args": [],
+   "required": []
+  },
+  "refresh_media": {
+   "group": "media",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "relink_media": {
+   "group": "media",
+   "args": [
+    "projectItemId",
+    "newFilePath"
+   ],
+   "required": [
+    "projectItemId",
+    "newFilePath"
+   ]
+  },
+  "remove_from_timeline": {
+   "group": "timeline",
+   "args": [
+    "clipId",
+    "sequenceId",
+    "deleteMode"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "remove_keyframe": {
+   "group": "effects",
+   "args": [
+    "clipId",
+    "componentName",
+    "paramName",
+    "time"
+   ],
+   "required": [
+    "clipId",
+    "componentName",
+    "paramName",
+    "time"
+   ]
+  },
+  "remove_keyframe_range": {
+   "group": "effects",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "remove_selected_clips": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "rename_bin": {
+   "group": "media",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "rename_clip": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "rename_project_item": {
+   "group": "media",
+   "args": [
+    "projectItemId",
+    "newName"
+   ],
+   "required": [
+    "projectItemId",
+    "newName"
+   ]
+  },
+  "rename_track": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "replace_clip": {
+   "group": "timeline",
+   "args": [
+    "clipId",
+    "newProjectItemId",
+    "preserveEffects"
+   ],
+   "required": [
+    "clipId",
+    "newProjectItemId"
+   ]
+  },
+  "replace_clip_media": {
+   "group": "media",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "reverse_clip": {
+   "group": "timeline",
+   "args": [
+    "clipId",
+    "maintainAudioPitch"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "ripple_delete": {
+   "group": "timeline",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "roll_edit": {
+   "group": "other",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "save_project": {
+   "group": "project",
+   "args": [],
+   "required": []
+  },
+  "save_project_as": {
+   "group": "project",
+   "args": [
+    "name",
+    "location"
+   ],
+   "required": [
+    "name",
+    "location"
+   ]
+  },
+  "scene_edit_detection": {
+   "group": "other",
+   "args": [],
+   "required": []
+  },
+  "search_project_items": {
+   "group": "media",
+   "args": [],
+   "required": []
+  },
+  "search_tools": {
+   "group": "connection",
+   "args": [
+    "query",
+    "pattern",
+    "limit",
+    "detail"
+   ],
+   "required": []
+  },
+  "select_all_clips": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "select_clips_by_color": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "select_clips_by_name": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "select_clips_in_range": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "select_disabled_clips": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "select_item": {
+   "group": "other",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "set_active_sequence": {
+   "group": "sequence",
+   "args": [
+    "sequenceId"
+   ],
+   "required": [
+    "sequenceId"
+   ]
+  },
+  "set_all_tracks_targeted": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "set_anti_alias_quality": {
+   "group": "other",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "set_blend_mode": {
+   "group": "other",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "set_clip_anchor_point": {
+   "group": "timeline",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "set_clip_opacity": {
+   "group": "timeline",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "set_clip_pan": {
+   "group": "timeline",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "set_clip_position": {
+   "group": "timeline",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "set_clip_properties": {
+   "group": "timeline",
+   "args": [
+    "clipId",
+    "properties"
+   ],
+   "required": [
+    "clipId",
+    "properties"
+   ]
+  },
+  "set_clip_properties_batch": {
+   "group": "timeline",
+   "args": [
+    "items"
+   ],
+   "required": [
+    "items"
+   ]
+  },
+  "set_clip_rotation": {
+   "group": "timeline",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "set_clip_scale": {
+   "group": "timeline",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "set_clip_selection": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "set_clip_speed_qe": {
+   "group": "timeline",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "set_clip_start_time": {
+   "group": "timeline",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "set_clip_volume": {
+   "group": "audio",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "set_color_label": {
+   "group": "effects",
+   "args": [
+    "projectItemId",
+    "colorIndex"
+   ],
+   "required": [
+    "projectItemId",
+    "colorIndex"
+   ]
+  },
+  "set_color_value": {
+   "group": "effects",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "set_effect_property": {
+   "group": "effects",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "set_footage_interpretation": {
+   "group": "media",
+   "args": [
+    "projectItemId",
+    "frameRate",
+    "pixelAspectRatio"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "set_frame_blend": {
+   "group": "other",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "set_graphics_white_luminance": {
+   "group": "graphics",
+   "args": [],
+   "required": []
+  },
+  "set_item_in_out": {
+   "group": "other",
+   "args": [],
+   "required": []
+  },
+  "set_keyframe_interpolation": {
+   "group": "effects",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "set_metadata": {
+   "group": "metadata",
+   "args": [
+    "projectItemId",
+    "key",
+    "value"
+   ],
+   "required": [
+    "projectItemId",
+    "key",
+    "value"
+   ]
+  },
+  "set_offline": {
+   "group": "media",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "set_override_frame_rate": {
+   "group": "other",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "set_override_pixel_aspect_ratio": {
+   "group": "other",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "set_playhead_position": {
+   "group": "playback",
+   "args": [
+    "sequenceId",
+    "time"
+   ],
+   "required": [
+    "sequenceId",
+    "time"
+   ]
+  },
+  "set_poster_frame": {
+   "group": "other",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "set_project_panel_metadata": {
+   "group": "metadata",
+   "args": [],
+   "required": []
+  },
+  "set_project_scratch_disk": {
+   "group": "project",
+   "args": [],
+   "required": []
+  },
+  "set_scale_to_frame_size": {
+   "group": "other",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "set_scale_width_height": {
+   "group": "other",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "set_scratch_disk_path": {
+   "group": "project",
+   "args": [],
+   "required": []
+  },
+  "set_sequence_audio_settings": {
+   "group": "audio",
+   "args": [],
+   "required": []
+  },
+  "set_sequence_display_format": {
+   "group": "playback",
+   "args": [],
+   "required": []
+  },
+  "set_sequence_field_type": {
+   "group": "sequence",
+   "args": [],
+   "required": []
+  },
+  "set_sequence_frame_rate": {
+   "group": "sequence",
+   "args": [],
+   "required": []
+  },
+  "set_sequence_in_out_points": {
+   "group": "sequence",
+   "args": [
+    "sequenceId",
+    "inPoint",
+    "outPoint"
+   ],
+   "required": [
+    "sequenceId"
+   ]
+  },
+  "set_sequence_pixel_aspect_ratio": {
+   "group": "sequence",
+   "args": [],
+   "required": []
+  },
+  "set_sequence_resolution": {
+   "group": "effects",
+   "args": [],
+   "required": []
+  },
+  "set_sequence_settings": {
+   "group": "sequence",
+   "args": [
+    "sequenceId",
+    "settings"
+   ],
+   "required": [
+    "sequenceId",
+    "settings"
+   ]
+  },
+  "set_source_in_out": {
+   "group": "source",
+   "args": [],
+   "required": []
+  },
+  "set_start_time": {
+   "group": "other",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "set_target_track": {
+   "group": "timeline",
+   "args": [],
+   "required": []
+  },
+  "set_time_interpolation": {
+   "group": "other",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "set_transcode_on_ingest": {
+   "group": "export",
+   "args": [],
+   "required": []
+  },
+  "set_uniform_scale": {
+   "group": "other",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "set_work_area": {
+   "group": "sequence",
+   "args": [
+    "sequenceId",
+    "inPoint",
+    "outPoint"
+   ],
+   "required": [
+    "sequenceId",
+    "inPoint",
+    "outPoint"
+   ]
+  },
+  "set_workspace": {
+   "group": "project",
+   "args": [],
+   "required": []
+  },
+  "set_xmp_metadata": {
+   "group": "metadata",
+   "args": [
+    "projectItemId"
+   ],
+   "required": [
+    "projectItemId"
+   ]
+  },
+  "set_zero_point": {
+   "group": "other",
+   "args": [],
+   "required": []
+  },
+  "setup_ducking": {
+   "group": "audio",
+   "args": [
+    "clipId",
+    "baseDb",
+    "duckingWindows",
+    "fadeSeconds",
+    "clipStartTime",
+    "clipEndTime"
+   ],
+   "required": [
+    "clipId",
+    "baseDb",
+    "duckingWindows"
+   ]
+  },
+  "slide_edit": {
+   "group": "other",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "slip_edit": {
+   "group": "other",
+   "args": [
+    "clipId"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "speed_change": {
+   "group": "other",
+   "args": [
+    "clipId",
+    "speed",
+    "maintainAudio"
+   ],
+   "required": [
+    "clipId",
+    "speed"
+   ]
+  },
+  "split_clip": {
+   "group": "timeline",
+   "args": [
+    "clipId",
+    "splitTime"
+   ],
+   "required": [
+    "clipId",
+    "splitTime"
+   ]
+  },
+  "stabilize_clip": {
+   "group": "timeline",
+   "args": [
+    "clipId",
+    "method",
+    "smoothness"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "start_batch_encode": {
+   "group": "export",
+   "args": [],
+   "required": []
+  },
+  "stop_playback": {
+   "group": "playback",
+   "args": [],
+   "required": []
+  },
+  "sync_clips_by_audio": {
+   "group": "audio",
+   "args": [
+    "referenceFile",
+    "clipFile",
+    "probeStartSeconds",
+    "probeSeconds",
+    "minConfidence",
+    "apply"
+   ],
+   "required": [
+    "referenceFile",
+    "clipFile"
+   ]
+  },
+  "toggle_track_visibility": {
+   "group": "timeline",
+   "args": [
+    "sequenceId",
+    "trackIndex",
+    "visible"
+   ],
+   "required": [
+    "sequenceId",
+    "trackIndex",
+    "visible"
+   ]
+  },
+  "trim_clip": {
+   "group": "timeline",
+   "args": [
+    "clipId",
+    "inPoint",
+    "outPoint",
+    "duration"
+   ],
+   "required": [
+    "clipId"
+   ]
+  },
+  "undo": {
+   "group": "other",
+   "args": [],
+   "required": []
+  },
+  "unlink_selection": {
+   "group": "other",
+   "args": [],
+   "required": []
+  },
+  "unnest_sequence": {
+   "group": "sequence",
+   "args": [],
+   "required": []
+  },
+  "update_marker": {
+   "group": "markers",
+   "args": [
+    "sequenceId",
+    "markerId",
+    "name",
+    "comment",
+    "color"
+   ],
+   "required": [
+    "sequenceId",
+    "markerId"
+   ]
+  },
+  "validate_project_for_export": {
+   "group": "project",
+   "args": [
+    "sequenceId",
+    "outputPath",
+    "presetPath",
+    "requireNonEmptyTimeline",
+    "checkGaps"
+   ],
+   "required": []
+  },
+  "verify_premiere_connection": {
+   "group": "connection",
+   "args": [
+    "launchIfNeeded"
+   ],
+   "required": []
+  }
+ },
+ "lists": {
+  "video_fx": [
+   "Bend",
+   "Color Balance (RGB)",
+   "Color Replace",
+   "Gamma Correction",
+   "Extract",
+   "Color Pass",
+   "Lens Distortion",
+   "Levels",
+   "VR Rotate Sphere",
+   "VR Digital Glitch",
+   "VR Blur",
+   "VR De-Noise",
+   "ASC CDL",
+   "Metadata & Timecode Burn-in",
+   "Mask",
+   "VR Sharpen",
+   "VR Plane to Sphere",
+   "VR Color Gradients",
+   "VR Fractal Noise",
+   "VR Chromatic Aberrations",
+   "SDR Conform",
+   "Video Limiter",
+   "Mask2",
+   "Auto Reframe",
+   "Lumetri Color",
+   "VR Glow",
+   "Midtones",
+   "Group",
+   "Canon Cinema RAW Light Source Settings",
+   "Broadcast Colors",
+   "Roughen Edges",
+   "Color Shift",
+   "Echo",
+   "Edge Feather (Legacy)",
+   "Magnify (Legacy)",
+   "Noise (Legacy)",
+   "Noise (Legacy)",
+   "Brush Strokes",
+   "LUT Transform",
+   "RED Source Settings",
+   "Lighting Effects",
+   "Linear Wipe (Legacy)",
+   "Lens Flare",
+   "Corner Pin",
+   "Cineon Converter",
+   "Motion",
+   "Texture",
+   "Chroma Key",
+   "Brightness & Contrast",
+   "RGB Difference Key",
+   "Unsharp Mask",
+   "Unsharp Mask",
+   "Blue Screen Key",
+   "Sharpen",
+   "Horizontal Flip",
+   "Cineon Source Settings",
+   "4-Color Gradient",
+   "Text",
+   "Sixteen-Point Garbage Matte",
+   "Opacity",
+   "Block Dissolve (Legacy)",
+   "Drop Shadow",
+   "MXF/ARRIRAW Development Settings",
+   "Mirror",
+   "Luma Key",
+   "Crop (Legacy)",
+   "Shape",
+   "Camera Blur (Legacy)",
+   "Color Key",
+   "Track Matte Key",
+   "Black & White",
+   "Offset",
+   "Clip Name",
+   "ProcAmp",
+   "Ramp (Legacy)",
+   "Warp Stabilizer",
+   "ARRIRAW Development Settings",
+   "Gaussian Blur (Legacy)",
+   "Vertical Flip",
+   "Alpha Glow (Legacy)",
+   "Transform",
+   "Transform",
+   "Color Balance (HLS)",
+   "Four-Point Garbage Matte",
+   "Spherize",
+   "Posterize Time",
+   "Posterize (Legacy)",
+   "Variable Vibrance",
+   "Sony RAW MXF Source Settings",
+   "Find Edges",
+   "Gradient Wipe (Legacy)",
+   "Turbulent Displace",
+   "Ultra Key",
+   "Wave Warp",
+   "Flare",
+   "Color Space Transform",
+   "MPEG Source Settings",
+   "Strobe Light",
+   "Eight-Point Garbage Matte",
+   "CinemaDNG Source Settings",
+   "Color Emboss (Legacy)",
+   "Film Color",
+   "PRORES RAW Source Settings",
+   "Fast Blur",
+   "Reduce Interlace Flicker",
+   "Mosaic (Legacy)",
+   "Directional Blur (Legacy)",
+   "Color And Contrast",
+   "Tint",
+   "Alpha Adjust",
+   "Twirl (Legacy)",
+   "Contrast",
+   "Invert",
+   "Simple Text",
+   "Replicate (Legacy)",
+   "Timecode",
+   "Basic 3D",
+   "HSL Mask",
+   "VR Projection",
+   "Vector Motion",
+   "Logo Cutout",
+   "Auto Align",
+   "Bevel Alpha",
+   "Gaussian Blur",
+   "Bokeh Blur",
+   "Camera Shake",
+   "Channel Blur",
+   "Color Mixer",
+   "Motion Tile",
+   "Compound Blur",
+   "Rounded Crop",
+   "Directional Blur",
+   "Echo Glow",
+   "Edge Glow",
+   "Bevel & Emboss",
+   "Fill",
+   "Lens Flare",
+   "Focus Blur",
+   "Glint",
+   "Gradient",
+   "Gradient Tint",
+   "Grow",
+   "Hue/Saturation",
+   "Light Leaks",
+   "Long Shadow",
+   "Magnify",
+   "Mosaic",
+   "Move",
+   "Noise",
+   "Posterize",
+   "RGB Split",
+   "Radial Blur",
+   "3D Rotate",
+   "Shrink",
+   "Spacer",
+   "Spin",
+   "Stroke",
+   "Twirl",
+   "Vignette",
+   "Volumetric Rays",
+   "Wiggle",
+   "Wonder Glow",
+   "Zoom Blur"
+  ],
+  "video_cut": [
+   "Additive Dissolve (Legacy)",
+   "Band Slide",
+   "Band Wipe",
+   "Center Merge",
+   "Center Peel",
+   "Channel Map",
+   "CheckerBoard",
+   "Checker Wipe",
+   "Cross Dissolve (Legacy)",
+   "Cross Stretch",
+   "Cross Zoom (Legacy)",
+   "Curtain",
+   "Dip to Black (Legacy)",
+   "Dip to White (Legacy)",
+   "Displace",
+   "Dither Dissolve",
+   "Doors",
+   "Film Dissolve (Legacy)",
+   "Fold Up",
+   "Iris Cross (Legacy)",
+   "Iris Diamond (Legacy)",
+   "Iris Points",
+   "Iris Round (Legacy)",
+   "Iris Shapes",
+   "Iris Box (Legacy)",
+   "Iris Star",
+   "Luminance Map",
+   "Multi-Spin",
+   "Page Turn",
+   "Paint Splatter",
+   "Peel Back",
+   "Pinwheel",
+   "Push (Legacy)",
+   "Random Blocks",
+   "Random Invert",
+   "Random Wipe",
+   "Roll Away",
+   "Slash Slide",
+   "Slide (Legacy)",
+   "Sliding Bands",
+   "Sliding Boxes",
+   "Spin",
+   "Spin Away",
+   "Spiral Boxes",
+   "Stretch",
+   "Stretch In",
+   "Stretch Over",
+   "Swap",
+   "Swing In",
+   "Swing Out",
+   "Swirl",
+   "Texturize",
+   "Three-D",
+   "Tumble Away",
+   "Venetian Blinds",
+   "Wedge Wipe",
+   "Wipe (Legacy)",
+   "Zig-Zag Blocks",
+   "Zoom",
+   "Zoom Boxes",
+   "Zoom Trails",
+   "VR Mobius Zoom",
+   "VR Chroma Leaks",
+   "Morph Cut",
+   "VR Gradient Wipe",
+   "VR Spherical Blur",
+   "VR Iris Wipe",
+   "VR Light Rays",
+   "VR Light Leaks",
+   "VR Random Blocks",
+   "Dip to White (Legacy)",
+   "Split (Legacy)",
+   "Cross Dissolve (Legacy)",
+   "Clock Wipe (Legacy)",
+   "Whip (Legacy)",
+   "Barn Doors (Legacy)",
+   "Radial Wipe (Legacy)",
+   "Center Split (Legacy)",
+   "Dip to Black (Legacy)",
+   "Non-Additive Dissolve (Legacy)",
+   "Inset (Legacy)",
+   "Louver",
+   "Block Motion",
+   "Flip Motion",
+   "3D Roll",
+   "3D Spin",
+   "Additive Dissolve",
+   "Blur Dissolve",
+   "Burn Alpha",
+   "Burn Chroma",
+   "Travel Motion",
+   "Chaos",
+   "Chroma Leak",
+   "Clock Wipe",
+   "Cross Dissolve",
+   "Cross Zoom",
+   "Dip to Black",
+   "Dip to Color",
+   "Dip to White",
+   "Directional Blur",
+   "Earthquake",
+   "Film Dissolve",
+   "Film Roll",
+   "Flare",
+   "Flash",
+   "Flicker",
+   "Fold Motion",
+   "Frame",
+   "Glass",
+   "Glitch",
+   "Glow",
+   "Grunge",
+   "Kaleidoscope",
+   "Lens Blur",
+   "Light Leak",
+   "Light Sweep",
+   "Linear Wipe",
+   "Liquid Distortion",
+   "Luma Fade",
+   "Mirror",
+   "Mosaic",
+   "Motion Camera",
+   "Motion Tween",
+   "Neon Wipe",
+   "Page Peel",
+   "Panel Wipe",
+   "Phosphor",
+   "Plateau Wipe",
+   "Pop Motion",
+   "Pull Motion",
+   "Push",
+   "Radial Blur",
+   "Radial Wipe",
+   "Ray",
+   "Roll",
+   "Shape Dissolve",
+   "Shape Flow",
+   "Slice",
+   "Slide",
+   "Solarize",
+   "Spin Motion",
+   "3D Spinback",
+   "Split",
+   "Spring Motion",
+   "Star Wipe",
+   "Stretch Wipe",
+   "Stretch",
+   "Stripe",
+   "TV Power",
+   "Text Animator",
+   "Typewriter",
+   "VHS Damage",
+   "Wave",
+   "Whip",
+   "Soft Wipe",
+   "Zoom Blur"
+  ],
+  "audio_fx": [
+   "Automatic Click Remover",
+   "DeHummer",
+   "Parametric Equalizer",
+   "Adaptive Noise Reduction",
+   "Analog Delay",
+   "Channel Mixer",
+   "Chorus/Flanger",
+   "Convolution Reverb",
+   "DeEsser",
+   "Distortion",
+   "Dynamics Processing",
+   "FFT Filter",
+   "Flanger",
+   "Graphic Equalizer (10 Bands)",
+   "Graphic Equalizer (20 Bands)",
+   "Graphic Equalizer (30 Bands)",
+   "GuitarSuite",
+   "Hard Limiter",
+   "Loudness Meter",
+   "Mastering",
+   "Balance",
+   "Bandpass",
+   "Simple Notch Filter",
+   "Bass",
+   "Delay",
+   "Multitap Delay",
+   "Highpass",
+   "Invert",
+   "Lowpass",
+   "Mute",
+   "Simple Parametric EQ",
+   "Swap Channels",
+   "Fill Left with Right",
+   "Fill Right with Left",
+   "Treble",
+   "Volume",
+   "Channel Volume",
+   "Multiband Compressor",
+   "Notch Filter",
+   "Dynamics",
+   "Phaser",
+   "Pitch Shifter",
+   "Scientific Filter",
+   "Single-band Compressor",
+   "Tube-modeled Compressor",
+   "Stereo Expander",
+   "Studio Reverb",
+   "Surround Reverb",
+   "Vocal Enhancer",
+   "DeNoise",
+   "DeReverb",
+   "Amplify",
+   "Loudness Radar"
+  ],
+  "audio_cut": [
+   "Constant Power",
+   "Constant Gain",
+   "Exponential Fade"
+  ]
+ }
+}

@@ -6,9 +6,11 @@ import "./index.css";
 import { JobDock, TopBar } from "./Shell";
 import { PromptLab } from "./promptlab/PromptLab";
 import { Create } from "./pages/Create";
+import { Director } from "./pages/Director";
 import { Session } from "./pages/Session";
 import { Home } from "./pages/Home";
 import { Project } from "./pages/Project";
+import { References } from "./pages/References";
 import { Renders } from "./pages/Renders";
 import { SystemPage } from "./pages/SystemPage";
 import { resumeJobs, useStore } from "./store";
@@ -32,10 +34,12 @@ function App() {
             transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
           >
             {route.page === "create" && <Create />}
+            {route.page === "director" && <Director />}
             {route.page === "session" && <Session id={route.id} />}
             {route.page === "home" && <Home />}
             {route.page === "project" && <Project id={route.id} />}
             {route.page === "renders" && <Renders />}
+            {route.page === "refs" && <References />}
             {route.page === "system" && <SystemPage />}
           </motion.div>
         </AnimatePresence>

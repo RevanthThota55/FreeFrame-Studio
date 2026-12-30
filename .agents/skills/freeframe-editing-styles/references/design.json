@@ -1,0 +1,136 @@
+[
+  {
+    "id": "flight",
+    "title": "Fly through moving memories",
+    "tags": "3d floating rounded clips air camera parallax collage gallery memories zoom through",
+    "signal": "technique",
+    "fit": "Several recognisable clips and one destination with a strong first action.",
+    "edit": "Place moving clips at varied depths. Use rounded edges with a gentle fade. Ease a perspective camera past the nearer clips. Turn towards one moving tile until it fills the screen on an accent.",
+    "check": "Warp the transparency and image together. Retire softness and corner radius outside the screen. Continue the same shot without repeating a frame. Check all four corners on black and white.",
+    "sources": [
+      "nest",
+      "track"
+    ],
+    "local": "V21–22 · moving windows, softened corners and full-screen landing"
+  },
+  {
+    "id": "stack",
+    "title": "Three stacked views",
+    "tags": "triptych split screen vertical cinematic landscape stacked three panels",
+    "signal": "social",
+    "fit": "Three complementary wides for an upright reel. A three-panel vlog appeared in a July Reels tracker.",
+    "edit": "At 1080 × 1920, stack three 1080 × 640 views. Try sky, walker, ground. Introduce panels on separate notes, then expand the strongest crop to full frame.",
+    "check": "Keep movement dominant in only one panel. If people are too small, use two views. Confirm each horizon is upright.",
+    "sources": [
+      "panels"
+    ],
+    "local": "V22 · three wides in portrait"
+  },
+  {
+    "id": "pages",
+    "title": "Page-flip travel diary",
+    "tags": "scrapbook page flip year recap journal travel flipbook",
+    "signal": "observed",
+    "fit": "Real clips grouped by place, date or feeling. Later featured a moving scrapbook recap on 18 Dec.",
+    "edit": "Turn 3–5 pages upward on selected accents. Keep short pieces of footage playing inside each page. End on a single moving image and enter it on the downbeat.",
+    "check": "Avoid illegible dates and excessive decoration. Let a strong image stay longer than the page turn.",
+    "sources": [
+      "later",
+      "junk"
+    ]
+  },
+  {
+    "id": "paper",
+    "title": "Torn-paper cutout",
+    "tags": "collage mixed media sticker xerox cut paper scrapbook gen z",
+    "signal": "social",
+    "fit": "A bicycle, hand or jacket with a clear outline. This treatment draws on mixed-media design.",
+    "edit": "Freeze the shape for about 0.15 seconds, give it an irregular light paper edge and offset a soft shadow. Animate the cut edge at 12 fps over continuous real footage.",
+    "check": "Keep the face and hands natural. If the edge looks like a stock sticker, simplify its contour or use real paper texture from the project.",
+    "sources": [
+      "design",
+      "cutout"
+    ]
+  },
+  {
+    "id": "behind",
+    "title": "Title behind the walker",
+    "tags": "text behind person depth masking typography occlusion",
+    "signal": "technique",
+    "fit": "A walker crossing a clean area of sky, sea or wall.",
+    "edit": "Composite the original footage, then a short place title, then the masked person. Pin the type to the scene and let a shoulder interrupt one or two letters briefly.",
+    "check": "Keep one unobstructed reading before or after the crossing. Verify spelling and script shaping. Avoid putting letters across the eyes.",
+    "sources": [
+      "mask",
+      "track",
+      "type"
+    ]
+  },
+  {
+    "id": "kinetic",
+    "title": "Kinetic type on accents",
+    "tags": "kinetic typography words pop captions beats bounce text",
+    "signal": "social",
+    "fit": "A very short original phrase with two or three stress points.",
+    "edit": "Build the phrase word by word. Land the largest word on the strongest sound. Let it settle once, then hold the whole line still for a comfortable read.",
+    "check": "Preview at phone size with the app controls visible. Remove a word before shrinking everything. Use original copy.",
+    "sources": [
+      "design",
+      "max"
+    ]
+  },
+  {
+    "id": "postcard",
+    "title": "Hand-lettered postcard",
+    "tags": "postcard location title hand painted doodles travel typography India",
+    "signal": "idea",
+    "fit": "Real painted lettering, signs or local handwriting in the frame.",
+    "edit": "Borrow one colour and a stroke quality from the place. Draw an original short title along the horizon. Let one underline follow a road or wave for a beat.",
+    "check": "Use a licensed font with full language support or original lettering. Verify local names. Reposition if the sign and title compete.",
+    "sources": [
+      "type",
+      "design"
+    ]
+  },
+  {
+    "id": "retro",
+    "title": "Camera-roll throwback",
+    "tags": "nostalgia 2016 camcorder digicam tape VHS 4:3 retro grain",
+    "signal": "social",
+    "fit": "An actual older clip or a contrast between an ordinary day and now.",
+    "edit": "Keep the old picture’s native aspect in a portrait layout. Use a short exposure settle or gentle colour shift. Carry real location sound into the clean present-day match.",
+    "check": "Only show dates you can verify. Leave fine grain and fake timecodes off if they distract or break up under compression.",
+    "sources": [
+      "tiktok",
+      "later",
+      "nest"
+    ]
+  },
+  {
+    "id": "glitch",
+    "title": "Short displacement cut",
+    "tags": "glitch datamosh look pixel rgb shift scan digital distortion tuff",
+    "signal": "idea",
+    "fit": "A hard mechanical hit, a window passing or a fast camera turn.",
+    "edit": "Make a narrow band trail the current frame by 2–3 frames. Move it in the direction of travel and clear it on impact. Keep one clean frame before the next important action.",
+    "check": "Use a controlled time offset in the picture. Keep the face, titles and final encoded stream intact. Replace harsh colour flicker with a soft directional smear.",
+    "sources": [
+      "echo",
+      "max",
+      "safety"
+    ]
+  },
+  {
+    "id": "collage",
+    "title": "One subject, several viewpoints",
+    "tags": "split screen mosaic grid maximalism gen z multi angle collage",
+    "signal": "idea",
+    "fit": "A real take with multiple details or two angles of a single moment.",
+    "edit": "Keep a wide shot moving. Insert a narrow crop of the foot and a small hand detail on alternating hits. Snap the details back to their original positions when the body turns.",
+    "check": "Use one timeline clock for crops of the same take. Avoid implying that unrelated angles were filmed simultaneously. Leave one clear focal point.",
+    "sources": [
+      "max",
+      "panels"
+    ]
+  }
+]

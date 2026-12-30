@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file: data:; base-uri 'none'">
+<title>Visual Library · FreeFrame</title>
+<style>
+*{box-sizing:border-box}body{--ink:#20251f;--faint:#656960;--line:#d9d9ce;--lime:#ddfa93;background:#f6f5ef;color:var(--ink);margin:0;font:15px/1.5 'Segoe UI',Arial,sans-serif}
+main,header>div{width:min(1630px,92%);margin:auto}
+header{background:#1a2722;color:#f6f5ef}header>div,.bar,.row,nav,.labels,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div{height:66px}header strong{font-size:21px;letter-spacing:-.9px}header svg{color:var(--lime)}
+small,.mono,.caption{font:12px/1.5 Consolas,monospace;letter-spacing:.025em}
+header small{color:var(--lime);margin-left:auto}.bar{padding:32px 0 24px;justify-content:space-between}
+h1,h2,p{margin:0}h1{font:normal clamp(38px,4vw,65px)/1.1 Georgia;letter-spacing:-.05em}h2{font-size:22px;line-height:1.3;word-break:break-word}
+.bar p{color:var(--faint);margin-top:8px}
+input,select,button,a{font:inherit;color:inherit}
+button,a,select{cursor:pointer}button,select,input,.action{border:1px solid var(--line);border-radius:7px;padding:8px 13px;background:transparent}
+button:hover,.action:hover,select:hover{border-color:#557867;background:#eef1df}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #428564;outline-offset:2px}
+button[aria-pressed=true],.action{background:#233d30;color:#fff;border-color:#233d30}.action:hover{color:#233d30}
+.search{background:white;border:1px solid #c4cbbd;border-radius:10px;display:flex;align-items:center;gap:10px;width:min(100%,530px);padding:0 16px;color:#4e6357}
+input{width:100%;padding:15px 4px;background:none;border:0;font-size:16px}nav{border-bottom:1px solid var(--line);padding-bottom:18px;gap:8px}
+select{background:#ffffff70;max-width:100%}.spacer{flex:1}.row{margin:20px 0;justify-content:space-between;color:var(--faint)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:20px}
+.tile{text-align:left;padding:0;overflow:hidden;background:#fffefa;border-radius:10px;display:flex;flex-direction:column;transition:box-shadow .16s ease}
+.tile:hover{box-shadow:0 5px 15px #283d2714;background:#fff}
+.picture{background:#16201b;position:relative;width:100%;aspect-ratio:1.7;display:flex;overflow:hidden;justify-content:center}
+.picture img{width:100%;min-width:0;height:100%;object-fit:contain}
+.picture.triplet img{width:33.333%;object-fit:cover;border-right:1px solid #0006}
+.label{position:absolute;bottom:10px;right:10px;background:#111a;color:white;border-radius:4px;padding:2px 6px}
+.pick{background:var(--lime);color:#193326;padding:3px 8px;font-size:12px;font-weight:600;border-radius:5px}
+.copy{padding:14px 16px 16px;width:100%}.caption{color:#596258;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.summary{margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:500}
+.labels{gap:7px;margin-top:14px;font-size:12px;color:#415248}
+.labels span{background:#eaece3;border-radius:4px;padding:3px 7px}.labels span.pick{background:var(--lime)}
+footer{color:var(--faint);padding:26px 0 54px;border-top:1px solid var(--line);margin-top:30px}
+#more{display:block;margin:30px auto}#more[hidden]{display:none}
+dialog{border:0;padding:0;color:var(--ink);width:min(1140px,96%);max-height:92vh;border-radius:12px;background:#fcfbf6;box-shadow:0 18px 90px #121b1540}
+dialog::backdrop{background:#102018bd}#inside{display:grid;grid-template-columns:1.25fr 1fr}
+.media{background:#131b17;color:white;min-width:0;display:flex;flex-direction:column;justify-content:center}
+#large{width:100%;height:min(52vh,560px);object-fit:contain}
+aside{padding:28px;min-width:0;overflow-wrap:anywhere}
+aside>p,aside>div,aside>details{margin:14px 0}
+aside>p{font-size:17px}.technical{padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:#596258}
+#strip{display:flex;gap:5px;overflow-x:auto;padding:10px 16px 16px}#strip button{min-width:74px;background:#17261f;color:#fff;padding:3px;border-color:transparent}#strip img{width:100%;height:54px;object-fit:contain}#strip .active{border-color:var(--lime);color:var(--lime)}
+#stamp{text-align:center;color:var(--lime);padding-top:10px}
+.path,code{font:13px/1.55 Consolas,monospace;overflow-wrap:anywhere}.path{white-space:pre-wrap;user-select:all}
+.range{display:block;width:100%;text-align:left;padding:9px 12px;margin:10px 0}.range:hover{background:#e6f0d7}
+.actions{gap:6px}.action{text-decoration:none;display:inline-block}.range{border-left:3px solid #70954c;padding:3px 12px;background:#f1f3e6}
+#close{position:sticky;top:0;width:100%;z-index:2;background:#f5f6ec;display:flex;justify-content:space-between;padding:10px 20px;align-items:center}
+.issues{overflow-wrap:anywhere;margin:10px 0;padding:20px;background:#fffefa;border:1px solid var(--line);border-radius:8px}
+@media(max-width:850px){#inside{grid-template-columns:1fr}.spacer{display:none}header small{font-size:10px}#large{height:35vh}aside{padding:18px}.bar{padding:22px 0}.search{width:100%}.row{gap:4px}nav{font-size:14px}}
+</style></head><body>
+<header><div><svg width="29" height="29" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 12V3H13M17 3H27V12M27 18V27H17M13 27H3V18" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 9L21 15L11 21Z" fill="currentColor"/></svg><strong>FreeFrame</strong><small>LOCAL ARCHIVE &nbsp; / &nbsp; OFFLINE</small></div></header>
+<main><section class="bar"><div><h1>Visual Library</h1><p id="overview"></p></div>
+<label class="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input type="search" id="query" aria-label="Search the library" placeholder="Try “Kashi fire”, “misty peaks” or a filename"></label></section>
+<nav id="nav"><button data-mode="all" aria-pressed="true">All clips</button><button data-mode="pick">★ Picks</button><button data-mode="used">Previously used</button><button data-mode="related">Alternatives</button><button data-mode="issues">File issues</button>
+<div class="spacer"></div><select id="kind" aria-label="Scene type"><option value="">All scenes</option></select><select id="shape" aria-label="Orientation"><option value="">All frames</option><option>Portrait</option><option>Landscape</option><option>Square</option></select><button id="reset">Reset</button></nav>
+<div class="row"><b id="total" aria-live="polite"></b><span id="hint">Select a clip for source times, frame samples and file paths.</span></div>
+<div id="grid"></div><div id="issues"></div><button id="more">Show more clips</button>
+<footer>Times are seconds in the original recording. Suggested ranges are starting points for playback review. The gallery shows sampled frames, with rotation corrections applied to previews only. Check colour and audio on the source before editing.</footer>
+</main>
+<dialog id="detail"><div id="close"><span class="mono" id="number"></span><button id="dismiss">Close ×</button></div><div id="inside"></div></dialog>
+<script>
+const archive=/*ARCHIVE*/null;
+const $=id=>document.getElementById(id), all=archive.cards, lookup=new Map(all.map(c=>[c.num,c]));
+const escapeHTML=x=>String(x).replace(/[<>&"']/g,s=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[s]));
+const name=c=>c.paths[0].split(/[\\/]/).pop();
+const time=x=>Number(x).toFixed(2)+'s';
+const pill=(txt,cl='')=>'<span class="'+cl+'">'+escapeHTML(txt)+'</span>';
+const categories={land:'Landscape',water:'Water',ride:'Motorcycle',room:'Interior',wild:'Wildlife',shore:'Coast',ritual:'Ceremony',temple:'Architecture'};
+const topic=c=>categories[c.role]||c.role.charAt(0).toUpperCase()+c.role.slice(1);
+let mode='all',shown=36;
+$('overview').textContent=all.length+' videos  ·  '+all.filter(c=>c.pick).length+' picks  ·  '+all.filter(c=>c.usage.length).length+' shots used in a prior edit';
+$('nav').querySelector('[data-mode="issues"]').textContent='File issues ('+archive.issues.length+')';
+for(const kind of [...new Set(all.map(topic))].sort()) $('kind').add(new Option(kind,kind));
+function thumb(c){
+ const series=c.orientation==='Portrait'&&c.samples.length>=3;
+ const center=c.samples.findIndex(s=>s[1]===c.poster);
+ const pictures=series?[c.samples[Math.max(0,center-2)][1],c.poster,c.samples[Math.min(center+2,c.samples.length-1)][1]]:[c.poster];
+ return '<div class="picture '+(series?'triplet':'')+'">'+pictures.map(s=>'<img alt="" loading="lazy" src="'+escapeHTML(s)+'">').join('')+'<span class="label mono">'+time(c.duration)+'</span></div>';
+}
+function show(reset=true){
+ if(reset)shown=36;
+ for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
+ const errors=mode==='issues', q=$('query').value.trim().toLowerCase(), words=q.match(/[\p{L}\p{N}]+/gu)||[];
+ $('kind').disabled=$('shape').disabled=errors;
+ $('issues').innerHTML=errors?archive.issues.filter(e=>(e.path+' '+e.reason).toLowerCase().includes(q)).map(e=>'<div class="issues"><b>'+escapeHTML(e.reason)+'</b><div class="path">'+escapeHTML(e.path)+'</div></div>').join(''):'';
+ let results=[];
+ for(const c of all){
+ if(errors||mode==='pick'&&!c.pick||mode==='used'&&!c.usage.length||mode==='related'&&!c.related.length)continue;
+ if($('kind').value&&topic(c)!==$('kind').value||$('shape').value&&c.orientation!==$('shape').value)continue;
+ const direct=[c.description,c.owner,c.note,name(c),c.paths,c.role,topic(c),c.transfer,c.lighting,c.orientation,c.usage.map(x=>x.label),c.moments.map(x=>x.label)].join(' ').toLowerCase();
+ let score=0;
+ if(/^#\d+$/.test(q)){if(c.num!==Number(q.slice(1)))continue;score=1;}
+ else if(words.length){
+  const tokens=new Set(direct.match(/[\p{L}\p{N}]+/gu)||[]);
+  for(const w of words){if(tokens.has(w)||w.length>=4&&direct.includes(w))score+=1+.5/words.length;else if(c.aliases.split(' ').includes(w))score++;}
+  if(c.paths.some(p=>p.toLowerCase().includes(q)))score+=2;
+  if(!score)continue;
+ }
+ results.push({c,score});
+ }
+ results.sort((a,b)=>b.score-a.score||Number(b.c.pick)-Number(a.c.pick)||a.c.num-b.c.num);
+ if(words.length>1&&results.length&&results[0].score>=words.length)results=results.filter(x=>x.score>=words.length);
+ $('total').textContent=errors?$('issues').children.length+' files to review':results.length+' matching clips';
+ $('hint').textContent=errors?'Files are unchanged. Check for a working copy.':'Select a clip for source times, frame samples and file paths.';
+ $('grid').innerHTML=results.slice(0,shown).map(({c})=>'<button class="tile" data-num="'+c.num+'">'+thumb(c)+'<div class="copy"><div class="caption">#'+c.num+' · '+escapeHTML(name(c))+'</div><div class="summary">'+escapeHTML(c.description||'Awaiting visual review')+'</div><div class="labels">'+(c.pick?pill('★ Pick','pick'):'')+pill(topic(c))+pill(c.orientation)+(c.usage.length?pill('Used'):'')+'</div></div></button>').join('');
+ if(!results.length&&!errors)$('grid').textContent='No matches. Try fewer words or reset the filters.';
+ $('more').hidden=results.length<=shown;
+}
+function openCard(c){
+ const d=$('detail');
+ $('number').textContent='CLIP '+c.num+'   /   '+topic(c).toUpperCase();
+ $('inside').innerHTML='<div class="media"><img id="large" alt="Selected source sample"><div class="mono" id="stamp"></div><div id="strip">'+c.samples.map((v,i)=>'<button data-frame="'+i+'"><img alt="" src="'+escapeHTML(v[1])+'"><small>'+time(v[0])+'</small></button>').join('')+'</div></div>'+
+ '<aside><h2>'+escapeHTML(name(c))+'</h2><div class="labels">'+pill(time(c.duration))+pill(c.orientation)+pill(c.transfer)+pill(c.lighting)+'</div><p>'+escapeHTML(c.description||'Awaiting visual review')+'</p>'+
+ (c.owner.length?'<b>Owner notes</b><div>'+escapeHTML(c.owner.join(' · '))+'</div>':'')+(c.note?'<b>Saved notes</b><div>'+escapeHTML(c.note)+'</div>':'')+
+ c.moments.map(m=>'<button class="range" data-seek="'+((m.start+m.end)/2)+'" title="Show nearest sample"><b>'+({edit:'Prior edit range',suggested:'Suggested range',automatic:'Automatic sample',manual:'Saved range',candidate:'Suggested range'}[m.basis])+'</b> &nbsp; '+time(m.start)+' – '+time(m.end)+(['manual','candidate'].includes(m.basis)?'<br>'+escapeHTML(m.label):'')+'</button>').join('')+
+ '<div>'+escapeHTML(c.role_hint)+'<br>'+escapeHTML(c.fit)+(c.turn?'<br>After display rotation, turn '+Math.abs(c.turn)+'° '+(c.turn>0?'counterclockwise':'clockwise'):'')+'<br>'+escapeHTML(c.motion_hint)+' · '+escapeHTML(c.face_hint)+'</div>'+
+ '<div class="technical">'+c.width+' × '+c.height+' &nbsp; '+c.fps+' fps &nbsp; '+(c.audio.length?escapeHTML(c.audio[0].codec)+' '+c.audio[0].channels+' ch':'No audio stream')+
+ c.usage.map(u=>'<br>Prior playback speed '+Math.round(u.speed*100)+'%').join('')+'</div>'+
+ '<div class="path" id="path">'+escapeHTML(c.paths[0])+'</div><div class="actions"><a class="action" href="'+escapeHTML(c.sources[0])+'" target="_blank" rel="noopener">Open source ↗</a><button id="copy">Copy path</button></div>'+
+ (c.paths.length>1?'<details><summary>Other exact copies ('+(c.paths.length-1)+')</summary>'+c.paths.slice(1).map(p=>'<div class="path">'+escapeHTML(p)+'</div>').join('')+'</details>':'')+
+ (c.related.length?'<div>Possible alternatives</div><div class="actions">'+c.related.map(r=>'<button data-num="'+r.num+'" title="'+escapeHTML(r.reason)+'">#'+r.num+'</button>').join('')+'</div>':'')+'</aside>';
+ function frame(i){
+ const strip=$('strip'), b=strip.children[i];$('large').src=c.samples[i][1];$('stamp').textContent='SAMPLE  /  '+time(c.samples[i][0]);
+ strip.querySelector('.active')?.classList.remove('active');b.classList.add('active');strip.scrollLeft=b.offsetLeft-strip.offsetLeft-strip.clientWidth/2+38;
+ }
+ $('strip').onclick=e=>{const b=e.target.closest('button');if(b)frame(+b.dataset.frame)};
+ for(const b of document.querySelectorAll('[data-seek]'))b.onclick=()=>{
+ const t=Number(b.dataset.seek);
+ frame(c.samples.reduce((best,v,i)=>Math.abs(v[0]-t)<Math.abs(c.samples[best][0]-t)?i:best,0));
+ d.scrollTop=0;
+ };
+ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(c.paths[0]);$('copy').textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents($('path'));getSelection().removeAllRanges();getSelection().addRange(range);$('copy').textContent='Press Ctrl+C'}};
+ if(!d.open)d.showModal();d.scrollTop=0;frame(c.samples.findIndex(s=>s[1]===c.poster));
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-num]');if(b)openCard(lookup.get(+b.dataset.num));});
+$('dismiss').onclick=()=>$('detail').close();
+$('nav').onclick=e=>{if(e.target.dataset.mode){mode=e.target.dataset.mode;show()}};
+$('reset').onclick=()=>{mode='all';$('query').value=$('kind').value=$('shape').value='';show()};
+$('more').onclick=()=>{shown+=36;show(false)};
+$('query').oninput=()=>show();$('kind').onchange=$('shape').onchange=()=>show();
+show();
+</script></body></html>

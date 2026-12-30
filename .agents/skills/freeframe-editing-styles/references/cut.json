@@ -1,0 +1,120 @@
+[
+  {
+    "id": "swap",
+    "title": "Gesture swap",
+    "tags": "outfit change clothes location teleport snap transition",
+    "signal": "observed",
+    "fit": "Later’s 13 Nov examples lock one camera position across outfits. A location change also works with a similar stance.",
+    "edit": "Align the shoulders and elbow. Cut during the fastest part of a sleeve sweep and finish the same movement at the destination. Use the natural sound of cloth on the accent.",
+    "check": "Overlay both takes at half opacity. If hand direction or scale jumps, use a foreground wipe.",
+    "sources": [
+      "later",
+      "hook",
+      "match"
+    ]
+  },
+  {
+    "id": "lights",
+    "title": "Lights out, new scene",
+    "tags": "blackout lights match cut day to night transformation",
+    "signal": "observed",
+    "fit": "A light switching off or an existing shadow crossing the lens. Later documented a candle transition on 27 Nov.",
+    "edit": "Cut at the darkest real frame. Bring up a second scene with its light in the same screen position. Let the ambient sound change a fraction early.",
+    "check": "Use existing footage of a light or a doorway. Prevent an accidental prolonged black gap. Avoid repeated high-contrast pulses.",
+    "sources": [
+      "later",
+      "match",
+      "safety"
+    ]
+  },
+  {
+    "id": "cover",
+    "title": "Foreground wipe",
+    "tags": "mask transition occlusion invisible cut passing object fan wipe",
+    "signal": "technique",
+    "fit": "A passing pillar, tree, jacket or wall. A spinning fan version appeared in Later’s 9 Oct roundup.",
+    "edit": "Follow the leading edge with an animated mask. Replace only the covered part until the foreground clears. Let a matching camera move in shot two complete the sweep.",
+    "check": "Carry the original edge blur and speed. Inspect both corners. Cut at full coverage if the edge is complicated.",
+    "sources": [
+      "later",
+      "mask"
+    ]
+  },
+  {
+    "id": "whip",
+    "title": "Whip pan",
+    "tags": "directional blur swish pan tilt match transition",
+    "signal": "technique",
+    "fit": "Two shots swinging in the same direction at similar speeds.",
+    "edit": "Find the blurriest real frame of each move. Splice there, keeping the horizon at a similar height. Add a very short directional blur only if the join still shows.",
+    "check": "Track a background line across the splice. Reverse-direction motion causes a lurch. Use a plain cut on the gesture if necessary.",
+    "sources": [
+      "transition",
+      "match"
+    ]
+  },
+  {
+    "id": "shape",
+    "title": "Graphic match",
+    "tags": "circle moon sun wheel tunnel shape zoom cut",
+    "signal": "technique",
+    "fit": "Two subjects that share a shape, colour or boundary, such as a wheel and an arch.",
+    "edit": "Align the shape centres and screen size. Cut directly at the point of closest agreement. Hold the new image long enough to discover the change of place.",
+    "check": "Check the two frames in silhouette. If it takes a long dissolve to explain the connection, try a better pair.",
+    "sources": [
+      "match"
+    ]
+  },
+  {
+    "id": "stride",
+    "title": "One walk through many places",
+    "tags": "walking match cut motion pose match action footsteps seamless",
+    "signal": "technique",
+    "fit": "Several genuine walking shots at similar camera heights.",
+    "edit": "Choose the same lead foot in each take. Cut from heel approach to heel contact at the next location. Keep the direction, subject size and ground line steady.",
+    "check": "Step through the join. Repeated toe strikes or a sudden lead-foot change break the illusion. Drop the weakest location.",
+    "sources": [
+      "match",
+      "track"
+    ]
+  },
+  {
+    "id": "context",
+    "title": "Pull back for the reveal",
+    "tags": "zoom out context bait switch detail wide joke",
+    "signal": "observed",
+    "fit": "A narrow detail with a surprising larger setting. Later featured this setup on 25 Dec.",
+    "edit": "Start on a boot, rail or tightly framed object. Pull out or cut wider on the turn in the sound. Let the full location answer what the object was doing there.",
+    "check": "Use a real wide or enough source resolution. Hold the reveal for at least a beat and avoid revealing the answer in the opening caption.",
+    "sources": [
+      "later",
+      "transition"
+    ]
+  },
+  {
+    "id": "nested",
+    "title": "Frame inside a frame",
+    "tags": "infinite zoom nested photo picture tunnel recursion portal screen",
+    "signal": "observed",
+    "fit": "Two or three frames with signs, windows or screens large enough to enter. New Engen included a nested photo recap on 25 Dec.",
+    "edit": "Pin the next shot to all four corners. Fly forward until the insert exceeds the viewport, then continue on the same source frame and camera direction. Repeat once.",
+    "check": "Preview each boundary at half speed. Check perspective, edge colour and source continuity. Fall back to a shape cut if the inset is tiny.",
+    "sources": [
+      "nest",
+      "track"
+    ]
+  },
+  {
+    "id": "loop",
+    "title": "Invisible replay",
+    "tags": "loop match seamless endless looping wrap last first",
+    "signal": "technique",
+    "fit": "A continuous take with movement through the middle and a clear hook after it.",
+    "edit": "Split the take into A followed by B. Open the reel with B, insert the new sequence and close with A. Playback now connects two adjacent frames of the original take.",
+    "check": "Render or inspect two consecutive plays. Remove duplicate endpoints. Check music and environmental sound separately for a click, gap or doubled attack.",
+    "sources": [
+      "loop",
+      "match"
+    ]
+  }
+]

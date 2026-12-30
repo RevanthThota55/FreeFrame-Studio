@@ -2,9 +2,9 @@
 
 # FreeFrame Studio
 
-**The offline, Indic-first AI video studio.**
+**A local video studio for English, Hindi and Telugu.**
 Raw footage in → Reels, Shorts and YouTube edits out — in **English · हिन्दी · తెలుగు**.
-Claude is your editor. Your GPU does the work. ₹0 per video.
+Edit from the dashboard, the command line or your own Claude Code account.
 
 ![FreeFrame Studio dashboard](docs/images/dashboard.png)
 
@@ -14,8 +14,10 @@ Claude is your editor. Your GPU does the work. ₹0 per video.
 
 ## Why
 
-Most "AI video editors" upload your footage to someone else's cloud and charge per minute. Almost none
-handle Telugu or Hindi properly. FreeFrame Studio runs **entirely on your Windows PC with an NVIDIA RTX GPU**:
+FreeFrame Studio processes footage on your Windows PC with an NVIDIA RTX GPU.
+The [0.2.0 release notes](CHANGELOG.md) cover the Visual Library, Director, cinematic
+exports and optional editor connections. See the [research roadmap](docs/ROADMAP.md)
+for ideas under consideration.
 
 - 🎙️ **Transcribes every word** with timestamps — Whisper large-v3 for English/Hindi, a Telugu-tuned Whisper for Telugu
 - ✂️ **Edit by editing text** — select words in the transcript, hit *Cut*. Silences, fillers and retakes are removed automatically
@@ -28,10 +30,10 @@ handle Telugu or Hindi properly. FreeFrame Studio runs **entirely on your Window
 - 🔊 **Pro audio** — voice clean-up, music auto-ducked under speech, −14 LUFS for Instagram/YouTube
 - 🗣️ **Voice cloning** of *your* voice (Chatterbox for en/hi, AI4Bharat IndicF5 for te)
 - 🎬 **Motion-graphics ads without footage** (Remotion), including India → state → city map zooms
-- ⚡ **NVENC encoding** — a 60 s reel renders in seconds
+- ⚡ **NVENC encoding** — hardware-accelerated export on compatible GPUs
 
-Footage, voices and renders never leave your machine. When you use Claude, only transcript text and
-edit plans are sent, through your own Claude Code account.
+Local rendering runs on your machine. Claude Code is an optional online service that uses
+your own account. Check what you share with it, including prompts, transcripts and edit plans.
 
 ![Prompt-to-video session](docs/images/session.png)
 
@@ -135,9 +137,9 @@ input\clip.mp4
 
 ## Privacy & responsible use
 
-- Everything runs locally. The only network calls after setup are the ones Claude Code makes to Anthropic
-  when *you* ask Claude to edit.
-- `input/`, `output/`, `work/`, `voices/`, `brand/`, `models/` are gitignored — your media and tokens never get committed.
+- Setup, model downloads, online reference analysis and Claude Code require network access.
+- Git ignores local inputs, exports, work files, voices, brand assets and models. Check staged
+  files before pushing so private material in other folders stays on your machine.
 - Clone only **your own** voice, or a voice whose owner explicitly agreed. Don't impersonate anyone.
 
 ## License

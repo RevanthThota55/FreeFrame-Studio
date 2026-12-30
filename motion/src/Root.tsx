@@ -4,6 +4,7 @@ import {DEMO_FRAMES, DemoPromo} from './examples/DemoPromo';
 import {MAPZOOM_FRAMES, MapZoom} from './examples/MapZoom';
 import {TypeSpecimen} from './examples/TypeSpecimen';
 import {FREE_WF_FRAMES, FreeWorkflowReel} from './examples/FreeWorkflowReel';
+import {Inserts} from './inserts';
 
 // Your own brand/client compositions go in src/private/ (gitignored). If src/private/registry.tsx
 // exports `PrivateCompositions`, it is registered here automatically.
@@ -17,6 +18,7 @@ export const Root: React.FC = () => (
     <Composition id="MapZoom" component={MapZoom} durationInFrames={MAPZOOM_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="FreeWorkflowReel" component={FreeWorkflowReel} durationInFrames={FREE_WF_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="TypeSpecimen" component={TypeSpecimen} durationInFrames={1} fps={30} width={1920} height={1080} />
+    <Inserts />
     <Private />
   </>
 );

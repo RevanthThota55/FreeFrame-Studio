@@ -76,7 +76,7 @@ Step 3 "Python engine (transcription, face tracking, rendering, dashboard server
 if (-not (Test-Path $py)) { Run uv venv envs\main --python 3.11 }
 Run uv pip install --python $py torch torchaudio --index-url $cu
 Run uv pip install --python $py faster-whisper opencv-python numpy soundfile pillow pyyaml huggingface_hub transformers `
-  fastapi "uvicorn[standard]" python-multipart
+  onnxruntime "yt-dlp[default]" fastapi "uvicorn[standard]" python-multipart
 Ok "envs\main ready"
 
 if (-not $SkipVoice) {
@@ -123,7 +123,7 @@ if (-not $SkipVoice) {
 }
 
 # ---------------------------------------------------------------------------------------------
-Step 6 "Fonts (Montserrat, Noto Sans Telugu/Devanagari)"
+Step 6 "Fonts (Montserrat, Noto Sans Telugu/Devanagari, Instrument Serif)"
 $noto = "https://github.com/notofonts/notofonts.github.io/raw/main/fonts"
 $mont = "https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf"
 $fonts = [ordered]@{
@@ -133,11 +133,12 @@ $fonts = [ordered]@{
   "NotoSansDevanagari-Bold.ttf" = "$noto/NotoSansDevanagari/hinted/ttf/NotoSansDevanagari-Bold.ttf"
   "NotoSansTelugu-Black.ttf" = "$noto/NotoSansTelugu/hinted/ttf/NotoSansTelugu-Black.ttf"
   "NotoSansTelugu-Bold.ttf" = "$noto/NotoSansTelugu/hinted/ttf/NotoSansTelugu-Bold.ttf"
+  "InstrumentSerif-Italic.ttf" = "https://github.com/google/fonts/raw/main/ofl/instrumentserif/InstrumentSerif-Italic.ttf"
 }
 foreach ($f in $fonts.Keys) { if (-not (Test-Path "fonts\$f")) { Invoke-WebRequest $fonts[$f] -OutFile "fonts\$f" } }
 New-Item -ItemType Directory -Force motion\public\fonts | Out-Null
 Copy-Item fonts\*.ttf motion\public\fonts\ -Force
-Ok "8 fonts"
+Ok "9 fonts"
 
 # ---------------------------------------------------------------------------------------------
 Step 7 "Sound effects + map data"

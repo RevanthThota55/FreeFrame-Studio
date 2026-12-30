@@ -1,0 +1,183 @@
+{
+  "date": "29 Dec 2026",
+  "families": {
+    "body": "Body effects",
+    "motion": "Movement & timing",
+    "cut": "Scene changes",
+    "design": "Collage & type",
+    "format": "Story formats"
+  },
+  "signals": {
+    "observed": "Recent Reels",
+    "social": "Wider social",
+    "technique": "Technique",
+    "idea": "New variation"
+  },
+  "sources": {
+    "later": {
+      "name": "Later · Reels",
+      "url": "https://later.com/blog/instagram-reels-trends/",
+      "note": "Editorial tracker with examples. See 13, 20 and 27 Nov and 4, 18 and 25 Dec 2026 for gesture swaps, monthly recaps, blackouts, throwbacks, page flips and reveals."
+    },
+    "virlo": {
+      "name": "Virlo · Reels",
+      "url": "https://virlo.ai/instagram-trends",
+      "note": "Small sample for the week ending 28 Dec 2026. Travel Wrapped and a short aura prompt appeared here. Counts change as the tracker refreshes."
+    },
+    "hook": {
+      "name": "Hook Studio · TikTok",
+      "url": "https://www.hookstudio.ai/blog/tiktok-trends-right-now",
+      "note": "15 Dec 2026. Outfit changes and slow candid moments. Its recap example cites another tracker, so count that observation once."
+    },
+    "india": {
+      "name": "Meta · India",
+      "url": "https://about.fb.com/news/2026/12/instagram-launches-a-real-time-microdrama-celebrating-the-connections-behind-creative-collaboration/",
+      "note": "10 Dec 2026. An Instagram short drama in India developed in real time with audience interaction. This example comes from the platform."
+    },
+    "shorts": {
+      "name": "YouTube · Shorts",
+      "url": "https://blog.youtube/culture-and-trends/the-evolution-of-web-series-on-youtube-microdramas/",
+      "note": "27 Oct 2026. Short serial storytelling with an Indian example. Useful for a twist and a continuing motif."
+    },
+    "tiktok": {
+      "name": "TikTok · Year review",
+      "url": "https://newsroom.tiktok.com/the-year-on-tiktok-2026-the-moments-we-already-miss?lang=en",
+      "note": "4 Dec 2026. TikTok highlighted the return to 2016 in its year review. This is platform-specific."
+    },
+    "real": {
+      "name": "Meta · Mumbai",
+      "url": "https://about.fb.com/news/2026/10/farah-khan-at-edits-film-festival-content-breakthroughs-come-from-spontaneity-relatability-and-realness/",
+      "note": "14 Oct 2026. Creator perspectives on the appeal of spontaneous camera-roll moments."
+    },
+    "panels": {
+      "name": "Vaizle · Reels",
+      "url": "https://insights.vaizle.com/instagram-reel-trends/",
+      "note": "31 Jul 2026 entry. Stacked three-panel vlogs. Older example retained for composition."
+    },
+    "junk": {
+      "name": "Canva · Forecast",
+      "url": "https://www.canva.com/newsroom/news/canva-2027-design-trends/",
+      "note": "2027 forecast. The journal signal is based on design searches, a different measure from Reels usage."
+    },
+    "type": {
+      "name": "Meta · Lettering",
+      "url": "https://about.fb.com/br/news/2026/09/edits-lanca-nova-tipografia-100-pintada-a-mao-por-artista-brasileiro/",
+      "note": "2 Sep 2026. Instagram Edits introduced hand-painted lettering by a Brazilian artist. Useful art direction for a place title."
+    },
+    "design": {
+      "name": "Adobe Express · Design",
+      "url": "https://www.adobe.com/express/learn/blog/design-trends-2026",
+      "note": "12 Dec 2025 outlook on tactile collage and expressive typography for 2026. Broad design context."
+    },
+    "max": {
+      "name": "YouTube · Gen Z",
+      "url": "https://blog.youtube/culture-and-trends/next-gen-creativity/",
+      "note": "2025 culture research on maximalism, layered media and references in youth culture."
+    },
+    "fan": {
+      "name": "34th Street · Editors",
+      "url": "https://www.34st.com/article/2026/07/fanedits-tiktok-ao3-fanfiction-fandom",
+      "note": "July 2026. Interviews about short, intense fan edits. Apply the rhythm to personal footage."
+    },
+    "impact": {
+      "name": "CapCut · Shake",
+      "url": "https://www.capcut.com/template-detail/Setup-edit/7604551804864433415",
+      "note": "8 Feb 2026. A template combining shake, bounce and flash. A published example demonstrates availability."
+    },
+    "white": {
+      "name": "Fit Sourav · Body flash",
+      "url": "https://www.youtube.com/watch?v=lnv3oRB8QdM",
+      "note": "15 Jun 2026. Creator demonstration of white body flash. Use the tracked figure as a mask."
+    },
+    "cutout": {
+      "name": "CapCut · Cutout",
+      "url": "https://www.capcut.com/template-detail/cutout-transition/7716844933092478216",
+      "note": "8 Dec 2026. Published cutout transition template. The timings in this guide are original suggestions."
+    },
+    "cutout2": {
+      "name": "Its Prince · Cutout",
+      "url": "https://www.youtube.com/watch?v=2poq5imRauc",
+      "note": "2 Dec 2026. Hindi tutorial on the cutout transition."
+    },
+    "clone": {
+      "name": "Ryan Nangle · Clones",
+      "url": "https://www.youtube.com/watch?v=KzaomkK4hpk",
+      "note": "5 Oct 2026. Demonstration of frozen copies of a moving subject."
+    },
+    "eye": {
+      "name": "Orcyl Edits · Eye cut",
+      "url": "https://www.youtube.com/watch?v=zWHRH4P8xxU",
+      "note": "1 Dec 2026. A cut through the eye inspires a proposal using objects or reflections at a wider camera distance."
+    },
+    "velocity": {
+      "name": "Adobe India · Velocity",
+      "url": "https://www.adobe.com/in/creativecloud/roc/blog/video/how-to-make-velocity-edits-on-mobile.html",
+      "note": "10 Dec 2026. Practical timing of changes in speed on selected action."
+    },
+    "time": {
+      "name": "Adobe · Time remapping",
+      "url": "https://helpx.adobe.com/premiere/desktop/edit-projects/change-clip-speed/change-clip-speed-and-duration-using-time-remapping.html",
+      "note": "Speed segments and ramps in Premiere. Check the installed app and automation support independently."
+    },
+    "flow": {
+      "name": "Adobe · Interpolation",
+      "url": "https://helpx.adobe.com/premiere/desktop/edit-projects/change-clip-speed/apply-time-interpolation-methods-to-adjust-clip-speed.html",
+      "note": "Frame sampling, blending and optical flow. Inspect fast edges and occlusions before using interpolated frames."
+    },
+    "beat": {
+      "name": "YouTube · Beat sync",
+      "url": "https://blog.youtube/news-and-events/new-creation-tools-youtube-shorts-2025/",
+      "note": "2025 product example of matching media to detected beats. An editor still has to choose which events matter."
+    },
+    "track": {
+      "name": "Adobe · Tracking",
+      "url": "https://helpx.adobe.com/after-effects/desktop/animate-in-after-effects/track-motion/tracking-stabilizing-motion-cs5.html",
+      "note": "Tracking and stabilization, including two-point tracking for changes in angle and scale."
+    },
+    "mask": {
+      "name": "Adobe · Object mask",
+      "url": "https://helpx.adobe.com/premiere/desktop/add-video-effects/work-with-masks/object-masking.html",
+      "note": "7 Dec 2026. Subject selection, tracking and edge choices for objects and hair."
+    },
+    "roto": {
+      "name": "Adobe · Roto Brush",
+      "url": "https://helpx.adobe.com/after-effects/desktop/roto-brush-and-refine-matte/roto-brush/roto-brush-refine-matte.html",
+      "note": "Propagate a subject matte, correct problem frames, refine hair and freeze a checked result."
+    },
+    "echo": {
+      "name": "Adobe · Echo",
+      "url": "https://helpx.adobe.com/after-effects/desktop/apply-effects-and-animation-presets/list-of-effects/time-effects.html",
+      "note": "Delayed images, decay, time displacement and compositing order in After Effects."
+    },
+    "transition": {
+      "name": "Adobe · Transitions",
+      "url": "https://helpx.adobe.com/premiere/desktop/add-video-effects/types-of-effects/transitions.html",
+      "note": "10 Nov 2026. Visual examples include directional whip, zoom and impact transitions."
+    },
+    "match": {
+      "name": "Adobe · Match cuts",
+      "url": "https://www.adobe.com/creativecloud/video/discover/match-cut.html",
+      "note": "Match movement, shapes or sound across different scenes."
+    },
+    "loop": {
+      "name": "Creator Handbook · Loop",
+      "url": "https://www.creatorhandbook.net/how-to-make-a-perfect-loop-tiktok/",
+      "note": "1 Jun 2020. Split one source take so the video loops through two adjacent source frames."
+    },
+    "safety": {
+      "name": "W3C · Flash guidance",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html",
+      "note": "Read the definitions of a flash, time window, affected area and red flash. Use conservative design and check the complete output including the replay boundary."
+    },
+    "nest": {
+      "name": "New Engen · Reels",
+      "url": "https://newengen.com/insights/instagram-trends/",
+      "note": "25 Dec 2026. Nested photo recaps, intention versus outcome, matching poses through time and slow motion in a busy crowd."
+    },
+    "question": {
+      "name": "Lightreel · Reels",
+      "url": "https://www.lightreel.ai/blogs/whats-trending-on-instagram",
+      "note": "19–26 Dec 2026. The @255.tm example uses a short question as a setup for a montage of memories."
+    }
+  }
+}

@@ -20,8 +20,23 @@ export interface Plan {
 
 export interface Render { name: string; url: string; size: number; mtime: number; srt: string | null; thumb: string; duration: number; width: number; height: number }
 
+export interface StyleCard {
+  name: string; label: string; creator: string | null; summary: string; formats: string[]; preset: Record<string, unknown>;
+  refs: string[]; updated: string; playbook: string; playbook_path: string; written: boolean;
+  /** draft = collecting reels, study = enough reels but playbook not finalised, ready, stale = reels changed since */
+  status: "draft" | "study" | "ready" | "stale"; usable: boolean; min_reels: number; max_reels: number; board: string | null; finalized?: string;
+  stats?: { refs: number; duration_median: number; avg_shot_s: number | null; wpm: number | null; first_word_s: number | null; cuts_per_min: number };
+}
+
+export interface RefItem {
+  name: string; style: string | null; hook: string | null; wpm?: number;
+  url: string | null; video: string; sheet: string | null; thumb: string | null; creator: string | null;
+  title: string | null; description: string; duration: number; width: number; height: number; size: number; mtime: number;
+  cuts: number[]; shots: number; avg_shot_s: number;
+}
+
 export interface JobInfo {
-  id: string; kind: "prep" | "render" | "claude" | "prompt"; project: string; title: string;
+  id: string; kind: "prep" | "render" | "claude" | "prompt" | "ref"; project: string; title: string;
   status: "queued" | "running" | "done" | "failed" | "cancelled" | "cancelling";
   created: number; started: number | null; ended: number | null; result: any; session_id: string | null;
 }
@@ -71,6 +86,10 @@ export const api = {
   cancel: (id: string) => req<JobInfo>("POST", `/api/jobs/${id}/cancel`),
   claude: (project: string, prompt: string, resume?: string | null) => req<JobInfo>("POST", "/api/claude", { project, prompt, resume }),
   reveal: (path: string) => req("POST", "/api/reveal", { path }),
+  refs: () => req<RefItem[]>("GET", "/api/refs"),
+  addRef: (b: { url: string; style?: string; lang?: Lang; cookies?: string }) => req<JobInfo>("POST", "/api/refs", b),
+  deleteRef: (name: string, style?: string | null) => req("DELETE", `/api/refs/${encodeURIComponent(name)}${style ? `?style=${encodeURIComponent(style)}` : ""}`),
+  styles: () => req<StyleCard[]>("GET", "/api/styles"),
   upload: (file: File, onProgress: (f: number) => void) =>
     new Promise<Project>((resolve, reject) => {
       const x = new XMLHttpRequest();
@@ -109,7 +128,7 @@ export const studio = {
   models: () => req<{ models: ModelInfo[]; efforts: string[] }>("GET", "/api/models"),
   sessions: () => req<SessionSummary[]>("GET", "/api/sessions"),
   session: (id: string) => req<Session>("GET", `/api/sessions/${id}`),
-  start: (b: { prompt: string; mode: Mode; lang: Lang | null; model: string; effort: string; attachments: Attachment[] }) =>
+  start: (b: { prompt: string; mode: Mode; lang: Lang | null; model: string; effort: string; attachments: Attachment[]; style?: string | null }) =>
     req<{ session: Session; job: JobInfo }>("POST", "/api/sessions", b),
   send: (id: string, b: { prompt: string; model: string; effort: string }) => req<{ session: Session; job: JobInfo }>("POST", `/api/sessions/${id}/messages`, b),
   remove: (id: string) => req("DELETE", `/api/sessions/${id}`),

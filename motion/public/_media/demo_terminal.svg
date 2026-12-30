@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Consolas, monospace">
+  <rect width="1200" height="760" fill="#0f1117"/>
+  <g font-size="28">
+    <text x="40" y="64" fill="#7ee0c3">pilot</text><text x="130" y="64" fill="#8b93a7">~/projects/app</text>
+    <text x="40" y="124" fill="#c9d1e0">&gt; open Maps, plan a drive to the airport,</text>
+    <text x="40" y="164" fill="#c9d1e0">  then queue my focus playlist</text>
+    <text x="40" y="234" fill="#8b93a7">  launching Maps ............... ok</text>
+    <text x="40" y="274" fill="#8b93a7">  route: 34 min via ring road .. ok</text>
+    <text x="40" y="314" fill="#8b93a7">  opening Music ................ ok</text>
+    <text x="40" y="354" fill="#8b93a7">  playlist "Focus" queued ...... ok</text>
+    <text x="40" y="424" fill="#7ee0c3">&#10003; done in 41 s  (6 taps, 2 screens)</text>
+    <text x="40" y="494" fill="#c9d1e0">&gt; </text><rect x="80" y="472" width="16" height="30" fill="#c9d1e0"/>
+  </g>
+</svg>

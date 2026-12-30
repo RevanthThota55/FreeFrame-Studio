@@ -1,0 +1,4 @@
+interface:
+  display_name: "FreeFrame Resolve Color"
+  short_description: "Grade scenes in Resolve and check skin, light and texture"
+  default_prompt: "Use $freeframe-resolve-color to review this footage and suggest a grade that fits the light and the people."

@@ -1,0 +1,163 @@
+[
+  {
+    "title": "The empty hillside",
+    "seconds": 9,
+    "feel": "Flashy · full-body reveal",
+    "ids": [
+      "respawn",
+      "stride",
+      "context",
+      "loop"
+    ],
+    "beats": [
+      [
+        0,
+        "An empty path. Introduce the sound of the first footstep just before it lands."
+      ],
+      [
+        0.45,
+        "On contact, show a single off-white figure. Fade into the real stride. Keep the hillside visible."
+      ],
+      [
+        1.6,
+        "Continue the same foot through two new places. Use the change in scenery for impact."
+      ],
+      [
+        4.2,
+        "Open the framing when both hands lift. Let the view play uninterrupted for two beats."
+      ],
+      [
+        7.5,
+        "Let the figure disappear behind a passing edge into the clean hillside. Check the wrap twice."
+      ]
+    ]
+  },
+  {
+    "title": "Three versions of one walk",
+    "seconds": 10,
+    "feel": "Gen Z · clones and velocity",
+    "ids": [
+      "clones",
+      "lock",
+      "velocity",
+      "impact"
+    ],
+    "beats": [
+      [
+        0,
+        "Enter from the side of a wide, stable frame. Leave room behind the walker."
+      ],
+      [
+        1.5,
+        "On two separate footfalls, leave the actual earlier poses standing in the scene."
+      ],
+      [
+        3.3,
+        "Follow the chest briefly. Accelerate towards a turn, then let the shoulders open slowly."
+      ],
+      [
+        5.1,
+        "Clear the frozen figures on one kick. Make a single small push towards the real person."
+      ],
+      [
+        6.2,
+        "Stay wide through the next phrase. The viewer should be able to follow the live person throughout."
+      ]
+    ]
+  },
+  {
+    "title": "A world inside the silhouette",
+    "seconds": 12,
+    "feel": "Surreal · travel transition",
+    "ids": [
+      "rim",
+      "portal",
+      "shape",
+      "candid"
+    ],
+    "beats": [
+      [
+        0,
+        "Hold a medium-wide view until the traveller pauses. Let the shoulders separate from the sky."
+      ],
+      [
+        1.4,
+        "Trace a thin rim at the end of the turn. Keep the background steady."
+      ],
+      [
+        2.1,
+        "Let the sea move inside the silhouette for a fraction of a beat. Expand through the chest into the full horizon."
+      ],
+      [
+        3.7,
+        "Match a round detail in the landscape to a wheel, then cut to the road in motion."
+      ],
+      [
+        7.8,
+        "Finish on an unposed reaction with real wind or street sound. Without an accurate mask, use an archway instead."
+      ]
+    ]
+  },
+  {
+    "title": "Step into the scrapbook",
+    "seconds": 15,
+    "feel": "Year recap · moving memories",
+    "ids": [
+      "pages",
+      "flight",
+      "burst",
+      "stack"
+    ],
+    "beats": [
+      [
+        0,
+        "Open on one moving page with a real date or a short place name."
+      ],
+      [
+        2,
+        "Turn two more pages to the rhythm. Tilt the last page away as other moving memories appear at different depths."
+      ],
+      [
+        5.4,
+        "Choose one destination early. Enter it on the strongest accent and continue the same moving source."
+      ],
+      [
+        7.2,
+        "Change from two longer actions to four quick details. Vary the pace with the audible notes."
+      ],
+      [
+        11,
+        "Settle on three stacked landscapes. Let the middle view take over and play until the end."
+      ]
+    ]
+  },
+  {
+    "title": "One ordinary step",
+    "seconds": 8,
+    "feel": "Low contrast · no clean plate",
+    "ids": [
+      "audio",
+      "walk",
+      "cover",
+      "candid"
+    ],
+    "beats": [
+      [
+        0,
+        "Hold on the ordinary act of tying a shoe. Let distant wind arrive a moment early."
+      ],
+      [
+        1.6,
+        "Land that shoe on a coastal trail. The jump in scale is the whole reveal."
+      ],
+      [
+        3.7,
+        "A passing tree clears into the same person already at the viewpoint."
+      ],
+      [
+        5.1,
+        "Stay for the laugh or exhale. Use natural sound and no flash."
+      ]
+    ]
+  }
+]

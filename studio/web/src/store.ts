@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { toast } from "sonner";
 import { api, type JobEvent, type JobInfo, type Mode } from "./api";
 
-export type Route = { page: "create" } | { page: "session"; id: string } | { page: "home" } | { page: "project"; id: string } | { page: "renders" } | { page: "system" };
+export type Route = { page: "director" } | { page: "create" } | { page: "session"; id: string } | { page: "home" } | { page: "project"; id: string } | { page: "renders" } | { page: "refs" } | { page: "system" };
 
 type Listener = (job: JobInfo) => void;
 
@@ -24,9 +24,10 @@ interface State {
 
 const routeFromHash = (): Route => {
   const h = location.hash.slice(2);
+  if (h.startsWith("director/")) return { page: "director" };
   if (h.startsWith("project/")) return { page: "project", id: decodeURIComponent(h.slice(8)) };
   if (h.startsWith("s/")) return { page: "session", id: decodeURIComponent(h.slice(2)) };
-  if (h === "renders" || h === "system") return { page: h };
+  if (h === "director" || h === "renders" || h === "refs" || h === "system") return { page: h };
   if (h === "projects") return { page: "home" };
   return { page: "create" };
 };

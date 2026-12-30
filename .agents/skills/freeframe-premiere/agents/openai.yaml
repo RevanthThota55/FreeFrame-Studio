@@ -1,0 +1,4 @@
+interface:
+  display_name: "FreeFrame Premiere"
+  short_description: "Plan, edit and verify Premiere projects through MCP"
+  default_prompt: "Use $freeframe-premiere to plan and verify an edit with the local Premiere MCP tools."

@@ -24,6 +24,13 @@ import '@fontsource/rubik-mono-one';
 import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
+import '@fontsource/yellowtail';
+import '@fontsource/kaushan-script';
+import '@fontsource/pinyon-script';
+import '@fontsource/noto-nastaliq-urdu/400.css';
+import '@fontsource/noto-nastaliq-urdu/700.css';
+import '@fontsource-variable/cormorant-garamond';
+import '@fontsource-variable/cormorant-garamond/wght-italic.css';
 
 export const FACE = {
   anton: "'Anton', sans-serif",                         // condensed poster shout
@@ -46,6 +53,11 @@ export const FACE = {
   bricolage: "'Bricolage Grotesque Variable', sans-serif",
   geist: "'Geist Variable', sans-serif",
   geistMono: "'Geist Mono Variable', monospace",
+  yellowtail: "'Yellowtail', cursive",                  // retro brush script (lyric accents)
+  kaushan: "'Kaushan Script', cursive",                 // energetic brush script
+  cormorant: "'Cormorant Garamond Variable', serif",    // literary Garamond (poetry, letters)
+  pinyon: "'Pinyon Script', cursive",                   // copperplate dip-pen script
+  nastaliq: "'Noto Nastaliq Urdu', serif",             // Urdu Nastaliq calligraphy
 } as const;
 export type FaceKey = keyof typeof FACE;
 

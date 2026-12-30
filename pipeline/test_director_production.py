@@ -1,0 +1,248 @@
+import unittest
+from unittest.mock import patch
+from tempfile import TemporaryDirectory
+from pathlib import Path
+import numpy as np
+
+import director_production as film
+import director_reference as ref
+import director_studio as studio
+import director_taste as taste
+import footage
+from director_story import Story
+from director_studio import worker as real_worker
+from types import SimpleNamespace
+
+
+def profile():
+    pixels=np.zeros((90,8,8,3),np.uint8)
+    pixels[:45]=[60,100,180]
+    pixels[45:]=[180,100,60]
+    return ref.fingerprint(pixels,dict(selected=[45],dips=[45]))
+
+
+class Matching(unittest.TestCase):
+    def test_visual_only(self):
+        p=profile()
+        self.assertEqual([s['look'] for s in p['segments']],['honey','slate'])
+        self.assertEqual(p['median_seconds'],1.5)
+        self.assertNotIn('path',p)
+        self.assertEqual(p['segments'][0]['movement'],0)
+
+    def test_dip_protection(self):
+        for locked,cue,expected in [(False,60,'dip'),(False,46,'cut'),(True,60,'cut')]:
+            shots=[dict(start=0,end=45,cue=22),dict(start=45,end=90,cue=cue)]
+            report=ref.match(shots,profile(),locked)
+            self.assertEqual(shots[1]['finish']['transition'],expected)
+            self.assertFalse(report['unmatched'])
+
+    def test_timing_loss(self):
+        result=ref.match([dict(start=0,end=90,cue=45)],profile())
+        self.assertEqual(result['unmatched'],[45])
+
+
+class Learning(unittest.TestCase):
+    def test_distinct_recordings_and_undo(self):
+        with TemporaryDirectory() as tmp:
+            db=Path(tmp)/'votes.db'
+            pool=[dict(asset=k*64,terms={k},composition='wide panel',role=k) for k in 'abc']
+            def model():
+                return taste.Taste(taste.history(path=db),pool)
+            for i in range(3):
+                taste.record('keep','a'*64,path=db)
+            self.assertEqual(model().score(pool[2]),0)
+            event=taste.record('keep','b'*64,path=db)
+            self.assertGreater(model().score(pool[2]),0)
+            self.assertEqual(model().explain(pool[2])['framing/wide panel']['keep'],2)
+            self.assertEqual(taste.history(path=db,scope='studio'),[])
+            taste.undo(event,path=db)
+            self.assertEqual(model().score(pool[2]),0)
+            taste.record('avoid','b'*64,path=db)
+            self.assertEqual(model().score(pool[2]),0)
+            self.assertEqual(model().score(pool[1]),-float('inf'))
+
+
+class Production(unittest.TestCase):
+    def setUp(self):
+        tmp=TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root=Path(tmp.name)
+        self.guide=self.root/'guide.mock'
+        self.guide.touch()
+        self.rows={}
+        for i,k in enumerate('ab',1):
+            path=self.root/(k+'.mock')
+            path.touch()
+            self.rows[k]=dict(id=k,num=i,paths=[str(path)],description='coast',width=1920,
+                height=1080,rotation=0,turn=0,fps=60,transfer='Rec.709',duration=8,
+                samples=[dict(t=2,luma=110,detail=60)])
+        def mock(obj,name,**kw):
+            cm=patch.object(obj,name,**kw)
+            self.addCleanup(cm.stop)
+            return cm.start()
+        mock(studio,'PROJECTS',new=self.root/'studio')
+        mock(studio,'ROOT',new=self.root)
+        mock(studio,'asset_map',return_value=self.rows)
+        mock(studio,'track',return_value=self.root/'noise.mock')
+        mock(studio.cinema,'decode_sound',return_value=np.zeros((72000,1)))
+        mock(studio.director,'musical_map',return_value=dict(frames=90,character='soft'))
+        mock(studio.director,'load_pool',return_value=[])
+        self.events=mock(taste,'history',return_value=[dict(id=1,action='style',subject='pulse')])
+        mock(ref,'guides',return_value=[('key',self.guide)])
+        mock(ref,'get',return_value=dict(profile(),name='guide'))
+        self.planner=mock(film.story,'Story').return_value
+        self.planner.plan.side_effect=self.plan
+        mock(film.story,'refine')
+        self.worker=mock(studio,'worker',side_effect=self.delivery)
+        self.lag=0
+
+    def plan(self,cues,style,prompt,*prior):
+        return [dict(start=i*45,end=(i+1)*45,cue=i*45+20,asset=k,num=i+1,camera=2,name='Coast',
+                     evidence=dict(visual=.3,personal=0,traits={},variety=0)) for i,k in enumerate('ab')]
+
+    def run_film(self,**kwargs):
+        return film.produce('Test','noise.mock','coast',3,**kwargs)
+
+    def delivery(self,project,key):
+        home=studio.folder(project)/'exports'/key
+        shots=footage.load(home/'request.json')['cut']['shots']
+        video=home/'mock.marker'
+        video.touch()
+        footage.write(home/'result.json',dict(key=key,revision=0,style='journey',frames=90,
+            file=studio.media(video),checks=[dict(level='PASS')],notes=[]))
+        footage.write(home/'verification.json',dict(video=str(video),errors=[],frames=90,
+            sync=[dict(lag_ms=self.lag,correlation=1)],checks=[dict(s,errors=[]) for s in shots]))
+        clips=[dict(track='V1',file=str(video),start=s['start'],end=s['end']) for s in shots]
+        clips.append(dict(track='A1',file=str(video),start=0,end=90))
+        markers=[dict(frame=s['cue'],label=s['asset']) for s in shots]
+        footage.write(home/'timeline.json',dict(frames=90,fps=30,size=[1080,1920],clips=clips,markers=markers))
+        footage.write(home/'source-map.json',[dict(s,source_time=s['camera'],file=str(video)) for s in shots])
+
+    def test_qa_contact_sheet_supplements_real_checks(self):
+        audit=self.run_film(guide='key',execute=True)
+        root=studio.folder(audit['project'])
+        home=root/'exports'/audit['export']
+        req=footage.load(home/'request.json')
+        result=footage.load(home/'result.json')
+        sheet=dict(check='sheet',level='INFO',msg='contact sheet')
+        passed=dict(check='format',level='PASS')
+        footage.write(home/'result.json',dict(result,checks=[passed,sheet]))
+        self.assertEqual(film.verify(home,req,req['cut'])['notes'],[])
+        for checks in ([sheet],[passed,dict(sheet,level='FAIL')],[passed,dict(sheet,check='format')]):
+            footage.write(home/'result.json',dict(result,checks=checks))
+            with self.assertRaisesRegex(ValueError,'Failed delivery checks'):
+                film.verify(home,req,req['cut'])
+
+    def test_dry_run_prefers_explicit_vote(self):
+        audit=self.run_film(scope='test')
+        self.events.assert_called_once_with(scope='test')
+        self.assertEqual(audit['selected'],'pulse')
+        self.assertEqual(len(audit['candidates']),3)
+        self.assertFalse(studio.PROJECTS.exists())
+        self.worker.assert_not_called()
+
+    def test_candidate_failure(self):
+        self.planner.plan.side_effect=[ValueError('No distinct take'),self.plan({},'',''),ValueError('short')]
+        audit=self.run_film()
+        self.assertEqual(audit['selected'],'journey')
+        self.assertEqual(len(audit['rejected']),2)
+
+    def test_guide_and_snapshot(self):
+        audit=self.run_film(guide='key',execute=True)
+        self.assertEqual(audit['status'],'verified')
+        root=studio.folder(audit['project'])
+        request=footage.load(root/'exports'/audit['export']/'request.json')
+        self.assertEqual(request['cut']['shots'][1]['finish']['color'],'slate')
+        self.assertNotIn('guide',request)
+        self.assertEqual(footage.load(root/'production.json'),audit)
+
+    def test_mismatch_fails_closed(self):
+        self.lag=2
+        with self.assertRaisesRegex(ValueError,'Soundtrack'):
+            self.run_film(style='journey',execute=True)
+        self.assertEqual(footage.load(next(studio.PROJECTS.glob('*/production.json')))['status'],'failed')
+
+    def test_explicit_avoid_blocks(self):
+        self.events.return_value=[dict(id=2,action='avoid',subject='a')]
+        with self.assertRaisesRegex(ValueError,'excluded'):
+            self.run_film(execute=True)
+        self.worker.assert_not_called()
+
+    def test_guide_not_reused(self):
+        self.rows['a']['paths']=[str(self.guide)]
+        with self.assertRaisesRegex(ValueError,'Reference cannot'):
+            self.run_film(guide='key',execute=True)
+        self.worker.assert_not_called()
+
+    def test_incompatible_style(self):
+        with self.assertRaisesRegex(ValueError,'Journey'):
+            self.run_film(style='pulse',guide='key')
+
+    def test_real_story_with_synthetic_index(self):
+        pool=[]
+        for key,row in self.rows.items():
+            row.update(role='land',moments=[])
+            row['samples'][0]['url']='synthetic.jpg'
+            pool.append(dict(asset=key,num=row['num'],role='land',related=set(),
+                terms={'coast'},duration=8,transfer='Rec.709',fps=60,pick=False,
+                composition='wide panel',basis='manual',signal=dict(face=0,clipped=0,detail=60)))
+        idx=SimpleNamespace(by_num={1:np.array([0]),2:np.array([1])},features=np.eye(2),
+            pts=[2,2],scores=lambda q: np.array([.6,.5]))
+        studio.director.load_pool.return_value=pool
+        studio.director.musical_map.return_value.update(attacks=[],envelope=[dict(drive=.5)]*6)
+        film.story.Story.side_effect=lambda *a: Story(*a,index=idx)
+        self.events.return_value=[dict(id=1,action='keep',subject='a')]
+        with patch.object(studio,'media',return_value='/synthetic'):
+            audit=self.run_film(guide='key')
+        self.assertEqual([r['personal'] for r in audit['selection']],[4,.75])
+        self.assertEqual(audit['match']['applied'][1]['transition'],'dip')
+        self.worker.assert_not_called()
+
+    def test_locked_beats_priority(self):
+        grid=dict(offset=0,frames=[0,45,90],times=[0,1.5,3],downbeats=[0])
+        self.planner.plan.side_effect=lambda *a: studio.beats.decorate(self.plan(*a),grid)
+        with patch.object(studio.beats,'track',return_value=grid):
+            audit=self.run_film(guide='key',every_beat=True)
+        self.assertEqual(audit['match']['applied'][1]['transition'],'cut')
+        self.assertTrue(audit['match']['locked'])
+
+    def test_missing_palette(self):
+        with self.assertRaisesRegex(ValueError,'palette'):
+            self.run_film(field=True,every_beat=True)
+
+    def test_marker_mismatch(self):
+        audit=self.run_film(style='journey',execute=True)
+        root=studio.folder(audit['project'])
+        home=root/'exports'/audit['export']
+        plan=footage.load(home/'timeline.json')
+        plan['markers'][0]['frame']+=1
+        footage.write(home/'timeline.json',plan)
+        project=footage.load(root/'project.json')
+        with self.assertRaisesRegex(ValueError,'Timeline'):
+            film.verify(home,project,project['cuts'][0])
+
+    def test_worker_orchestration_with_mock_media(self):
+        import qa
+        self.worker.side_effect=real_worker
+        def prepare(row,s,home,index):
+            marker=home/f'{index}.mock'
+            marker.touch()
+            return dict(s,file=str(marker),name='Coast',source_time=s['camera'])
+        def check(master,shots,*args):
+            return dict(frames=90,errors=[],sync=[dict(lag_ms=0,correlation=1)],
+                        checks=[dict(s,errors=[],notes=[]) for s in shots])
+        with patch.object(studio,'OUTPUT',self.root/'mock-output'), \
+             patch.object(studio,'music_mix',side_effect=lambda req,p:p.touch()), \
+             patch.object(studio,'prepare',side_effect=prepare), \
+             patch.object(studio.finish,'finish'), \
+             patch.object(studio.cinema_timeline,'render',side_effect=lambda plan,p:p.touch()), \
+             patch.object(studio.director_review,'review_cut',side_effect=check), \
+             patch.object(qa,'qa',return_value=SimpleNamespace(failed=False,rows=[dict(level='WARN',msg='inspect')])):
+            result=self.run_film(guide='key',execute=True)
+        self.assertEqual(result['status'],'review')
+        self.assertIn('inspect',result['notes'])
+
+    def test_do_not_drop_chapters(self):
+        with patch.object(studio.director,'pacing',return_value=[dict(start=0,end=30)]):
+            with self.assertRaisesRegex(ValueError,'More scenes'):
+                film.story.schedule({},'journey','coast > hills',None)

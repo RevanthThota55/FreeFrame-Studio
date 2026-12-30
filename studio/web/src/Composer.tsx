@@ -1,9 +1,9 @@
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUp, AudioLines, Check, ChevronDown, Clapperboard, Film, Gauge, Image as ImageIcon, Languages, Megaphone, Mic, Paperclip, Scissors, Sparkles, X } from "lucide-react";
+import { ArrowUp, AudioLines, Bookmark, Check, ChevronDown, Clapperboard, Film, Gauge, Image as ImageIcon, Languages, Megaphone, Mic, Paperclip, Scissors, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { LANG_META, studio, type Attachment, type Lang, type Mode, type ModelInfo } from "./api";
+import { api, LANG_META, studio, type Attachment, type Lang, type Mode, type ModelInfo, type StyleCard } from "./api";
 import { Spinner } from "./ui";
 
 export const MODES: { id: Mode; label: string; hint: string; icon: typeof Film }[] = [
@@ -80,7 +80,7 @@ export function PillMenu<T extends string>({ icon, label, value, options, onChan
   );
 }
 
-export interface ComposerValue { prompt: string; mode: Mode; lang: Lang | null; model: string; effort: string; attachments: Attachment[] }
+export interface ComposerValue { prompt: string; mode: Mode; lang: Lang | null; model: string; effort: string; attachments: Attachment[]; style: string | null }
 
 export function Composer({ onSubmit, busy, compact, fixedMode, placeholder, seed }: {
   onSubmit: (v: ComposerValue) => Promise<void> | void; busy?: boolean; compact?: boolean; fixedMode?: boolean;
@@ -92,6 +92,8 @@ export function Composer({ onSubmit, busy, compact, fixedMode, placeholder, seed
   const [lang, setLang] = useState<Lang | "auto">(() => pref.get("lang", "auto") as Lang | "auto");
   const [model, setModel] = useState(() => pref.get("model", ""));
   const [effort, setEffort] = useState(() => pref.get("effort", "medium"));
+  const [style, setStyle] = useState(() => pref.get("style", ""));
+  const [styles, setStyles] = useState<StyleCard[]>([]);
   const [atts, setAtts] = useState<Attachment[]>([]);
   const [uploading, setUploading] = useState<{ name: string; p: number } | null>(null);
   const [drag, setDrag] = useState(false);
@@ -103,6 +105,9 @@ export function Composer({ onSubmit, busy, compact, fixedMode, placeholder, seed
   useEffect(() => { pref.set("lang", lang); }, [lang]);
   useEffect(() => { if (model) pref.set("model", model); }, [model]);
   useEffect(() => { pref.set("effort", effort); }, [effort]);
+  useEffect(() => { pref.set("style", style); }, [style]);
+  useEffect(() => { if (!fixedMode) api.styles().then((x) => setStyles(x.filter((y) => y.usable))).catch(() => {}); }, [fixedMode]);
+  const styleOn = styles.some((x) => x.name === style) ? style : "";
   useEffect(() => {
     if (!seed) return;
     if (seed.prompt !== undefined) setPrompt(seed.prompt);
@@ -132,7 +137,7 @@ export function Composer({ onSubmit, busy, compact, fixedMode, placeholder, seed
 
   const submit = async () => {
     if (!prompt.trim() || busy || uploading) return;
-    await onSubmit({ prompt: prompt.trim(), mode, lang: lang === "auto" ? null : lang, model, effort, attachments: atts });
+    await onSubmit({ prompt: prompt.trim(), mode, lang: lang === "auto" ? null : lang, model, effort, attachments: atts, style: styleOn || null });
     setPrompt("");
     setAtts([]);
   };
@@ -191,6 +196,10 @@ export function Composer({ onSubmit, busy, compact, fixedMode, placeholder, seed
           {!fixedMode && (
             <PillMenu title="What to make" icon={<ModeIcon size={14} />} label={MODES.find((x) => x.id === mode)?.label} value={mode} onChange={setMode}
               options={MODES.map((x) => ({ value: x.id, label: x.label, hint: x.hint }))} />
+          )}
+          {!fixedMode && styles.length > 0 && (
+            <PillMenu title="Editing style" icon={<Bookmark size={14} className={styleOn ? "text-marigold" : undefined} />} label={styleOn ? `${styleOn} style` : "No style"} value={styleOn} onChange={setStyle}
+              options={[{ value: "", label: "No style", hint: "Claude picks the look" }, ...styles.map((x) => ({ value: x.name, label: `${x.name} style`, hint: x.label }))]} />
           )}
           <PillMenu title="Language" icon={<Languages size={14} />} label={lang === "auto" ? "Auto" : LANG_META[lang].native} value={lang} onChange={setLang}
             options={[{ value: "auto" as const, label: "Auto-detect" }, ...(Object.keys(LANG_META) as Lang[]).map((l) => ({ value: l, label: LANG_META[l].native, hint: LANG_META[l].name }))]} />

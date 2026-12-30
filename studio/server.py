@@ -11,6 +11,7 @@ import asyncio
 import json
 import os
 import queue
+import re
 import shutil
 import subprocess
 import sys
@@ -32,9 +33,10 @@ if not PY.exists():
     PY = Path(sys.executable)
 VIDEO_EXT = {".mp4", ".mov", ".mkv", ".webm", ".m4v"}
 LANGS = {"en": "English", "hi": "हिन्दी", "te": "తెలుగు"}
-CAPTION_STYLES = ["bold_pop", "hormozi", "clean", "minimal"]
+CAPTION_STYLES = ["bold_pop", "hormozi", "word", "clean", "minimal"]
+REFS = ROOT / "reference"
 MEDIA_ROOTS = {"input": INPUT, "output": OUTPUT, "work": WORK, "broll": ROOT / "broll", "music": ROOT / "music",
-               "brand": ROOT / "brand"}
+               "brand": ROOT / "brand", "reference": REFS}
 
 app = FastAPI(title="FreeFrame Studio")
 
@@ -265,7 +267,9 @@ def system():
         out = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total,memory.used,temperature.gpu,utilization.gpu,driver_version",
                               "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=5).stdout.strip()
         n, mt, mu, temp, util, drv = [x.strip() for x in out.splitlines()[0].split(",")]
-        gpu = {"name": n, "mem_total": int(mt), "mem_used": int(mu), "temp": int(temp), "util": int(util), "driver": drv}
+        # newer NVIDIA drivers report decimals here (e.g. temperature "40.38"), so go through float first
+        gpu = {"name": n, "mem_total": int(float(mt)), "mem_used": int(float(mu)), "temp": int(float(temp)),
+               "util": int(float(util)), "driver": drv}
     except Exception:
         pass
     cb = claude_bin()
@@ -399,22 +403,132 @@ def render_plan(pid: str, name: str):
 def renders():
     OUTPUT.mkdir(exist_ok=True)
     items = []
-    for f in OUTPUT.glob("*.mp4"):
+    for f in OUTPUT.rglob("*.mp4"):  # output/ is organised in project folders (output/<project>/[drafts/])
+        if f.parent.name=="Media" and (f.parent.parent/"media-hashes.json").is_file():
+            continue
         info = probe(f)
-        srt = next(OUTPUT.glob(f"{f.stem}*.srt"), None)
-        cover = OUTPUT / f"{f.stem}_cover.jpg"
-        items.append({"name": f.stem, "url": media_url(f), "size": f.stat().st_size, "mtime": f.stat().st_mtime,
-                      "srt": media_url(srt) if srt else None,
-                      "thumb": media_url(cover) if cover.exists() else f"/api/renders/{f.stem}/thumb.jpg", **info})
+        srt = next(f.parent.glob(f"{f.stem}*.srt"), None)
+        cover = f.parent / f"{f.stem}_cover.jpg"
+        sub = f.relative_to(OUTPUT).with_suffix("").as_posix()
+        items.append({"name": f.stem, "folder": f.parent.relative_to(OUTPUT).as_posix(), "url": media_url(f),
+                      "size": f.stat().st_size, "mtime": f.stat().st_mtime, "srt": media_url(srt) if srt else None,
+                      "thumb": media_url(cover) if cover.exists() else f"/api/renders/{sub}/thumb.jpg", **info})
     return sorted(items, key=lambda r: -r["mtime"])
 
 
-@app.get("/api/renders/{name}/thumb.jpg")
-def render_thumb(name: str):
-    f = OUTPUT / f"{safe_id(name)}.mp4"
-    if not f.exists():
+@app.get("/api/renders/{sub:path}/thumb.jpg")
+def render_thumb(sub: str):
+    f = (OUTPUT / f"{sub}.mp4").resolve()
+    if OUTPUT.resolve() not in f.parents or not f.is_file():
         raise HTTPException(404)
-    return FileResponse(thumb_for(f, WORK / "_thumbs" / f"{name}.jpg", at=1.5))
+    return FileResponse(thumb_for(f, WORK / "_thumbs" / f"{sub.replace('/', '__')}.jpg", at=1.5))
+
+
+# ---------------------------------------------------------------- references (style study via yt-dlp)
+BROWSERS = {"chrome", "edge", "firefox", "brave", "opera", "vivaldi", "chromium"}
+
+
+STYLE_RE = re.compile(r"[a-z0-9][a-z0-9_-]{0,31}")
+
+
+sys.path.insert(0, str(ROOT / "pipeline"))
+from ref import MAX_REELS, MIN_REELS, PLACEHOLDER, style_status  # noqa: E402
+
+
+def style_cards():
+    """Named editing styles: reference/<name>/style.json (+ STYLE.md playbook). Only "ready"/"stale" ones are usable:
+    a style must be studied from 5-10 of the creator's reels and finalised."""
+    out = []
+    for f in sorted(REFS.glob("*/style.json")) if REFS.exists() else []:
+        try:
+            st = jload(f)
+        except Exception:
+            continue
+        md = f.with_name("STYLE.md")
+        text = md.read_text(encoding="utf-8") if md.exists() else ""
+        status = style_status(st, f.parent)
+        board = f.with_name("_board.png")
+        out.append({**st, "playbook": text, "playbook_path": rel(md), "written": bool(text) and PLACEHOLDER not in text,
+                    "status": status, "usable": status in ("ready", "stale"), "min_reels": MIN_REELS,
+                    "max_reels": MAX_REELS, "board": media_url(board) if board.is_file() else None})
+    return out
+
+
+def styles_line():
+    cards = style_cards()
+    ready = [f"{s['name']} = {s.get('label', s['name'])}" for s in cards if s["usable"]]
+    drafts = [f"{s['name']} ({s['status']}, {len(s.get('refs', []))} reels)" for s in cards if not s["usable"]]
+    return ("; ".join(ready) or "none ready yet") + (f". Not usable yet: {', '.join(drafts)}" if drafts else "")
+
+
+@app.get("/api/styles")
+def styles():
+    return style_cards()
+
+
+@app.get("/api/refs")
+def refs():
+    items = []
+    for f in REFS.rglob("*.ref.json") if REFS.exists() else []:
+        try:
+            r = jload(f)
+        except Exception:
+            continue
+        video, sheet = ROOT / r["file"], ROOT / r["sheet"]
+        if not video.is_file():
+            continue
+        thumb, hook = video.with_suffix(".jpg"), ROOT / r.get("hook", "_")
+        items.append({**r, "name": video.stem, "style": f.parent.name if f.parent != REFS else None,
+                      "video": media_url(video), "size": video.stat().st_size, "mtime": video.stat().st_mtime,
+                      "sheet": media_url(sheet) if sheet.is_file() else None,
+                      "hook": media_url(hook) if hook.is_file() else None,
+                      "thumb": media_url(thumb) if thumb.is_file() else None})
+    return sorted(items, key=lambda r: -r["mtime"])
+
+
+@app.post("/api/refs")
+async def add_refs(req: Request):
+    """Download one or more reference links (space/newline separated) with `vw ref`, optionally into a style."""
+    body = await req.json()
+    urls = [u for u in re.split(r"\s+", body.get("url", "")) if re.match(r"https?://", u)]
+    if not urls:
+        raise HTTPException(400, "Paste a video link (Instagram, YouTube, TikTok, X ...)")
+    args = [str(PY), str(ROOT / "pipeline" / "vw.py"), "ref", *urls]
+    style = (body.get("style") or "").strip().lower()
+    if style:
+        if not STYLE_RE.fullmatch(style):
+            raise HTTPException(400, "Style names: lowercase letters, digits, - or _ (e.g. nick)")
+        have = len(list((REFS / style).glob("*.ref.json"))) if (REFS / style).exists() else 0
+        if have >= MAX_REELS:
+            raise HTTPException(400, f"'{style}' already has {MAX_REELS} reels (the maximum). Delete one to swap it.")
+        if have + len(urls) > MAX_REELS:
+            raise HTTPException(400, f"'{style}' has {have} reels; add at most {MAX_REELS - have} more (max {MAX_REELS}).")
+        args += ["--style", style]
+    if body.get("lang") in LANGS:
+        args += ["--lang", body["lang"]]
+    if body.get("cookies") in BROWSERS:
+        args += ["--cookies-from-browser", body["cookies"]]
+    host = re.sub(r"^www\.", "", urls[0].split("/")[2])
+    title = f"Reference{f' · {style}' if style else ''} · {host}" + (f" +{len(urls) - 1}" if len(urls) > 1 else "")
+    job = Job("ref", "references", title, args)
+    JOBS[job.id] = job
+    job.emit("status", status="queued")
+    threading.Thread(target=run_process, args=(job,), daemon=True).start()  # network-bound: skip the GPU queue
+    return job.public()
+
+
+@app.delete("/api/refs/{name}")
+def delete_ref(name: str, style: str | None = None):
+    name = safe_id(name)
+    folder = REFS / safe_id(style) if style else REFS
+    files = [f for f in folder.glob(f"{name}*") if f.stem.split(".")[0] in (name, f"{name}_sheet", f"{name}_hook")]
+    if not files:
+        raise HTTPException(404)
+    for f in files:
+        f.unlink()
+    if style and (folder / "style.json").exists():  # refresh the style's ref list + stats
+        subprocess.run([str(PY), str(ROOT / "pipeline" / "vw.py"), "style", style], capture_output=True, env=child_env())
+    return {"ok": True, "removed": len(files)}
 
 
 @app.post("/api/reveal")
@@ -508,13 +622,21 @@ MODE_BRIEFS = {
 SESSION_BRIEF = """You are the creative director and editor inside FreeFrame Studio, a local video studio. Follow CLAUDE.md.
 Task type: {mode_brief}
 Spoken / output language: {lang}
+Editing style: {style}
 Attached files (paths relative to the project root): {attachments}
 Rules:
-- Python: envs/main/Scripts/python.exe pipeline/vw.py <prep|render|auto|voice> ... (run from the project root).
+- Python: envs/main/Scripts/python.exe pipeline/vw.py <prep|render|qa|auto|voice> ... (run from the project root).
 - A footage project lives in work/<clip>/; save plans as work/<clip>/edit_<name>.json so the dashboard lists them.
 - Make it look premium, never static: use the motion features (auto_zoom jump cuts, push on payoffs, hook, callouts,
-  progress bar, b-roll, SFX on cuts, music bed) and check a contact sheet before you finish.
-- Write every finished video to output/ (mp4). Keep going until the video is rendered; don't stop to ask unless blocked.
+  progress bar, b-roll, SFX on cuts, music bed). After each render run `vw.py qa <plan>`: fix every FAIL and look at
+  the frame sheet it writes before you finish.
+- Named editing styles: {styles}. When the user names a ready one ("edit in nick style"), read
+  reference/<name>/STYLE.md + _board.png, set "style": "<name>" in the plan (render.py merges its preset) and follow
+  the playbook. A style that is not ready can't be used: say how many more of the creator's reels it needs
+  (5-10 per style) instead of guessing the style from one video.
+- Write every finished video to output/<project>/ (mp4; e.g. output/rydon/, test renders in output/tests/, superseded
+  cuts in output/<project>/drafts/), never loose in output/. Keep going until the video is rendered; don't stop to ask
+  unless blocked.
 - End with a short summary: what you made, the output file name(s), and a posting caption.
 
 User request:
@@ -547,7 +669,7 @@ def start_claude(project, title, text, resume=None, model=None, effort=None, on_
 
 def output_snapshot():
     OUTPUT.mkdir(exist_ok=True)
-    return {f.name: f.stat().st_mtime for f in OUTPUT.glob("*.mp4")}
+    return {f.relative_to(OUTPUT).as_posix(): f.stat().st_mtime for f in OUTPUT.rglob("*.mp4")}
 
 
 def session_path(sid):
@@ -570,7 +692,11 @@ def run_turn(sess, prompt, model, effort, first):
     if first:
         atts = ", ".join(a["path"] for a in sess.get("attachments", [])) or "none"
         text = SESSION_BRIEF.format(mode_brief=MODE_BRIEFS.get(sess["mode"], MODE_BRIEFS["reel"]),
-                                    lang=LANGS.get(sess.get("lang"), "auto-detect"), attachments=atts, prompt=prompt)
+                                    lang=LANGS.get(sess.get("lang"), "auto-detect"), attachments=atts,
+                                    styles=styles_line(), prompt=prompt,
+                                    style=(f"'{sess['style']}': read reference/{sess['style']}/STYLE.md + its hook/contact "
+                                           f"sheets first and put \"style\": \"{sess['style']}\" in every plan")
+                                    if sess.get("style") else "none chosen (pick what suits the request)")
     else:
         text = prompt
 
@@ -640,6 +766,7 @@ async def create_session(req: Request):
     sid = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
     sess = {"id": sid, "title": prompt[:60], "mode": b.get("mode", "reel"), "lang": b.get("lang"),
             "model": b.get("model"), "effort": b.get("effort"), "attachments": atts, "project": project,
+            "style": b.get("style") if any(c["name"] == b.get("style") and c["usable"] for c in style_cards()) else None,
             "created": time.time(), "updated": time.time(), "claude_session_id": None, "turns": []}
     SESSIONS.mkdir(parents=True, exist_ok=True)
     job = run_turn(sess, prompt, sess["model"], sess["effort"], first=True)
@@ -864,6 +991,11 @@ def media(path: str):
     return FileResponse(target, headers={"Cache-Control": "no-cache"})
 
 
+if str(ROOT / "pipeline") not in sys.path:
+    sys.path.insert(0, str(ROOT / "pipeline"))
+import director_routes
+director_routes.mount(app, submit_gpu, probe, JOBS, AUDIO_EXT)
+
 WEB = Path(__file__).resolve().parent / "web" / "dist"
 if WEB.exists():
     app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
@@ -893,6 +1025,8 @@ def main():
     print(f"FreeFrame Studio -> {url}")
     if not a.no_browser:
         threading.Timer(1.2, lambda: webbrowser.open(url)).start()
+    from premiere_recovery import watch
+    threading.Thread(target=watch,daemon=True,name='Director saved project backups').start()
     uvicorn.run(app, host="127.0.0.1", port=a.port, log_level="warning")
 
 

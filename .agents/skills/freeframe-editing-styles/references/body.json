@@ -1,0 +1,166 @@
+[
+  {
+    "id": "respawn",
+    "title": "Disappear and respawn",
+    "tags": "vanish spawn disappear me whole body full highlight glow white flash silhouette gen z flashy teleport",
+    "signal": "technique",
+    "fit": "One clear walking figure, visible feet and a background you can recover.",
+    "edit": "Hide the figure with a clean view of the same scene for 8–14 frames. On the accent, show one warm-white silhouette for 3 frames. Ease into the matching live stride over 5–8 frames. Reverse the layer order to disappear.",
+    "check": "Check the gap between arms and torso, grass over shoes and the returning contact shadow. Use a rim when the empty view fails.",
+    "sources": [
+      "white",
+      "mask",
+      "safety"
+    ],
+    "local": "V19 · empty hill and white figure"
+  },
+  {
+    "id": "rim",
+    "title": "Outline pulse",
+    "tags": "aura outline neon rotoscope scribble body glow highlight edge",
+    "signal": "idea",
+    "fit": "A strong silhouette against the sky or a dark wall. No empty view needed.",
+    "edit": "Expand the body mask by about 6 px at 1080 wide. Subtract the original mask, soften the ring by 2–3 px and fade it over 6–9 frames as the hand peaks.",
+    "check": "Keep real texture inside. If hair shimmers, trace the jacket and shoulders only. Try a steady rim for lower contrast.",
+    "sources": [
+      "mask",
+      "roto",
+      "safety"
+    ]
+  },
+  {
+    "id": "echo",
+    "title": "Walking afterimages",
+    "tags": "ghost echo trail stutter speed phantom body twins",
+    "signal": "technique",
+    "fit": "Sideways movement across a simple background.",
+    "edit": "Keep the present figure sharp in front. Place isolated poses from 4 and 8 frames earlier behind at about 45% and 20% opacity. Clear both at the next planted step.",
+    "check": "Track the ground. If feet skate or the whole scene echoes, isolate and align the subject before delaying the layers.",
+    "sources": [
+      "echo",
+      "track"
+    ]
+  },
+  {
+    "id": "clones",
+    "title": "Freeze-frame clones",
+    "tags": "time slice clone army split body multiply duplicates sequence",
+    "signal": "technique",
+    "fit": "An uninterrupted walk across open space with room for three poses.",
+    "edit": "Pin actual poses from 16 and 8 frames earlier to the ground and let the live figure pass them. Remove both frozen poses on a footfall.",
+    "check": "Leave clear gaps between heads. If the camera turns, anchor to the ground or use just one frozen figure.",
+    "sources": [
+      "clone",
+      "roto",
+      "track"
+    ]
+  },
+  {
+    "id": "lead",
+    "title": "Cutout arrives early",
+    "tags": "sticker prelap paper cutout outfit pop out split transition",
+    "signal": "technique",
+    "fit": "A destination shot with a readable pose and strong outline.",
+    "edit": "Show the incoming person over the outgoing location 6–10 frames early. Reveal their own landscape on the hit. Use the exact next source frame to continue the action.",
+    "check": "Inspect the frame before and after the reveal. A repeated footstep means the foreground and background are offset.",
+    "sources": [
+      "cutout",
+      "cutout2",
+      "mask"
+    ]
+  },
+  {
+    "id": "portal",
+    "title": "Body-shaped portal",
+    "tags": "silhouette double exposure world inside cutout zoom through me",
+    "signal": "idea",
+    "fit": "A still pose with space between limbs and a distant scenic shot.",
+    "edit": "Play the next scene inside the body mask for 8–14 frames. Expand the aperture from the chest until the landscape fills the screen on the downbeat.",
+    "check": "Keep the next horizon level and let hair stay soft. Simplify to a shoulder wipe when the opening is too narrow.",
+    "sources": [
+      "roto",
+      "nest"
+    ]
+  },
+  {
+    "id": "negative",
+    "title": "Negative to colour",
+    "tags": "negative inversion xray invert silhouette flash reveal gen z",
+    "signal": "technique",
+    "fit": "A dark outfit, soft background and one strong musical change.",
+    "edit": "Invert the isolated clothes once for 3–5 frames, then ease to full natural colour as the gesture opens. Hold the surrounding sky at its normal brightness.",
+    "check": "Try a desaturated figure instead of inversion if the face looks harsh. Avoid flashing back to the negative.",
+    "sources": [
+      "mask",
+      "safety"
+    ],
+    "local": "V19 · negative and colour reveal, adapted here to the subject"
+  },
+  {
+    "id": "trace",
+    "title": "Light drawn along a gesture",
+    "tags": "doodle trail light painting scribble finger lightning hand glow",
+    "signal": "idea",
+    "fit": "One moving fingertip, sleeve or heel with a clear arc.",
+    "edit": "Track the leading point. Draw the last 8–12 frames of its path with a thin taper. Hide the line behind the hand and let the tail disappear after the stop.",
+    "check": "Scrub the fastest bend. If the track jumps, shorten the line and hand-key that part.",
+    "sources": [
+      "track",
+      "roto",
+      "design"
+    ]
+  },
+  {
+    "id": "shadow",
+    "title": "Shadow leaves first",
+    "tags": "shadow self ghost delayed vanishing disappearing ground",
+    "signal": "idea",
+    "fit": "A locked shot with an intact shadow extending over plain ground.",
+    "edit": "Hold the figure for a short pause while a mask uncovers the bare ground under its shadow. Remove the figure on the next accent. Reverse the order for the return.",
+    "check": "Use only an actual matching ground plate. If the light or bystanders move, switch to a rim.",
+    "sources": [
+      "mask",
+      "track"
+    ]
+  },
+  {
+    "id": "reassemble",
+    "title": "Three-piece silhouette",
+    "tags": "glitch slices disintegrate spawn assemble body split chromatic",
+    "signal": "idea",
+    "fit": "A still, full-length figure and a stable clean background.",
+    "edit": "Divide the tracked cutout into three broad bands. Slide them 2–4% of frame width from alternate sides, staggering arrivals by 2 frames. Rejoin on the kick.",
+    "check": "Keep the head intact. Test for seams with a solid matte and remove all offsets before live action resumes.",
+    "sources": [
+      "mask",
+      "max"
+    ]
+  },
+  {
+    "id": "popout",
+    "title": "Step outside the frame",
+    "tags": "pop out break frame letterbox bars 3d body feet",
+    "signal": "idea",
+    "fit": "A person moving towards the lens in a landscape insert.",
+    "edit": "Lay the wide video in a smaller moving frame. Duplicate the approaching figure with a mask above its border for one step. Grow the original frame to full size as the foot lands.",
+    "check": "The figure and base must share source time and transform. Check hair at the border and avoid an accidental second body.",
+    "sources": [
+      "mask",
+      "panels"
+    ]
+  },
+  {
+    "id": "reflection",
+    "title": "Reflection goes somewhere else",
+    "tags": "mirror sunglasses eye window portal reflection reveal",
+    "signal": "idea",
+    "fit": "A helmet visor, reflection or train window large enough to track.",
+    "edit": "Pin a second view to the reflective surface for one beat. Retain part of the original glare. Let a real turn or a passing object release the new view.",
+    "check": "A face close-up is optional. Prefer windows or mirrors. If corner tracking slips, cut on the reflection shape instead.",
+    "sources": [
+      "eye",
+      "track",
+      "match"
+    ]
+  }
+]

@@ -3,8 +3,16 @@
   vw prep   <video> --lang en|hi|te      transcribe + face-track + first-cut plans (reel & youtube)
   vw auto   <video> --lang .. --format reel|youtube   prep + render the automatic cut in one go
   vw render <edit.json>                   render a plan to output/
+  vw qa     <edit.json | video.mp4>       delivery check: format, loudness, cuts, dead air, SFX sync, frame sheet
   vw voice  enroll|say ...                cloned voice (see voice.py -h)
+  vw ref    <url> [<url> ...] [--style n]  download reference reels/videos into reference/ (yt-dlp)
+  vw style  [name]                        list named editing styles, or show one
+  vw sfx    synth|import|list|preview      sound-effects library (see sfx.py -h)
   vw studio [--port 7878]                 FreeFrame Studio dashboard in your browser
+  vw library scan|search|show|note|status  private visual library and original time ranges
+  vw cinema cues|render ...               music cues or a portrait timeline export
+  vw director scan|plan|review|compare|vote|history|undo   private creative direction and feedback
+  vw film --help          compare directions and produce a checked Studio film
 """
 import argparse
 import sys
@@ -29,11 +37,42 @@ def prep(video, lang, prompt=None):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "film":
+        import director_production
+        return director_production.main(sys.argv[2:])
+    if len(sys.argv) > 1 and sys.argv[1] == "director":
+        import director
+        director.main(sys.argv[2:])
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == "cinema":
+        import cinema
+        cinema.main(sys.argv[2:])
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == "library":
+        import footage
+        footage.main(sys.argv[2:])
+        return
     if len(sys.argv) > 1 and sys.argv[1] == "studio":
         sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "studio"))
         sys.argv = sys.argv[1:]
         import server
         server.main()
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == "ref":
+        import ref
+        ref.main(sys.argv[2:])
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == "style":
+        import ref
+        ref.style_main(sys.argv[2:])
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == "qa":
+        import qa
+        qa.main(sys.argv[2:])
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == "sfx":
+        import sfx
+        sfx.main(sys.argv[2:])
         return
     if len(sys.argv) > 1 and sys.argv[1] == "voice":
         import runpy

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<title>FreeFrame — Editing styles</title>
+<style>
+:root{--paper:#f7f6f1;--ink:#181d1b;--text:#444b46;--rule:#d7d9d1;--accent:#a82f14;--sage:#deebdf;--pine:#175040}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+main,header,footer{width:min(1180px,91vw);margin:auto}
+button,select,input{font:inherit;color:inherit}
+a{color:var(--pine);text-decoration-thickness:1px;text-underline-offset:.22em}
+a:hover{color:var(--accent)}
+button,select,summary{cursor:pointer}
+button{border:0;background:none}
+:focus-visible{outline:3px solid #a94311;outline-offset:4px}
+header,footer,.line,.tabs,.filters,.refs,.tags{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.line{justify-content:space-between}
+header{padding:22px 0 18px;border-bottom:1px solid var(--rule)}
+.brand{font-size:21px;font-weight:760;letter-spacing:-.05em;display:flex;align-items:center;gap:10px}
+.mark{display:flex;transform:skew(-14deg);gap:3px;margin-left:4px}
+.mark i{height:19px;width:7px;background:var(--accent)}
+.meta,.num,.stamp{font:600 12px/1.5 Consolas,monospace;letter-spacing:.065em;text-transform:uppercase;color:var(--text)}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.05em;line-height:1.08}
+h1{font-size:clamp(48px,6vw,80px);margin:0 0 10px}
+h2{font-size:clamp(32px,4vw,44px)}
+h3{font-size:23px;letter-spacing:-.035em;line-height:1.2}
+.lede{display:grid;grid-template-columns:1.5fr 1fr;align-items:end;gap:28px;padding:34px 0 24px}
+.lede p{font-size:17px;max-width:36em;color:var(--text);text-wrap:pretty}
+.lede .num{color:var(--accent);margin-bottom:9px}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+figure{overflow:hidden}
+figure img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:5px}
+figcaption{display:flex;align-items:baseline;gap:12px;padding:10px 0;font-weight:650;letter-spacing:-.015em}
+figcaption b,.num{color:var(--accent)}
+details{border-top:1px solid var(--rule);padding:12px 0}
+summary{color:var(--pine);font-weight:650}
+details p{color:var(--text);max-width:83ch;margin-top:8px}
+.tabs{margin:14px 0 24px;gap:28px;border-bottom:1px solid var(--rule)}
+.tabs button{padding:9px 0 13px;border-bottom:3px solid transparent;font-size:18px;font-weight:600;color:var(--text)}
+.tabs button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+.tabs button:hover{color:var(--accent)}
+.filters{margin:16px 0 13px;gap:10px}
+input,select,.reset{padding:10px 14px;border:1px solid #aab1aa;border-radius:7px;background:white;height:46px;max-width:100%}
+input{flex:1 1 245px}
+.reset{background:transparent;font-weight:600}
+.reset:hover{background:#fff}
+.lead{font-size:15px;color:var(--text);max-width:84ch}
+.results{padding:4px 0 13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:stretch}
+article{border:1px solid var(--rule);border-radius:11px;background:#fffefa;padding:23px 24px;min-width:0;display:flex;flex-direction:column}
+article .meta{font-size:11px}
+article h3{margin:16px 0 9px}
+article p{font-size:15px;line-height:1.5;margin-bottom:12px;color:var(--text)}
+article p.edit{font-size:16px;color:var(--ink)}
+.tags{gap:6px}
+.pill,.local{font-weight:600;font-size:12px;line-height:1.4;padding:4px 9px;border-radius:5px;background:#efeee9;color:#414a45}
+.observed{color:var(--pine);background:var(--sage)}
+.idea{color:#883019;background:#f9e6db}
+.social{color:#454280;background:#edebfb}
+.local{background:transparent;color:var(--pine);padding:0 0 11px;font-size:13px}
+.refs{margin-top:auto;gap:5px 16px;border-top:1px solid #e4e5dd;padding-top:11px;font-size:13px}
+.refs a{text-decoration:none;font-weight:600}
+.refs a:hover{text-decoration:underline}
+.source h3{margin-top:0;font-size:19px}
+.source p{margin:0}
+.time{display:grid;grid-template-columns:58px 1fr;align-items:start;gap:6px;padding:10px 0;border-top:1px solid #e4e5dd}
+.time p{margin:0}
+.time .num{font-size:13px}
+.plan .lead{margin-bottom:12px}
+.plan .refs button{color:var(--pine);font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+.plan .refs button:hover{color:var(--accent)}
+#plans>p,#sources>p{margin-bottom:20px}
+#empty{padding:28px 0}
+footer{margin-top:34px;padding:18px 0 34px;color:var(--text);font-size:14px;border-top:1px solid var(--rule)}
+[hidden]{display:none!important}
+@media(max-width:770px){
+.lede{grid-template-columns:1fr;gap:5px;padding-top:25px}.lede p{font-size:15px}.grid{grid-template-columns:1fr}.tabs{gap:18px;flex-wrap:nowrap}.tabs button{font-size:16px}.stamp{font-size:10px}.brand{font-size:18px}.filters input{flex-basis:100%}.filters select{flex:1 1 130px;padding:8px;font-size:14px}.filters .reset{height:36px;font-size:14px;padding:4px 9px}
+article{padding:19px}.strip{gap:4px}figcaption{font-size:13px;gap:4px;display:block}figcaption b{display:block;font-size:11px}.strip img{aspect-ratio:1/1.2;object-position:52% 50%}.tabs{margin:8px 0 16px}
+}
+@media(max-width:390px){.tabs{gap:13px}.tabs button{font-size:14px}header{gap:4px}.meta{font-size:11px}}
+@media print{body{background:white}header,main,footer{width:100%}article{break-inside:avoid}.filters,.tabs,.reset{display:none}article p,.edit{font-size:11pt}.grid{display:block}article{margin:6mm 0}}
+</style>
+</head>
+<body>
+<header id="top"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>FreeFrame</div><span class="stamp" id="date"></span></header>
+<main>
+<section class="lede"><div><div class="num">Personal reel collection &nbsp; / &nbsp; 01</div><h1>Editing styles</h1></div>
+<p>Start with a real movement. Choose the moment it should hit, then find a transition that works with the footage you have.</p></section>
+<section aria-label="Cliff effect studies">
+<div class="strip">
+<figure><img src="@@FRAME0@@" alt="Empty centre of a grassy cliff path"><figcaption><b class="meta">01</b>Empty path</figcaption></figure>
+<figure><img src="@@FRAME1@@" alt="Soft white walking silhouette on the path"><figcaption><b class="meta">02</b>Body highlight</figcaption></figure>
+<figure><img src="@@FRAME2@@" alt="The real walker turns with both hands raised later in the shot"><figcaption><b class="meta">03</b>Raised hands</figcaption></figure>
+</div>
+<details><summary>How the cliff effect worked</summary>
+<p>These are three separate studies from the same shot in Hello 2027. Nearby grass filled the place where the walker stood. A soft white shape followed the body through the camera move. The third frame shows a later gesture.</p>
+<p>For a new version, hold the empty view, bring the silhouette in once on a footstep and let the real walk continue. If the background is hard to recover, keep the original shot and trace a thin, steady rim instead.</p></details>
+</section>
+<nav class="tabs" aria-label="Guide sections" id="browse"><button data-tab="recipes" aria-pressed="true">Recipes</button><button data-tab="plans" aria-pressed="false">Edit plans</button><button data-tab="sources" aria-pressed="false">Sources</button></nav>
+<noscript>Enable JavaScript for offline search. The same records are in the project editing skill.</noscript>
+<section id="recipes">
+<p class="lead">Frame counts assume 60 fps. At 30 fps, use half as many frames for the same duration. Keep highlights local, avoid repeated flashes and check the loop. Each recipe links to its sources.</p>
+<div class="filters"><input type="search" id="query" placeholder="Search for respawn, aura, velocity, 3D…" aria-label="Find a recipe">
+<select id="family" aria-label="Style family"><option value="">All families</option></select><select id="signal" aria-label="Source type"><option value="">All evidence</option></select>
+<button class="reset" id="reset">Reset</button></div>
+<div class="results line"><div class="meta" id="count" aria-live="polite"></div><label><input type="checkbox" id="local" style="width:16px;height:16px;vertical-align:middle;accent-color:#175040"> Has a local example</label></div>
+<div class="grid" id="cards"></div><p hidden id="empty">No matching recipes. Try a shorter search or reset the filters.</p></section>
+<section id="plans" hidden><p class="lead">Five original starting points for a short reel. Adjust these sample times to the actual recording and the movement in your shot. Each linked effect opens its recipe.</p><div class="grid" id="stories"></div></section>
+<section id="sources" hidden><p class="lead">Recent Reels covers examples from the November and December 2026 sample. Wider social includes other platforms, older examples and design research. Technique covers methods and demonstrations. New variation means a proposal to test. A local credit identifies the part previously used in FreeFrame. These observations do not establish Instagram-wide rankings.</p><div id="citations" class="grid"></div></section>
+</main>
+<footer><span>Private reference · Images stay on this computer. Only source links open online.</span><a href="#top">Back to top ↑</a></footer>
+<script type="application/json" id="data">@@LIBRARY@@</script>
+<script>
+'use strict';
+const get=id=>document.getElementById(id);
+const data=JSON.parse(get('data').textContent);
+const {cards,signals,families,sources,plans}=data;
+const views=['recipes','plans','sources'];
+const controls=['query','family','signal'];
+const byId=new Map(cards.map(c=>[c.id,c]));
+function el(tag,cls='',text=''){
+ const node=document.createElement(tag);
+ node.className=cls;node.textContent=text;return node;
+}
+function sourceLink(k){
+ const s=sources[k],a=el('a','',s.name+' ↗');
+ a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';a.title=s.note;return a;
+}
+function card(c){
+ const a=el('article');a.dataset.id=c.id;
+ const line=el('div','line'),links=el('div','refs');
+ line.append(el('span','meta',families[c.family]),el('span','pill '+c.signal,signals[c.signal]));
+ a.append(line,el('h3','',c.title),el('p','',c.fit),el('p','edit',c.edit));
+ const check=el('p');check.append(el('strong','','Check  '),c.check);a.append(check);
+ if(c.local)a.append(el('p','local',c.local));
+ c.sources.forEach(k=>links.append(sourceLink(k)));a.append(links);
+ return a;
+}
+const words=s=>new Set((s.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(w=>!['a','an','the','in','to','and','of','me','my','with'].includes(w)));
+const bank=cards.map(c=>({c,node:card(c),name:words(c.id+' '+c.title),tags:words(c.tags),rest:words(c.fit+' '+c.edit+' '+c.check)}));
+function draw(){
+ const query=get('query').value.trim().toLowerCase(),w=words(query),f=get('family').value,s=get('signal').value,local=get('local').checked;
+ const visible=[];
+ for(const item of bank){
+  const {c,node,name,tags,rest}=item;
+  if((f&&c.family!==f)||(s&&c.signal!==s)||(local&&!c.local))continue;
+  let score=c.id===query?100:0;
+  w.forEach(t=>{score+=name.has(t)?8:tags.has(t)?4:rest.has(t)?1:0});
+  if(!w.size||score)visible.push({node,score});
+ }
+ visible.sort((a,b)=>b.score-a.score);
+ get('cards').replaceChildren(...visible.map(v=>v.node));
+ get('count').textContent=visible.length+' of '+cards.length+' recipes';
+ get('empty').hidden=visible.length>0;
+}
+function clearFilters(){controls.forEach(id=>get(id).value='');get('local').checked=false}
+function changeView(id){
+ views.forEach(v=>get(v).hidden=v!==id);
+ document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===id)));
+}
+function story(p){
+ const a=el('article','plan'),links=el('div','refs');
+ a.append(el('span','num',p.seconds+' seconds'),el('h3','',p.title),el('p','lead',p.feel));
+ for(const [t,action] of p.beats){
+  const row=el('div','time');row.append(el('span','num',t.toFixed(2)+'s'),el('p','',action));a.append(row);
+ }
+ for(const id of p.ids){
+  const b=el('button','',byId.get(id).title);
+  b.addEventListener('click',()=>{clearFilters();get('query').value=id;changeView('recipes');draw();get('browse').scrollIntoView();get('query').focus({preventScroll:true})});
+  links.append(b);
+ }
+ a.append(links);return a;
+}
+get('date').textContent=data.date+' · '+cards.length+' recipes';
+for(const [key,obj] of [['family',families],['signal',signals]]){
+ Object.entries(obj).forEach(([k,v])=>get(key).add(new Option(v,k)));
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>changeView(b.dataset.tab)));
+for(const id of [...controls,'local'])get(id).addEventListener(id==='query'?'input':'change',draw);
+get('reset').addEventListener('click',()=>{clearFilters();draw();get('query').focus()});
+get('stories').append(...plans.map(story));
+for(const k of Object.keys(sources)){
+ const a=el('article','source'),h=el('h3');h.append(sourceLink(k));a.append(h,el('p','',sources[k].note));get('citations').append(a);
+}
+draw();
+</script>
+</body>
+</html>
