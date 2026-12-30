@@ -35,6 +35,12 @@ For another pair make a fresh local plan. `a` and `b` are absolute video paths. 
 
 The script accepts matching 8-bit or 10-bit 4:2:0 video-range SDR exports at constant frame rate starting at zero, with no orientation transform. Use the optional NVDEC flag only when available. It decodes to 16-bit RGB and reports mean encoded values on a 0–255 scale. The difference between green and blue for version B minus the same difference for version A measures relative channel movement. A red and green increase relative to blue suggests a yellower balance. Check green against red separately. These are neither perceptual colour distances nor true material colours. Do not use them as skin targets, grade scores, tracking or a substitute for calibrated viewing.
 
+## Compression and colour range
+
+In [FreeFrame experiment 04](../../../../experiments/blood/GPU.md), FFmpeg compared an untagged raw reference with a tagged export and changed the sample range. The measured brightness PSNR for the same CPU export moved from 40.96 to 46.90 dB after the reference was correctly identified as limited-range Rec.709. The latter matched a direct calculation on the brightness samples.
+
+Before comparing encoders, match frame times, dimensions, pixel format, range, primaries, transfer and matrix. Use one uncompressed reference after the same technical transform. Set labels to the actual data. Never relabel log or HDR camera material as Rec.709 to make a check pass. Compare source samples at original precision for decoder tests. For creative grading inspect skin, fabric, fine texture, highlights and motion separately. The experiment measured FreeFrame preparation only.
+
 ## Reference matching from a filmed screen
 
 Separate the reference within the demonstration from the creator's matched result and subsequent adjustments. Exclude the screen bezel, operating system, hands, captions and grade controls when sampling. Phone white balance, display response and social compression make the colours approximate. Identify at least two lighting features and a material to protect. Never infer an original LUT or a node recipe from the screenshot alone.

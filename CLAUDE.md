@@ -17,6 +17,10 @@ For product strategy, architecture, priorities and competitive comparisons, use 
 Use its feature numbers and benchmark briefs for continuity. Check current code and primary sources before treating a capability as proven. Keep later evidence dated and distinguish proposals from approved work.
 The plain-English companion at `.\docs\FREEFRAME-RESEARCH-EXPLAINED-2026-12-30.html` covers each numbered idea and the 30 December checks.
 
+## FreeFrame performance and revisions
+
+For engine choices, locked revisions or benchmark planning, read [FreeFrame performance](.agents/skills/freeframe-performance/SKILL.md) and check the current branch. Use the measured winner for each job. Separate Studio defaults, optional commands and proposed tests. Keep the original allowed edit range and report any extra changes.
+
 ## Shared project memory
 
 Use Claude-Mem with the explicit project `AI-Video-Workflow` for continuity with Codex.
@@ -26,8 +30,9 @@ as the source, and read the entry back. Report failed saves. Never include crede
 private transcripts, or unrelated personal data. Respect requests to skip saving.
 
 Claude is the editor. Local tools do the mechanics; Claude makes the creative decisions by
-reading the transcript and writing `edit.json` plans. Everything runs offline on the user's
-NVIDIA RTX GPU (built on an RTX 5070, 12 GB). No paid APIs, no per-video cost. Languages: English (en), Hindi (hi), Telugu (te).
+reading the transcript and writing `edit.json` plans. Local video processing uses both CPU and GPU.
+The transcript renderer uses NVIDIA encoding. Director has a separate camera preparation
+and export path. The local media steps need no paid API. Supported languages include English (en), Hindi (hi) and Telugu (te).
 
 ## Pipeline
 ```
@@ -70,7 +75,8 @@ Study technique only: never reuse a reference's footage, branding, layouts or te
 | 9:16 reframe | OpenCV YuNet face track, one steady crop per segment | envs/main |
 | Captions + motion graphics | ASS file rendered by libass (ffmpeg `ass` filter), fonts/ | ffmpeg |
 | Voice clean-up, loudness, music ducking | ffmpeg (afftdn, compressor, loudnorm −14 LUFS, sidechaincompress) | ffmpeg |
-| Encode | h264_nvenc | ffmpeg |
+| Transcript edit encoding | h264_nvenc | ffmpeg |
+| Director shot and master encoding | libx264 by default, separate optional NVENC shot trial on `blood` | ffmpeg |
 | Cloned voice en/hi | Chatterbox Multilingual (MIT) | envs/tts |
 | Cloned voice te | AI4Bharat IndicF5 (MIT, gated HF model — accept terms + `hf auth login`; needs ref transcript) | envs/indicf5 |
 

@@ -26,6 +26,12 @@ For Premiere edits, VFX, transitions and sound, also use .\.agents\skills\freefr
 - Run `& $vw qa $video` and `& $vw director review $video $sourceMap --music $isolatedMusic --mix $referenceMix --out $report`. The latter expects a full 30 fps portrait master, the exact prepared V1 media and each shot's ordered camera timestamps. Check every note at the named cut. An intentional shift from sea to sunset is different from a colour error. Confirm audio lag separately from action timing.
 - For comparison use `& $vw director compare $manifest --build`. Use the local launcher to record explicit feedback.
 
+## Camera preparation and locked revisions
+
+On `blood` use [FreeFrame performance](../freeframe-performance/SKILL.md) for processing choices and locked picture checks. Director reuses existing tracking pictures and uses single-pass OpenCV for eligible fresh 4K portrait shots. Keep the actual source times and crop record for each shot. Preserve framing, panels and interpolation when the original renderer is needed. Check `camera_engine` and any fallback reason on the prepared shot.
+
+Use `director compare` to judge alternative **edits**. For a locked change compare the actual exported files with `blood compare`. State any extra changed frames, inspect the transition and check the mix separately. A compatible prepared portrait can use `blood revise --engine python --plan-only` to inspect reuse before writing a separate revision. Ordinary Studio renders, native handoffs and GPU trials are separate paths.
+
 ## Studio dashboard
 
 For interactive travel edits, start the built dashboard with `.\vw.cmd studio` and open http://127.0.0.1:7878/#/director. Use the next free port if already occupied.

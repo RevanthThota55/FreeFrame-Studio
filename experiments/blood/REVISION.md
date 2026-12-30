@@ -44,7 +44,7 @@ The Python control implements the same decision using Python loops. It shares th
 
 Use prepared portrait exports with a matched timeline and master. An approval snapshot is a record of a pairing you trust. The software cannot infer which timeline produced a supplied movie. An optional delivery receipt checks the master and media hashes when supplied. Keep snapshots private. They contain the master path.
 
-Rebuild the [picture library](README.md#build-the-optional-picture-library) after updating the branch. Use PowerShell at the project root with your actual absolute paths. These examples expect an existing work directory and unused output names.
+Only the native planner and the full benchmark need the [picture library](README.md#build-the-optional-picture-library). These examples use the recommended Python planner. Use PowerShell at the project root with your actual absolute paths, an existing work directory and unused output names. Inspect the planned range before running the last command.
 
 ```powershell
 $old = 'C:\Edit\approved\Timeline.json'
@@ -53,11 +53,11 @@ $new = 'C:\Edit\revision\Timeline.json'
 $snapshot = 'C:\Edit\work\approved.json'
 
 .\vw.cmd blood freeze $old $master --out $snapshot
-.\vw.cmd blood revise $snapshot $new --plan-only
-.\vw.cmd blood revise $snapshot $new --out 'C:\Edit\work\new-movie.mp4'
+.\vw.cmd blood revise $snapshot $new --engine python --plan-only
+.\vw.cmd blood revise $snapshot $new --engine python --out 'C:\Edit\work\new-movie.mp4'
 ```
 
-To audit an approved delivery, add `--delivery` and the path to its original JSON receipt at the freeze step. Use `--engine python` to run the same operation without native Blood. Without an explicit engine, this command requires Blood and stops if it cannot load the native library.
+To audit an approved delivery, add `--delivery` and the path to its original JSON receipt at the freeze step. Without an explicit engine, `revise` requests Blood and stops if it cannot load the native library. Check the result with [the original change allowance](README.md#did-anything-outside-the-new-shot-change). A successful packet audit can still leave changed pixels beyond the requested cut.
 
 ### Limits
 

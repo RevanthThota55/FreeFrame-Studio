@@ -1,0 +1,4 @@
+interface:
+  display_name: "FreeFrame Performance"
+  short_description: "Choose and verify FreeFrame rendering and review methods"
+  default_prompt: "Use $freeframe-performance to check which FreeFrame steps can run faster while keeping approved frames and sound intact."

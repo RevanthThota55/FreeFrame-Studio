@@ -26,6 +26,10 @@ For product strategy, architecture, priorities and competitive comparisons, use 
 Use its feature numbers and benchmark briefs for continuity. Check current code and primary sources before treating a capability as proven. Keep later evidence dated and distinguish proposals from approved work.
 The plain-English companion at `.\docs\FREEFRAME-RESEARCH-EXPLAINED-2026-12-30.html` covers each numbered idea and the 30 December checks.
 
+## FreeFrame performance and revisions
+
+For engine choices, locked revisions or benchmark planning, read [FreeFrame performance](.agents/skills/freeframe-performance/SKILL.md) and check the current branch. Use the measured winner for each job. Separate Studio defaults, optional commands and proposed tests. Keep the original allowed edit range and report any extra changes.
+
 ## Release-ready reels
 
 Use editor MCP tools, official APIs and local file operations first. Keep computer

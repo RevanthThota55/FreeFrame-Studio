@@ -48,6 +48,10 @@ $catalog = "$skill\scripts\catalog.py"
 4. Isolate one reversible test. Capture before state, change one thing, read it back and inspect a rendered sample. Re-resolve IDs after structural changes. Stop writes on a path or sequence mismatch, unexpected partial result, unsupported action, unverified change or missing field. Inspect before retrying. Never run destructive cleanup, global undo, untrusted code, or start unrelated queue jobs as a convenience.
 5. Use the proven FreeFrame assembly and grading paths for Director deliveries. Save a new checkpoint. Compare track timings, markers and grade values. Independently check the exported file for timing, audible mix, waveform drift, crop, transitions, missing layers and last frame. Distinguish native edits, prepared layers, manual steps and unverified work in the handoff.
 
+## Check a revised delivery
+
+On `blood` follow [the revision checks](../freeframe-performance/SKILL.md) for aligned before/after movies. Keep the original allowed frame range and inspect neighbouring pictures, overlays and audio. Premiere can recompress unchanged material. Check the decoded picture, waveform offset and drift as well as any packet differences. Time Adobe exports separately from Studio preparation. Verify the saved sequence, media links, editable controls and its own export.
+
 ## Recheck the workstation and preserve new findings
 
 With Premiere already open, use `& $py $catalog --audit` for a read-only comparison. Exit 2 on a completed audit indicates drift. Reconcile version, schema, removed tools, new items and duplicate labels before relying on old recipes. `--snapshot` takes a **new** absolute JSON path inside this project and refuses to replace existing files. Review changes, update all three reference files together, retest and date the evidence. Never include real project IDs, paths to private camera files or personal metadata in catalog snapshots.

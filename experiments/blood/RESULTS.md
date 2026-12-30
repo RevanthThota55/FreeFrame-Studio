@@ -10,7 +10,7 @@ Two versions of the same 12.5-second film were compared in portrait and landscap
 
 The new command streams the same two exports for each engine. Only the per-frame calculation changes. FreeFrame's existing ungraded review uses the mean absolute difference between colour channels. This experiment runs that calculation at full size as well as checking the usual smaller sampling size separately. The full-size baseline is a new workload.
 
-| Format | Current NumPy calculation | Blood | OpenCV |
+| Format | Original NumPy calculation | Blood | OpenCV |
 | --- | ---: | ---: | ---: |
 | Portrait · 1080 × 1920 | 21.53 s | 8.59 s | 8.51 s |
 | Landscape · 1920 × 1080 | 20.43 s | 8.30 s | 8.22 s |
@@ -61,6 +61,6 @@ The Windows run used Python 3.11.18, NumPy 2.4.6, OpenCV 5.0.0, PyAV 18.1.0 and 
 
 The timing covers one film on one machine. No export, grading, creative selection, GPU performance or competing editor was timed. The evidence supports a faster full-size comparison. It gives no basis for claiming faster rendering or a better edit.
 
-**Next experiment.** Measure reuse of already verified, unchanged shots during a one-shot revision. Count avoided decoding, total time to a correct preview, stored bytes and any missed changes. Include transition handles, colour settings, source timestamps and audio boundaries when deciding what can safely be reused.
+**Follow-up.** [Experiment 02](REVISION.md) measured reuse during a one-shot revision. [Experiment 03](PREPARE.md) tested camera preparation and [experiment 04](GPU.md) separated hardware decoding from compression.
 
 See [build and comparison commands](README.md). Private footage and machine-specific evidence stay outside Git.

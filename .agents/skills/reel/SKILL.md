@@ -15,3 +15,5 @@ Follow the "Reels / Shorts" section of CLAUDE.md exactly:
 4. Render with `.\vw.cmd render work\<clip>\edit_reel.json`, then `.\vw.cmd qa work\<clip>\edit_reel.json`: fix every
    FAIL, judge the WARNs, look at every frame of the qa sheet (checklist in CLAUDE.md step 4) and fix anything off.
 5. Tell me what you cut and why, and give me a posting caption with hashtags.
+
+For a revision, keep the approved plan and movie. Give the new plan a distinct `output`. This transcript workflow uses `vw.cmd render` and its existing NVIDIA encoder. For an aligned revision on `blood`, use [the locked edit check](../freeframe-performance/SKILL.md) after QA if the brief protects pictures or sound. Check the first and last protected frames in motion. A silent GPU camera test does not cover captions, speech or the final mix.

@@ -2,7 +2,7 @@
 
 30 December 2026
 
-Use the [release notes](../CHANGELOG.md) for shipped changes. This catalogue collects ideas to test, including improvements to existing tools. The proposed comparisons have no scores yet.
+Use the [release notes](../CHANGELOG.md) for shipped changes. This catalogue collects ideas to test, including improvements to existing tools. The [four local experiments](../.agents/skills/freeframe-performance/SKILL.md) on `blood` cover parts of items 87–92, 97–100 and 104. Comparisons against other editors remain open.
 
 ## Feature catalogue
 

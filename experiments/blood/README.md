@@ -6,7 +6,8 @@ The plain `vw.cmd blood` command uses generated numbers and a tiny colour table.
 The optional `compare` and `bench` commands read two local exports. Neither changes the inputs.
 
 The [partial render experiment](REVISION.md) adds `freeze`, `revise` and `rebench`.
-It uses Blood to decide which parts of an approved export can be reused after a timeline change.
+For eligible revisions use `revise --engine python`. Without that flag it uses the native Blood planner.
+See [FreeFrame performance](../../.agents/skills/freeframe-performance/SKILL.md) for when to use each method.
 
 The [4K camera experiment](PREPARE.md) adds `prepare` and `prepbench`. It compares
 FreeFrame with and without existing tracking pictures to single-pass OpenCV and Blood paths.

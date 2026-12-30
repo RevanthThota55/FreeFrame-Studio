@@ -1,9 +1,15 @@
 ---
 name: blood
-description: Write, test and ship Blood code, or work on the Blood compiler. Use when a task touches `.blood` files, a `package.blood` or `workspace.blood`, a Blood store directory, `@derive`, the compiler under `compiler/`, or a Blood diagnostic that needs decoding.
+description: Write, test and ship Blood code, investigate Blood diagnostics or compiler issues, and work on FreeFrame's optional native Blood modules. Use for `.blood` files, Blood stores, `@derive` and Blood packages.
 ---
 
 # Blood
+
+## FreeFrame project guidance
+
+For a FreeFrame task, check [the measured choices](../freeframe-performance/SKILL.md) before picking an engine. The `blood` command group includes OpenCV and Python. `compare` and `prepare` default to OpenCV. For partial rendering request `revise --engine python` explicitly. Keep native Blood as a comparison method unless it wins the relevant task with matching output. The NVIDIA tests use PyAV and FFmpeg.
+
+Use the [project-local build and test procedure](../../../experiments/blood/README.md) and the pinned 0.0.27 tools for these experiments. The generic installation examples below are upstream context. Keep tools inside the project. The optional `LOCAL.md` contains private run locations. Preserve this project section when refreshing upstream language guidance.
 
 Store-backed `.blood` language (user cache; `--db DIR` / `$BLOOD_DB`). Verdicts auto-sync disk edits on the default branch unless `--read-only-store`.
 

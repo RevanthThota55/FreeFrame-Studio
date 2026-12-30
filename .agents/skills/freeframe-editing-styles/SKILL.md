@@ -52,4 +52,6 @@ Alternatively read one collection directly. Frame suggestions start at **60 fps*
 4. Test a short section in a fresh revision after approval. Check it once silently, once with the supplied mix, then across the loop and on a phone-sized view. Review movement, photosensitive flash risk and export independently. Fix problems before expanding.
 5. For a creative comparison, change a single choice across variants, such as a filled figure versus a soft outline. Preserve the crop, action, music and output settings so the difference can be judged.
 
+For a revision that protects an approved opening or ending, mark the allowed interval on the actual output clock. Include intended transition frames in the plan. On `blood` use [the locked edit checks](../freeframe-performance/SKILL.md) on aligned exports and inspect any extra differences. A look, motion or composition still needs visual review. Keep the same compression settings between style variants.
+
 Run the search script with --help to see offline guide options. Local study frames are optional.
