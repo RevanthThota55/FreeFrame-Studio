@@ -53,12 +53,12 @@ def smooth(a,sigma):
     kernel=np.exp(-.5*(x/sigma)**2)
     return np.stack([np.convolve(np.pad(col,width,mode='edge'),kernel/kernel.sum(),mode='valid') for col in np.asarray(a).T],axis=1)
 
-def track(frames,box=None):
+def track(frames,box=None,*,initial=None):
     """Translation from forward/backward checked feature flow. A box follows the chosen subject."""
     import cv2
     cv2.setNumThreads(1)
     h,w=frames.shape[1:]
-    path=[np.zeros(2)];counts=[]
+    path=[np.zeros(2) if initial is None else np.asarray(initial)];counts=[]
     for a,b in zip(frames,frames[1:]):
         mask=np.zeros((h,w),np.uint8)
         if box:
@@ -89,7 +89,9 @@ def size(shot):
         raise ValueError('Expected positive even output dimensions')
     return ow,oh
 
-def framing(row,shot,frames):
+SMOOTH_SIGMA=5.2
+
+def framing(row,shot,frames,*,tracking=None):
     w,h,_=geometry(row)
     ph,pw=frames.shape[1:]
     ow,oh=size(shot)
@@ -99,8 +101,8 @@ def framing(row,shot,frames):
     cw,ch=unit*u,unit*v
     if unit<=0 or cw>w or ch>h:raise ValueError('Invalid crop')
     hold=np.array(shot.get('center',[.5,.5]))*[w,h]-[cw/2,ch/2]
-    motion,counts=track(frames,shot.get('box'))
-    trend=smooth(motion,5.2)
+    motion,counts=track(frames,shot.get('box')) if tracking is None else tracking
+    trend=smooth(motion,SMOOTH_SIGMA)
     jitter=motion-trend
     follow=shot.get('follow',.65 if shot.get('box') else 0)
     change=(shot.get('stabilize',.75)*jitter+follow*(trend-trend[0]))*[w/pw,h/ph]
@@ -118,6 +120,17 @@ def grade(row,shot):
         raise ValueError('Review unknown profile before grading')
     return s+'format=yuv420p,'+shot.get('look','eq=contrast=1.025:saturation=1.05')
 
+def finish_filters(row,shot,count):
+    ow,oh=size(shot)
+    vf=f'scale={ow}:{oh}:flags=lanczos,setsar=1,'+grade(row,shot)+',format=yuv420p'
+    if shot.get('fade_out'):
+        fade=shot['fade_out']
+        vf+=f',fade=t=out:start_frame={count-fade}:nb_frames={fade}'
+    return vf
+
+def shot_encoder(output):
+    return ['-c:v','libx264','-threads','2','-preset','veryfast','-crf','12','-g','15','-bf','2',*COLOR,'-movflags','+faststart','-y',output]
+
 def render(row,shot,work,output):
     w,h,rotate=geometry(row)
     ow,oh=size(shot)
@@ -134,13 +147,10 @@ def render(row,shot,work,output):
     command.write_text(''.join(f'{max(0,(i-.4)/30):.6f} crop@v x {x}, crop@v y {y};\n' for i,(x,y) in enumerate(xy)))
     choose='+'.join(f'eq(n,{n})' for n in indices)
     vf=(f"select='{choose}',settb=1/30,setpts=N,"+rotate+f'sendcmd=f={command.name},'
-        f'crop@v={cw}:{ch}:{xy[0,0]}:{xy[0,1]},scale={ow}:{oh}:flags=lanczos,setsar=1,'+grade(row,shot)+',format=yuv420p')
-    if shot.get('fade_out'):
-        fade=shot['fade_out']
-        vf+=f',fade=t=out:start_frame={len(indices)-fade}:nb_frames={fade}'
+        f'crop@v={cw}:{ch}:{xy[0,0]}:{xy[0,1]},'+finish_filters(row,shot,len(indices)))
     raw_args=source_args(row,start)+['-v','error','-t',f'{len(indices)/30:.8f}','-vf',vf,'-map_metadata','-1',
         '-frames:v',len(indices),'-r','30','-fps_mode','cfr']
-    encode=['-c:v','libx264','-threads','2','-preset','veryfast','-crf','12','-g','15','-bf','2',*COLOR,'-movflags','+faststart','-y',output]
+    encode=shot_encoder(output)
     if half:
         raw=run(raw_args+['-threads','1','-f','rawvideo','-'],cwd=work)[0]
         double_rate(raw,ow,oh,len(indices),pad,len(goal),FF,encode)

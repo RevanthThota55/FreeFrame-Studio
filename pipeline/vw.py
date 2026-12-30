@@ -16,6 +16,7 @@
   vw blood                run the optional frame timing and colour tests
   vw blood compare|bench  check a revision or benchmark the picture comparison
   vw blood freeze|revise|rebench  capture an approved plan or rebuild only changed groups
+  vw blood prepare|prepbench  prepare a camera shot or compare four preparation paths
 """
 import argparse
 import sys

@@ -7,6 +7,10 @@ The optional `compare` and `bench` commands read two local exports. Neither chan
 The [partial render experiment](REVISION.md) adds `freeze`, `revise` and `rebench`.
 It uses Blood to decide which parts of an approved export can be reused after a timeline change.
 
+The [4K camera experiment](PREPARE.md) adds `prepare` and `prepbench`. It compares
+FreeFrame with and without existing tracking pictures to single-pass OpenCV and Blood paths.
+Rebuild the picture library after updating the branch to include both crop functions.
+
 ## Did anything outside the new shot change?
 
 Read the [measured results and limitations](RESULTS.md). The checker compares two exports on the same clock. Frame numbers start at zero. An allowed interval includes its start and excludes its end.

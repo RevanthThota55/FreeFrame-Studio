@@ -42,6 +42,9 @@ def run_checks(compiler, source, workspace):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] in {"prepare", "prepbench"}:
+        import blood_prepare
+        return blood_prepare.main(argv)
     if argv and argv[0] in {"freeze", "revise", "rebench"}:
         import blood_revision
         return blood_revision.main(argv)
@@ -49,7 +52,8 @@ def main(argv=None):
         import blood_compare
         raise SystemExit(blood_compare.main(argv))
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
-        "Use compare or bench to check revisions. Use freeze, revise or rebench for partial rendering."))
+        "Use compare or bench to check revisions. Use freeze, revise or rebench for partial rendering. "
+        "Use prepare or prepbench to process camera footage."))
     parser.add_argument("--compiler", type=Path, default=COMPILER, help="Blood 0.0.27 executable")
     parser.add_argument("--source", type=Path, default=SOURCE, help="Local Blood Git repository")
     args = parser.parse_args(argv)

@@ -1,0 +1,36 @@
+namespace picture
+
+test "crop in upright coordinates without copying padding" {
+    let a: [u8; 14] = [1,2,3,4,99, 5,6,7,8,99, 9,10,11,12]
+    let b: [u8; 4] = [0; 4]
+    assert crop8(a, mut b, 4, 3, 5, 0, 1, 1, 2, 2) == 4
+    assert b[0] == 6 && b[1] == 7 && b[2] == 10 && b[3] == 11
+    assert crop8(a, mut b, 4, 3, 5, 1, 1, 0, 2, 2) == 4
+    assert b[0] == 8 && b[1] == 12 && b[2] == 7 && b[3] == 11
+    assert crop8(a, mut b, 4, 3, 5, 2, 0, 1, 2, 2) == 4
+    assert b[0] == 8 && b[1] == 7 && b[2] == 4 && b[3] == 3
+    assert crop8(a, mut b, 4, 3, 5, 3, 1, 1, 2, 2) == 4
+    assert b[0] == 6 && b[1] == 2 && b[2] == 7 && b[3] == 3
+}
+
+test "keep the low bits of 10-bit camera samples" {
+    let a: [u16; 6] = [1023,512,513, 1,2,3]
+    let b: [u16; 6] = [0; 6]
+    assert crop16(a, mut b, 3, 2, 3, 3, 0, 0, 2, 3) == 6
+    assert b[0] == 1 && b[1] == 1023 && b[2] == 2 && b[3] == 512
+    assert b[4] == 3 && b[5] == 513
+}
+
+test "unsafe crop dimensions do not touch the output" {
+    let a: [u8; 6] = [1; 6]
+    let b: [u8; 4] = [77; 4]
+    assert crop8(a, mut b, 3, 2, 3, 0, 2, 0, 2, 2) == 0
+    assert crop8(a, mut b, 3, 2, 3, 3, 0, 2, 2, 2) == 0
+    assert crop8(a, mut b, 3, 2, 3, 0, 0, 0, 3, 2) == 0
+    assert crop8(a, mut b, 3, 2, 3, 4, 0, 0, 2, 2) == 0
+    assert crop8(a, mut b, 3, 2, std.u64.MAX, 1, 0, 0, 2, 2) == 0
+    assert crop8(a, mut b, 3, 2, 3, 0, std.u64.MAX, 0, 2, 2) == 0
+    assert crop8(a, mut b, 3, 2, 2, 0, 0, 0, 2, 2) == 0
+    assert crop8(a, mut b, 3, 2, 3, 0, 0, 0, 0, 2) == 0
+    assert b[0] == 77 && b[1] == 77 && b[2] == 77 && b[3] == 77
+}

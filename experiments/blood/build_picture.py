@@ -16,7 +16,8 @@ WIN = os.name == "nt"
 OUT = ROOT / "work" / "blood" / "picture" / ("ff_picture.dll" if WIN else "libff_picture.so")
 DEFAULT_CC = ROOT / "envs" / "blood-0.0.27" / "bin" / ("blood.exe" if WIN else "blood")
 ZIG = ROOT / "envs" / "blood-native-tools" / "ziglang" / "zig.exe"
-EXPORTS = {"picture": ("ff_picture_sad", "ff_picture_rows"), "revision": ("ff_revision_idr", "ff_revision_span")}
+EXPORTS = {"picture": ("ff_picture_sad", "ff_picture_rows"), "revision": ("ff_revision_idr", "ff_revision_span"),
+           "prepare": ("ff_crop8", "ff_crop16")}
 
 
 def win_leaf(package, zig, invoke, out):
@@ -40,7 +41,10 @@ def win_leaf(package, zig, invoke, out):
     # Blood 0.0.27 requires an entry point for IR generation. It is never run.
     (package / "main.blood").write_text(
         'namespace picture\npub fn main() -> u8 {\n'
-        '    (sad("a", "b") ^ rows_sad("a", "b", 1, 1, 1, 1) ^ idr("") ^ span("", "", "")).to_u8()\n}\n',
+        '    let src: [u16; 1] = [1]\n    let a: [u8; 1] = [0]\n    let b: [u16; 1] = [0]\n'
+        '    let x = crop8("a", mut a, 1, 1, 1, 0, 0, 0, 1, 1)\n'
+        '    let y = crop16(src, mut b, 1, 1, 1, 0, 0, 0, 1, 1)\n'
+        '    (x ^ y ^ sad("a", "b") ^ rows_sad("a", "b", 1, 1, 1, 1) ^ idr("") ^ span("", "", "")).to_u8()\n}\n',
         encoding="utf-8", newline="\n")
     ir = package.parent / "ir"
     invoke("build", "picture.main", "--release", "--emit", "ir", "-o", ir)
@@ -116,6 +120,13 @@ span.argtypes = [c.c_char_p,c.c_size_t]*3
 span.restype = c.c_uint64
 if span(bytes(20),20,b'x'+bytes(19),20,bytes([1,0,0,0,0]),5) != 1:
     raise SystemExit('Blood revision self-check failed')
+for name, typ in (('crop8',c.c_uint8),('crop16',c.c_uint16)):
+    fn = getattr(lib,sys.argv[2].replace('picture_sad',name))
+    fn.argtypes = [c.c_void_p,c.c_size_t]*2 + [c.c_uint64]*8
+    fn.restype = c.c_uint64
+    buf = (typ*2)()
+    if fn((typ*4)(1,2,3,4),4,buf,2,2,2,2,3,0,0,2,1) != 2 or list(buf) != [3,1]:
+        raise SystemExit('Blood camera crop self-check failed')
 """
         subprocess.run([sys.executable, "-B", "-c", probe, output, symbol], check=True)
         with tempfile.TemporaryDirectory(dir=OUT.parent) as staged:

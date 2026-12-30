@@ -1,0 +1,72 @@
+namespace picture
+
+/// Extract a packed crop directly from a padded camera plane. The crop lives in
+/// upright coordinates. Turn counts counterclockwise quarter turns. Units are
+/// samples, including for 10-bit values held in u16. The buffers must be disjoint.
+@overflow(wrap)
+priv fn crop_plane<T: std.Copy>(src: [T], mut dst: [T], w: u64, h: u64, stride: u64,
+                                 turn: u64, x: u64, y: u64, dw: u64, dh: u64) -> u64 {
+    // Bound all products by actual slice lengths before computing any offsets.
+    if w == 0 || h == 0 || stride < w || src.len() < w || (h - 1) > (src.len() - w) / stride ||
+        turn > 3 || dw == 0 || dh == 0 || dst.len() / dw < dh { return 0 }
+    let across = if turn & 1 == 0 { w } else { h }
+    let down = if turn & 1 == 0 { h } else { w }
+    if dw > across || dh > down || x > across - dw || y > down - dh { return 0 }
+
+    if turn == 0 {
+        for i in 0..dh {
+            let p = (y + i) * stride + x
+            let q = i * dw
+            for j in 0..dw {
+                if q + j >= dst.len() || p + j >= src.len() { return 0 }
+                dst[q + j] = src[p + j]
+            }
+        }
+    } else if turn == 2 {
+        for i in 0..dh {
+            let p = (h - 1 - y - i) * stride + (w - 1 - x)
+            for j in 0..dw {
+                let q = i * dw + j
+                if q >= dst.len() || p - j >= src.len() { return 0 }
+                dst[q] = src[p - j]
+            }
+        }
+    } else {
+        // Work in short rows of the original to keep the transpose in cache.
+        let top: u64 = 0
+        while top < dh {
+            let end = top + std.num.min<u64>(32, dh - top)
+            for j in 0..dw {
+                if turn == 1 {
+                    let p = (x + j) * stride + (w - 1 - y)
+                    for i in top..end {
+                        let q = i * dw + j
+                        if q >= dst.len() || p - i >= src.len() { return 0 }
+                        dst[q] = src[p - i]
+                    }
+                } else {
+                    let p = (h - 1 - x - j) * stride + y
+                    for i in top..end {
+                        let q = i * dw + j
+                        if q >= dst.len() || p + i >= src.len() { return 0 }
+                        dst[q] = src[p + i]
+                    }
+                }
+            }
+            top = end
+        }
+    }
+    dw * dh
+}
+
+@export("ff_crop8")
+pub fn crop8(src: [u8], mut dst: [u8], w: u64, h: u64, stride: u64,
+             turn: u64, x: u64, y: u64, dw: u64, dh: u64) -> u64 {
+    crop_plane(src, mut dst, w, h, stride, turn, x, y, dw, dh)
+}
+
+@export("ff_crop16")
+pub fn crop16(src: [u16], mut dst: [u16], w: u64, h: u64, stride: u64,
+              turn: u64, x: u64, y: u64, dw: u64, dh: u64) -> u64 {
+    crop_plane(src, mut dst, w, h, stride, turn, x, y, dw, dh)
+}
