@@ -109,7 +109,8 @@ def main(argv):
     if argv[0] == "bench":
         parser.add_argument("--runs", type=int, default=3, choices=range(1, 11), help="Rounds per engine")
     else:
-        parser.add_argument("--engine", choices=picture.ENGINES, default="blood")
+        parser.add_argument("--engine", choices=picture.ENGINES, default=picture.DEFAULT_ENGINE,
+                            help="Use OpenCV by default, core for the original NumPy calculation or blood for native Blood")
     try:
         return execute(parser.parse_args(argv[1:]))
     except (OSError, ValueError, RuntimeError, AttributeError, subprocess.CalledProcessError) as exc:

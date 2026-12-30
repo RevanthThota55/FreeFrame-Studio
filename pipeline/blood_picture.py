@@ -13,11 +13,12 @@ import av
 import cv2
 import numpy as np
 
-from director_review import picture_mae
+from director_review import picture_mae, picture_mae_numpy
 
 ROOT = Path(__file__).resolve().parents[1]
 LIBRARY = ROOT / "work" / "blood" / "picture" / ("ff_picture.dll" if os.name == "nt" else "libff_picture.so")
 ENGINES = ("core", "opencv", "blood")
+DEFAULT_ENGINE = "opencv"
 
 
 @lru_cache(maxsize=4)
@@ -78,15 +79,15 @@ def _native(before, after, library):
     return result
 
 
-def compare_frames(before, after, engine="core", library=None):
+def compare_frames(before, after, engine=DEFAULT_ENGINE, library=None):
     """Compare aligned uint8 BGR batches, returning unrounded differences."""
     if not all(isinstance(x, np.ndarray) and x.ndim == 4 and x.shape[-1] == 3
                and x.dtype == np.uint8 and x.size for x in (before, after)) or before.shape != after.shape:
         raise ValueError("Expected equal nonempty BGR byte arrays shaped (frames, height, width, 3)")
     if engine == "core":
-        return picture_mae(before, after)
+        return picture_mae_numpy(before, after)
     if engine == "opencv":
-        return np.array([cv2.norm(x, y, cv2.NORM_L1) / x.size for x, y in zip(before, after)])
+        return picture_mae(before, after)
     if engine == "blood":
         return _native(before, after, library)
     raise ValueError(f"Unknown engine {engine}")
@@ -201,7 +202,7 @@ def audio_packets(before, after):
         return dict(passed=True, matched=count, first_mismatch=None, end_padding=padding)
 
 
-def scan(before, after, engine, *, proxy=False, library=None, lock_audio=False):
+def scan(before, after, engine=DEFAULT_ENGINE, *, proxy=False, library=None, lock_audio=False):
     """Measure full video decoding, format conversion, checks and optional audio packet matching."""
     started = perf_counter()
     scores = []

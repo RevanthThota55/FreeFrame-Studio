@@ -2,10 +2,12 @@
 
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
 import blood_picture as picture
+import director_review as review
 
 
 def reference(before, after):
@@ -51,6 +53,28 @@ class FrameDifferences(unittest.TestCase):
         self.check_engine("core")
         self.check_engine("opencv")
 
+    def test_studio_and_default_compare_use_opencv_but_core_stays_independent(self):
+        a, b = one_byte_change()
+        b[0] = b[1] = 6
+        b[1, -1, -1, -1] += 1
+        expected = reference(a, b)
+        with patch.object(review.cv2, "norm", wraps=review.cv2.norm) as norm:
+            np.testing.assert_array_equal(picture.compare_frames(a, b, "core"), expected)
+            norm.assert_not_called()
+            np.testing.assert_array_equal(review.picture_mae(a, b), expected)
+            self.assertEqual(norm.call_count, len(a))
+            np.testing.assert_array_equal(picture.compare_frames(a, b), expected)
+            self.assertEqual(norm.call_count, 2 * len(a))
+        np.testing.assert_array_equal(expected > 6, [False, True, False])
+
+    def test_studio_keeps_float_and_broadcast_input_behaviour(self):
+        a = np.arange(36, dtype=np.uint8).reshape(2, 2, 3, 3)
+        for b in (a[::-1] + .25, a[:1], np.ma.masked_equal(a[::-1], 0)):
+            expected = abs(a.astype(float) - b).mean(axis=(1, 2, 3))
+            np.testing.assert_array_equal(review.picture_mae(a, b), expected)
+        with self.assertRaises(ValueError):
+            review.picture_mae(a, np.repeat(a[:1], 3, axis=0))
+
     @unittest.skipUnless(picture.LIBRARY.is_file(), "Optional native Blood library is absent")
     def test_native_matches_byte_sums_and_handles_4k_without_overflow(self):
         self.check_engine("blood")
@@ -59,6 +83,7 @@ class FrameDifferences(unittest.TestCase):
         b = np.full_like(a, 255)
         score = picture.compare_frames(a, b, engine="blood", library=picture.LIBRARY)
         np.testing.assert_array_equal(score, [255.0])
+        np.testing.assert_array_equal(review.picture_mae(a, b), score)
 
     def test_invalid_arrays_and_unknown_engine(self):
         a = np.zeros((2, 3, 5, 3), dtype=np.uint8)

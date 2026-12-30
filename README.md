@@ -8,7 +8,8 @@ Run `vw.cmd blood` to test frame timing and colour calculations. Use `vw.cmd blo
 to find changes outside an allowed edit and `vw.cmd blood bench` to [compare three implementations](experiments/blood/RESULTS.md).
 Try [partial rendering](experiments/blood/REVISION.md) to keep unchanged video and sound after a revision.
 Use [camera preparation](experiments/blood/PREPARE.md) to compare four ways of turning 4K footage into a portrait shot.
-The normal editor keeps its existing render and review paths.
+Studio uses OpenCV for aligned picture checks and eligible fresh 4K portrait shots.
+[NVIDIA decoding and encoding](experiments/blood/GPU.md) are opt-in experiments.
 For the core checkout use [main](https://github.com/RevanthThota55/FreeFrame-Studio/tree/main).
 
 **A local video studio for English, Hindi and Telugu.**

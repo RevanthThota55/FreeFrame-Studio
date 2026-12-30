@@ -368,7 +368,7 @@ def prepare(row,s,home,index,preview=False):
                       '-preset','veryfast','-crf','13',*cv.COLOR,'-n',path])
         result.update(center_file=str(mid),file=str(path))
     else:
-        result=cv.render(row,spec,home,path)
+        result=cv.render_auto(row,spec,home,path)
     return result
 
 

@@ -133,9 +133,20 @@ def cue_check(shot, attacks):
                 mean_speed=round(float(np.mean(np.diff(pts)))*30,3))
 
 
+def picture_mae_numpy(original,reference):
+    """Original calculation, retained for the benchmark and non-byte inputs."""
+    return abs(original.astype(float)-reference).mean(axis=(1,2,3))
+
+
 def picture_mae(original,reference):
     """Mean absolute BGR difference for each aligned frame in a batch."""
-    return abs(original.astype(float)-reference).mean(axis=(1,2,3))
+    if not (type(original) is np.ndarray and type(reference) is np.ndarray
+            and original.dtype==reference.dtype==np.uint8 and original.ndim==4
+            and original.shape==reference.shape and original.shape[-1]==3 and original.size):
+        return picture_mae_numpy(original,reference)
+    # L1 sums byte differences directly, avoiding full-batch floating-point copies.
+    return np.fromiter((cv2.norm(a,b,cv2.NORM_L1)/a.size for a,b in zip(original,reference)),
+                       dtype=np.float64,count=len(original))
 
 
 def compare_graded(original,reference):

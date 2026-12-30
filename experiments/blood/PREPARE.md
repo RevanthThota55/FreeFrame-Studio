@@ -2,7 +2,7 @@
 
 30 December 2026 · [Roadmap items 87, 89, 90 and 97](../../docs/ROADMAP.md)
 
-**A fresh edit benefited from decoding the camera video once. OpenCV had the lowest median of the two single-pass versions in each case.** FreeFrame was already competitive when it could reuse saved tracking pictures. Keep the regular editor's defaults. Both new paths are opt-in experiments.
+**A fresh edit benefited from decoding the camera video once. OpenCV had the lowest median of the two single-pass versions in each case.** FreeFrame was already competitive when it could reuse saved tracking pictures. [Experiment 04](GPU.md) enabled OpenCV for eligible fresh Studio shots. Cached shots keep the original path.
 
 ## What was expensive?
 
@@ -62,7 +62,7 @@ The pending queue holds up to 24 selected pictures. At UHD 10-bit that is about 
 
 ## Run locally
 
-First [build the picture library](README.md#build-the-optional-picture-library). Use an existing output parent and unused names on a local filesystem supporting hard links. The following example uses PowerShell at the project root and a compatible 60 fps recording.
+Only the native Blood engine and the full comparison need [the picture library](README.md#build-the-optional-picture-library). Use an existing output parent and unused names on a local filesystem supporting hard links. The following example uses PowerShell at the project root and a compatible 60 fps recording.
 
 ```powershell
 $src = 'C:\Edit\Camera\coast.mov'
@@ -71,6 +71,6 @@ $src = 'C:\Edit\Camera\coast.mov'
 ```
 
 - `--at` is the first requested time in camera seconds. The end of the shot must fit in the source. `--turn` adds counterclockwise degrees after the stored display rotation.
-- `prepare` defaults to Blood. Use `--engine opencv` for the single-pass control or `--engine core` for normal preparation. A missing native build is an error when Blood is requested.
+- `prepare` defaults to OpenCV. Use `--engine blood` for the experimental cropper or `--engine core` for the original renderer. A missing native build is an error when Blood is requested.
 - `prepbench` creates a new directory with four movies per round, receipts and a summary report. A mismatch returns exit code 1. Preparation errors return 2.
 - Use one progressive, square-pixel 16:9 or 9:16 video stream with a zero start time, known chroma location, limited range and tagged Rec.709 or HLG 4:2:0. The input ceiling is UHD, the output length is 1–300 frames and the command produces a silent shot. Use the normal editor for frame interpolation, other colour profiles and full edits.

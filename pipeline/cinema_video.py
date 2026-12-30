@@ -22,16 +22,21 @@ def source_args(row,start):
     return FF+['-ss',f'{start:.6f}','-display_rotation:v:0','0','-noautorotate','-i',row['paths'][0],
                '-map','0:v:0','-an','-sn','-dn']
 
+def proxy_start(goal):
+    return round(max(0,goal[0]-.07),6)
+
+def proxy_paths(row,work,goal):
+    begin=proxy_start(goal)
+    key=work/f"proxy{row['num']}_{begin:.6f}_{goal[-1]:.6f}"
+    return begin,key.with_name(key.name+'.json'),key.with_name(key.name+'.gray')
+
 def proxy(row,shot,work,goal=None):
     w,h,rotate=geometry(row)
     pw,ph=(576,324) if w>h else (324,576)
     if abs(pw/ph-w/h)>.02:raise ValueError('Expected a 16:9 or 9:16 recording')
     if goal is None:goal=schedule(shot)
-    begin=round(max(0,goal[0]-.07),6)
     if goal[-1]>=row['duration']:raise ValueError('Insufficient tail')
-    key=work/f"proxy{row['num']}_{begin:.6f}_{goal[-1]:.6f}"
-    record=key.with_name(key.name+'.json')
-    raw=key.with_name(key.name+'.gray')
+    begin,record,raw=proxy_paths(row,work,goal)
     if not raw.exists() or not record.exists():
         sw,sh=(ph,pw) if row['width']!=w else (pw,ph)
         vf=f'showinfo=checksum=0,scale={sw}:{sh}:flags=fast_bilinear,format=gray,'+rotate.rstrip(',')
@@ -130,6 +135,45 @@ def finish_filters(row,shot,count):
 
 def shot_encoder(output):
     return ['-c:v','libx264','-threads','2','-preset','veryfast','-crf','12','-g','15','-bf','2',*COLOR,'-movflags','+faststart','-y',output]
+
+def render_auto(row,shot,work,output):
+    """Use OpenCV on fresh UHD portrait selects. Preserve the original renderer for other jobs."""
+    if output.exists():
+        raise FileExistsError(output)
+
+    def core(reason):
+        return dict(render(row,shot,work,output),camera_engine='core',camera_reason=reason)
+
+    if (shot.get('half_step') or shot.get('box') or size(shot)!=(1080,1920)
+            or (row['width'],row['height']) not in ((3840,2160),(2160,3840))
+            or row.get('fps',0)<48 or not 1<=shot['end']-shot['start']<=300):
+        return core('standard shot')
+    _,record,raw=proxy_paths(row,work,schedule(shot))
+    if record.is_file() and raw.is_file():
+        return core('cached tracking pictures')
+
+    try:
+        import blood_prepare as prep
+    except ImportError:
+        return core('single-pass tools unavailable')
+    try:
+        camera=prep.probe(row['paths'][0],row['turn'])
+        # The fast path has only been verified for these source profiles.
+        supported=(camera['chroma']=='left'
+                   and (camera['transfer'],camera['pix_fmt']) in (('Rec.709','yuv420p'),('HLG','yuv420p10le'))
+                   and all(camera[key]==row[key] for key in ('width','height','transfer'))
+                   and (camera['rotation']-row['rotation'])%360==0)
+        if supported:
+            info=prep.prepare(camera,shot,output,engine='opencv',decoder=prep.studio_camera)
+            info['max_error_ms']=round(info['max_error_ms'],2)
+            return dict(shot,source=row['paths'][0],asset=row['id'],file=str(output),
+                        camera_engine='opencv',**info)
+    except (ValueError,RuntimeError,OSError,KeyError,TypeError,AttributeError,prep.cv2.error) as error:
+        # Preparation publishes only a checked MP4. Never replace a file that appeared meanwhile.
+        if output.exists():
+            raise
+        return core('single-pass preparation failed ('+type(error).__name__+')')
+    return core('unverified camera profile')
 
 def render(row,shot,work,output):
     w,h,rotate=geometry(row)

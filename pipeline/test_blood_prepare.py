@@ -1,4 +1,7 @@
 """Camera plane, timestamp, tracking and shot preparation regressions."""
+from contextlib import redirect_stdout
+from io import StringIO
+import json
 from pathlib import Path
 import shutil
 import tempfile
@@ -12,11 +15,11 @@ import cinema_video as cv
 
 
 class CameraMath(unittest.TestCase):
-    @unittest.skipUnless(prep.LIBRARY.is_file(), "Build the optional Blood library")
     def test_padded_and_tiled_camera_crops(self):
         rng = np.random.default_rng(529)
-        run = prep.Cropper("blood")
-        control = prep.Cropper("opencv")
+        engines = [prep.Cropper("opencv")]
+        if prep.LIBRARY.is_file():
+            engines.append(prep.Cropper("blood"))
         for dtype in (np.uint8, np.uint16):
             for turn in range(4):
                 for _ in range(30):
@@ -25,10 +28,77 @@ class CameraMath(unittest.TestCase):
                     rotated = np.rot90(source[:, :w], turn)
                     dh, dw = [int(rng.integers(1, n+1)) for n in rotated.shape]
                     y, x = [int(rng.integers(0, n-m+1)) for n, m in zip(rotated.shape, (dh, dw))]
-                    for fn in (run, control):
+                    for fn in engines:
                         target = np.full((dh, dw), 71, dtype)
                         fn.plane(source, w, turn, x, y, target)
                         np.testing.assert_array_equal(target, rotated[y:y+dh, x:x+dw])
+
+    def test_command_defaults_to_opencv_and_preserves_explicit_engines(self):
+        for engine in (None, "blood", "core"):
+            args = ["prepare","sample.mp4","--at","0","--frames","6","--out","shot.mp4"]
+            if engine:
+                args += ["--engine", engine]
+            with patch.object(prep,"probe",return_value={}), patch.object(prep,"prepare",return_value={}) as run:
+                with redirect_stdout(StringIO()) as output:
+                    prep.main(args)
+                self.assertEqual(json.loads(output.getvalue())["engine"], engine or "opencv")
+                self.assertEqual(run.call_args.args[3], engine or "opencv")
+
+
+class StudioRoute(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.work = Path(scratch.name)
+        self.target = self.work/"shot.mp4"
+        self.row = dict(paths=[str(self.work/"camera.mov")], width=3840, height=2160, fps=59.94,
+                        duration=10, id="identity", num=17, rotation=-90, turn=0, transfer="HLG")
+        self.shot = dict(start=50, end=80, cue=50, source_time=.5, speed=[[0,.6],[1,.6]])
+        self.probed = dict(self.row, rotation=270, chroma="left", pix_fmt="yuv420p10le")
+
+    def test_fresh_camera_keeps_library_identity_and_motion_receipt(self):
+        with patch.object(prep,"probe",return_value=self.probed), patch.object(cv,"render") as fallback, \
+                patch.object(prep,"prepare",return_value={"crop_xy":[[6,0]],"max_error_ms":.567}) as fast:
+            rec = cv.render_auto(self.row,self.shot,self.work,self.target)
+        fallback.assert_not_called()
+        self.assertEqual(fast.call_args.kwargs["engine"],"opencv")
+        self.assertIs(fast.call_args.kwargs["decoder"], prep.studio_camera)
+        self.assertEqual(rec["camera_engine"],"opencv")
+        self.assertEqual((rec["asset"], rec["source"], rec["file"]),
+                         (self.row["id"], self.row["paths"][0], str(self.target)))
+        self.assertEqual((rec["crop_xy"], rec["max_error_ms"]), ([[6,0]], .57))
+
+    def test_skip_existing_tracking_and_nonstandard_shots_without_probing(self):
+        with patch.object(prep,"probe") as probe, patch.object(cv,"render",return_value={}) as fallback:
+            for extra in (dict(half_step=True), dict(frame_size=[288,512]), dict(end=351), dict(box=[0,0,.4,.4])):
+                cv.render_auto(self.row,dict(self.shot,**extra),self.work,self.target)
+            cv.render_auto(dict(self.row,width=1920,height=1080),self.shot,self.work,self.target)
+            start, log, raw = cv.proxy_paths(self.row,self.work,cv.schedule(self.shot))
+            self.assertAlmostEqual(start,.43)
+            self.assertEqual(log.name, "proxy17_0.430000_1.080000.json")
+            log.touch()
+            raw.touch()
+            result = cv.render_auto(self.row,self.shot,self.work,self.target)
+            self.assertEqual(result["camera_engine"],"core")
+            probe.assert_not_called()
+            self.assertEqual(fallback.call_count, 6)
+
+    def test_unsupported_or_failed_fast_path_uses_core_without_publishing_over_existing_output(self):
+        with patch.object(cv,"render",return_value={}) as fallback, \
+                patch.object(prep,"prepare",side_effect=ValueError("bad timing")) as fast:
+            for changes in (dict(width=1920),dict(transfer="Rec.709"),dict(rotation=0),dict(chroma="center"),{}):
+                with patch.object(prep,"probe",return_value=dict(self.probed,**changes)):
+                    result = cv.render_auto(self.row,self.shot,self.work,self.target)
+                self.assertEqual(result["camera_engine"],"core")
+            self.target.write_bytes(b"keep")
+            with self.assertRaises(FileExistsError):
+                cv.render_auto(self.row,self.shot,self.work,self.target)
+            self.assertEqual(self.target.read_bytes(), b"keep")
+            self.assertEqual(fallback.call_count, 5)
+            self.assertEqual(fast.call_count, 1)
+
+
+class CameraSafety(unittest.TestCase):
 
     def test_stream_tracking_matches_full_tracking(self):
         rng = np.random.default_rng(11)
@@ -87,6 +157,23 @@ class CameraMath(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "Local FFmpeg required")
 class ShotChecks(unittest.TestCase):
+    def test_studio_clock_matches_the_existing_proxy_on_fractional_camera_offsets(self):
+        # Resolve reopens the camera file against the stored Studio clock at 1 us tolerance.
+        with tempfile.TemporaryDirectory() as temp:
+            dest = Path(temp)
+            src = dest / "fractional.mp4"
+            cv.run(cv.FF+["-v","error","-f","lavfi","-i","testsrc2=s=320x180:r=60000/1001",
+                          "-frames:v","115","-c:v","libx264","-threads","1","-preset","ultrafast",
+                          "-bsf:v","h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1",
+                          "-pix_fmt","yuv420p",*cv.COLOR,"-video_track_timescale","600",
+                          "-chroma_sample_location","left",src])
+            row = prep.probe(src)
+            for start in (.101567, .107391, .470833):
+                shot = dict(start=0,end=63,cue=0,source_time=start,speed=[[0,.61],[1,.61]])
+                _, goal, _, expected, _ = cv.proxy(row, shot, dest)
+                actual = np.array([ts for ts, _ in prep.selected(row,goal,prep.studio_camera)])
+                np.testing.assert_allclose(actual, expected, rtol=0, atol=.000001)
+
     def test_rebuild_full_shot_against_original_renderer(self):
         # Isolate the camera pixels from multithreaded lossy encoder decisions.
         # The CLI benchmark always uses the normal encoder and compares every picture.

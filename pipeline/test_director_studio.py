@@ -66,6 +66,20 @@ class StudioTests(unittest.TestCase):
                         dict(width=1080), dict(samples=[]), dict(fps=39)):
             self.assertFalse(studio.eligible(camera(1, **options), SLOT))
 
+    def test_camera_preparation_dispatches_to_the_portrait_renderer(self):
+        source = self.music.parent/'original.mov'
+        source.touch()
+        row = camera(7, width=3840, height=2160, fps=60, paths=[str(source)])
+        shot = dict(SLOT, camera=2., asset=row['id'], num=7, wide=False)
+        with patch.object(studio.cv,'render_auto',return_value=dict(camera_engine='opencv')) as render:
+            record = studio.prepare(row,shot,self.music.parent,1)
+        original, spec, home, output = render.call_args.args
+        self.assertEqual(record['camera_engine'],'opencv')
+        self.assertEqual(original['paths'],[str(source)])
+        self.assertEqual((spec['start'],spec['end'],spec['cue']),(30,90,60))
+        self.assertFalse(spec['half_step'])
+        self.assertEqual(output,home/'shot-01.mp4')
+
     @unittest.skipUnless(shutil.which('ffmpeg'), 'Needs the local FFmpeg')
     def test_transient_limiter_preserves_sample_count_and_timing(self):
         from cinema_mix import wav

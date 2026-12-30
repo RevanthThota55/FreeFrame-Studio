@@ -1,8 +1,9 @@
-"""Opt-in, bounded, single-decode preparation of upright camera shots."""
+"""Bounded single-pass OpenCV camera preparation with optional Blood comparison."""
 import argparse
 from collections import deque
 from contextlib import closing
 import ctypes as ct
+from fractions import Fraction
 import hashlib
 from itertools import chain
 import json
@@ -90,22 +91,42 @@ def select(decoded, goal):
         yield use
 
 
-def camera(row, goal):
+def check_frame(row, frame, fmt):
+    if ((frame.width, frame.height, frame.format.name) != (row["width"], row["height"], fmt)
+            or frame.interlaced_frame or frame.color_range != 1
+            or (frame.color_primaries, frame.color_trc, frame.colorspace) != PROFILES[row["transfer"]][0]):
+        raise ValueError("Camera resolution, scan, format or colour profile changed")
+
+
+def camera(row, goal, *, hwaccel=None):
     begin = max(0, goal[0] - .07)
-    with av.open(row["paths"][0]) as source:
+    with av.open(row["paths"][0], **({"hwaccel": hwaccel} if hwaccel is not None else {})) as source:
         stream = source.streams.video[0]
         stream.thread_count = 2
         source.seek(int(begin / stream.time_base), stream=stream)
         for frame in source.decode(stream):
             if frame.pts is None or frame.is_corrupt:
                 raise ValueError("Damaged camera frame or missing timestamp")
+            if hwaccel is not None and (not stream.codec_context.is_hwaccel or frame.format.name != "cuda"):
+                raise RuntimeError("NVDEC did not return a CUDA frame. Refusing a CPU fallback.")
             if frame.time < begin:
                 continue
-            if ((frame.width, frame.height, frame.format.name) != (row["width"], row["height"], row["pix_fmt"])
-                    or frame.interlaced_frame or frame.color_range != 1
-                    or (frame.color_primaries, frame.color_trc, frame.colorspace) != PROFILES[row["transfer"]][0]):
-                raise ValueError("Camera resolution, scan, format or colour profile changed")
+            check_frame(row, frame, "cuda" if hwaccel is not None else row["pix_fmt"])
             yield frame.time, frame
+
+
+def studio_camera(row, goal):
+    """Use Studio's FFmpeg proxy clock for frame selection and the Resolve source map."""
+    begin = cv.proxy_start(goal)
+    start = Fraction(round(begin * 1_000_000), 1_000_000)
+    with closing(camera(row, goal)) as frames:
+        for _, frame in frames:
+            # FFmpeg subtracts the seek time in stream ticks, rounding half up.
+            offset = int(start / frame.time_base + Fraction(1, 2))
+            seconds = (frame.pts - offset) * float(frame.time_base)
+            # Match showinfo's six decimals and six significant digits below 1 s.
+            relative = float(format(seconds, ".6g" if seconds < 1 else ".6f"))
+            yield begin + relative, frame
 
 
 class Tracker:
@@ -181,7 +202,23 @@ class Cropper:
             offset += dst.size
 
 
-def windows(row, shot, goal, info):
+def selected(row, goal, decoder=None):
+    """Transfer only the chosen GPU pictures and release device surfaces before tracking."""
+    transfer = None
+    with closing((decoder or camera)(row, goal)) as decoded:
+        for pts, frame in select(decoded, goal):
+            if frame.format.name == "cuda":
+                if transfer is None:
+                    transfer = VideoReformatter()
+                host = transfer.reformat(frame, format=row["pix_fmt"], threads=1)
+                check_frame(row, host, row["pix_fmt"])
+                if (host.pts, host.time_base) != (frame.pts, frame.time_base):
+                    raise ValueError("Camera clock changed during GPU transfer")
+                frame = host
+            yield pts, frame
+
+
+def windows(row, shot, goal, info, *, decoder=None):
     """Keep only the pending crops plus decoder references. Never store raw frames on disk."""
     tracker = Tracker(row, shot)
     pending = deque()
@@ -190,9 +227,8 @@ def windows(row, shot, goal, info):
     scaler = VideoReformatter()
     times, used = [], []
     peak = 0
-    decoded = camera(row, goal)
-    try:
-        for pts, frame in select(decoded, goal):
+    with closing(selected(row, goal, decoder)) as decoded:
+        for pts, frame in decoded:
             times.append(pts)
             pending.append(frame)
             peak = max(peak, len(pending))
@@ -208,25 +244,23 @@ def windows(row, shot, goal, info):
                 x, y = xy[len(used)].tolist()
                 used.append([x, y])
                 yield pending.popleft(), turn, x, y, cw, ch
-    finally:
-        decoded.close()
     info.update(crop_size=[cw, ch], crop_xy=used, pts=np.round(times, 6).tolist(),
                 peak_held_frames=peak, max_error_ms=float(np.max(np.abs(times-goal)) * 1000), **metrics)
 
 
-def encode(row, shot, goal, output, engine):
+def encode(row, shot, goal, output, engine, *, decoder=None, encoder=None):
     cropper = Cropper(engine)
     info = dict(crop_seconds=0.)
-    with closing(windows(row, shot, goal, info)) as samples:
+    with closing(windows(row, shot, goal, info, decoder=decoder)) as samples:
         first = next(samples)
         cw, ch = first[-2:]
         items = chain((first,), samples)
         del first
-        write_shot(row, shot, goal, output, cropper, cw, ch, items, info)
+        write_shot(row, shot, goal, output, cropper, cw, ch, items, info, encoder or cv.shot_encoder)
     return info
 
 
-def write_shot(row, shot, goal, output, cropper, cw, ch, items, info):
+def write_shot(row, shot, goal, output, cropper, cw, ch, items, info, encoder):
     dtype = np.uint16 if row["pix_fmt"] == "yuv420p10le" else np.uint8
     buf = np.empty(cw*ch*3//2, dtype)
     primary, trc, matrix = PROFILES[row["transfer"]][1]
@@ -236,7 +270,7 @@ def write_shot(row, shot, goal, output, cropper, cw, ch, items, info):
                    "-chroma_sample_location",row["chroma"],"-colorspace",matrix,"-color_trc",trc,
                    "-color_primaries",primary,"-i","pipe:0","-an","-vf",cv.finish_filters(row,shot,len(goal)),
                    "-map_metadata","-1","-frames:v",str(len(goal)),"-r","30","-fps_mode","cfr",
-                   *cv.shot_encoder(output)]
+                   *encoder(output)]
     with tempfile.TemporaryFile() as log, subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=log) as ff:
         try:
             for item in items:
@@ -254,11 +288,13 @@ def write_shot(row, shot, goal, output, cropper, cw, ch, items, info):
             raise RuntimeError("Shot encoder failed. " + log.read().decode(errors="replace")[-1800:])
 
 
-def prepare(row, shot, output, engine="blood", cache=None):
+def prepare(row, shot, output, engine="opencv", cache=None, *, decoder=None, encoder=None):
     """Write one new, silent prepared shot. Core keeps its normal two-pass implementation."""
     target = Path(output).resolve()
     if target.suffix.lower() != ".mp4" or engine not in ENGINES:
         raise ValueError("Choose a known engine and a new MP4")
+    if engine == "core" and (decoder is not None or encoder is not None):
+        raise ValueError("The reference renderer uses its own decoder and encoder")
     if target.exists():
         raise FileExistsError(target)
     if shot.get("half_step") or not 1 <= shot["end"]-shot["start"] <= MAX_FRAMES:
@@ -274,7 +310,7 @@ def prepare(row, shot, output, engine="blood", cache=None):
             rec = cv.render(row, shot, cache or tmp, movie)
             info = {k: rec[k] for k in ("crop_size","crop_xy","pts","max_error_ms")}
         else:
-            info = encode(row, shot, goal, movie, engine)
+            info = encode(row, shot, goal, movie, engine, decoder=decoder, encoder=encoder)
         streams = metadata(movie)
         if len(streams) != 1:
             raise ValueError("Expected one silent video track")
@@ -356,9 +392,7 @@ def benchmark(row, shot, folder, runs):
     return report
 
 
-def main(argv):
-    command = argv[0]
-    parser = argparse.ArgumentParser(prog="vw blood " + command, description=__doc__)
+def camera_arguments(parser):
     parser.add_argument("source", type=Path, help="Original tagged limited-range camera movie")
     parser.add_argument("--at", type=float, required=True, help="First camera time in seconds")
     parser.add_argument("--frames", type=int, required=True, help="1 to 300 output frames at 30 fps")
@@ -368,18 +402,28 @@ def main(argv):
     parser.add_argument("--zoom", type=float, default=1.)
     parser.add_argument("--center", type=float, nargs=2, default=[.5,.5], metavar=("X","Y"))
     parser.add_argument("--out", type=Path, required=True, help="Unused MP4 path or new benchmark directory")
-    if command == "prepare":
-        parser.add_argument("--engine", choices=ENGINES, default="blood")
-    else:
-        parser.add_argument("--runs", type=int, default=3)
-    a = parser.parse_args(argv[1:])
+
+
+def shot_arguments(parser, a):
     cv2.setNumThreads(1)
     if (not all(math.isfinite(x) for x in (a.at, a.speed, a.zoom, *a.center))
             or not 1 <= a.frames <= MAX_FRAMES or a.speed <= 0 or a.at < 0 or a.zoom < 1
             or not all(0 <= v <= 1 for v in a.center)):
         parser.error("Invalid time, frame count, speed, zoom or centre")
-    shot = dict(start=0, end=a.frames, cue=0, source_time=a.at, speed=[[0,a.speed],[1,a.speed]],
+    return dict(start=0, end=a.frames, cue=0, source_time=a.at, speed=[[0,a.speed],[1,a.speed]],
                 zoom=a.zoom, center=a.center)
+
+
+def main(argv):
+    command = argv[0]
+    parser = argparse.ArgumentParser(prog="vw blood " + command, description=__doc__)
+    camera_arguments(parser)
+    if command == "prepare":
+        parser.add_argument("--engine", choices=ENGINES, default="opencv")
+    else:
+        parser.add_argument("--runs", type=int, default=3)
+    a = parser.parse_args(argv[1:])
+    shot = shot_arguments(parser, a)
     try:
         row = probe(a.source, a.turn)
         if command == "prepare":

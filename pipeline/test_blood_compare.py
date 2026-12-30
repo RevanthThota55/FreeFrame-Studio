@@ -138,6 +138,16 @@ class RevisionTests(unittest.TestCase):
             self.assertEqual(failed.exception.code, 2)
             self.assertEqual(dest.read_bytes(), saved)
 
+    def test_default_opencv_needs_no_library_and_explicit_blood_requires_one(self):
+        movie(self.b)
+        args = ["compare", str(self.a), str(self.b), "--library", str(self.root / "missing.dll")]
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(cli.main(args), 0)
+            self.assertEqual(json.loads(output.getvalue())["engine"], "opencv")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as failed:
+            cli.main(args + ["--engine", "blood"])
+        self.assertEqual(failed.exception.code, 2)
+
     def test_different_worker_scores_invalidate_benchmark(self):
         def result(value):
             return subprocess.CompletedProcess([], 0, json.dumps([[value], dict(size=[1, 1], audio=None)]))

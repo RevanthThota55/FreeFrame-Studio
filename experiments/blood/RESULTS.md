@@ -2,7 +2,7 @@
 
 30 December 2026 · FreeFrame Studio · experimental `blood` branch
 
-**Decision.** Keep the revision check available. Prefer OpenCV for this operation in a future release. It is already installed. Blood also reduced time and memory relative to our current NumPy expression. Its extra build dependency brought no measured advantage over OpenCV here.
+**Decision.** [Experiment 04](GPU.md) enabled OpenCV in Studio and the comparison command. Blood also reduced time and memory relative to the original NumPy expression. Its extra build dependency brought no measured advantage over OpenCV here.
 
 ## What was measured
 

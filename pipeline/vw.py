@@ -17,6 +17,7 @@
   vw blood compare|bench  check a revision or benchmark the picture comparison
   vw blood freeze|revise|rebench  capture an approved plan or rebuild only changed groups
   vw blood prepare|prepbench  prepare a camera shot or compare four preparation paths
+  vw gpu prepare|bench    try NVIDIA decoding with OpenCV or compare against CPU decoding
 """
 import argparse
 import sys
@@ -41,6 +42,9 @@ def prep(video, lang, prompt=None):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "gpu":
+        import gpu_prepare
+        return gpu_prepare.main(sys.argv[2:])
     if len(sys.argv) > 1 and sys.argv[1] == "blood":
         import blood_check
         return blood_check.main(sys.argv[2:])

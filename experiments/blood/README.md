@@ -1,6 +1,7 @@
 # Blood experiments for FreeFrame
 
-Start from the `blood` branch. The editor keeps its existing rendering path.
+Start from the `blood` branch. Studio uses OpenCV for aligned picture checks and eligible
+fresh 4K portrait shots. [GPU acceleration](GPU.md) is available separately for testing.
 The plain `vw.cmd blood` command uses generated numbers and a tiny colour table.
 The optional `compare` and `bench` commands read two local exports. Neither changes the inputs.
 
@@ -9,7 +10,8 @@ It uses Blood to decide which parts of an approved export can be reused after a 
 
 The [4K camera experiment](PREPARE.md) adds `prepare` and `prepbench`. It compares
 FreeFrame with and without existing tracking pictures to single-pass OpenCV and Blood paths.
-Rebuild the picture library after updating the branch to include both crop functions.
+OpenCV is the default for `prepare`. Rebuild the picture library before using the native
+Blood engine or the three-engine benchmarks.
 
 ## Did anything outside the new shot change?
 
@@ -25,7 +27,7 @@ $b = 'C:\Videos\after.mp4'
 .\vw.cmd blood bench $a $b --allow 0 75 --lock-audio --runs 3 --out .\work\new-timings.json
 ```
 
-- `compare` defaults to Blood. Without `--allow`, every frame is locked. A successful result means the locked pictures met the threshold. It cannot tell whether the requested new shot was the right one.
+- `compare` defaults to OpenCV. Without `--allow`, every frame is locked. A successful result means the locked pictures met the threshold. It cannot tell whether the requested new shot was the right one.
 - The default threshold is zero. Any changed decoded 8-bit colour channel counts. `--threshold 6` permits a mean absolute difference of six per frame. A lossy re-encode can change the pixels in a visually identical shot. Examine flagged frames before declaring a creative mistake.
 - `--proxy` checks 90 × 160 samples. Scaling and conversion to 8-bit BGR can lose detail. Even full-size BGR equality cannot prove that two HDR originals, high-bit-depth pixels, metadata or compressed files are identical.
 - Both movies need one aligned video track. The checker compares frame timestamps, durations, stored sizes, rotations, pixel aspects, pixel formats, colour matrices and ranges. It rejects unequal lengths and unreliable timing. It never stretches a movie to force a match.
