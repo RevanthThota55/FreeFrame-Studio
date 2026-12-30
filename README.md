@@ -4,7 +4,9 @@
 
 **Experimental branch · [Blood setup and checks](experiments/blood/README.md)**
 
-The usual editor still works as before. Run `vw.cmd blood` to test frame timing and colour calculations.
+Run `vw.cmd blood` to test frame timing and colour calculations. Use `vw.cmd blood compare`
+to find changes outside an allowed edit and `vw.cmd blood bench` to [compare three implementations](experiments/blood/RESULTS.md).
+The normal editor keeps its existing render and review paths.
 For the core checkout use [main](https://github.com/RevanthThota55/FreeFrame-Studio/tree/main).
 
 **A local video studio for English, Hindi and Telugu.**

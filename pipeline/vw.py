@@ -14,6 +14,7 @@
   vw director scan|plan|review|compare|vote|history|undo   private creative direction and feedback
   vw film --help          compare directions and produce a checked Studio film
   vw blood                run the optional frame timing and colour tests
+  vw blood compare|bench  check a revision or benchmark the picture comparison
 """
 import argparse
 import sys

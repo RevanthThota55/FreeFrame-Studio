@@ -1,0 +1,62 @@
+namespace picture
+
+test "identical bytes and empty inputs have zero distance" {
+    let a: [u8; 5] = [0, 1, 127, 128, 255]
+    assert sad(a, a) == 0
+    assert sad("", "") == 0
+}
+
+test "sum is symmetric and does not wrap at byte boundaries" {
+    let a: [u8; 5] = [0, 255, 255, 42, 128]
+    let b: [u8; 5] = [255, 0, 1, 42, 127]
+    assert sad(a, b) == 765
+    assert sad(b, a) == 765
+}
+
+test "large differences and odd tails are accumulated exactly" {
+    let darkest: [u8; 259] = [0; 259]
+    let brightest: [u8; 259] = [255; 259]
+    assert sad(darkest, brightest) == 66045
+    let changed: [u8; 259] = [0; 259]
+    changed[258] = 1
+    assert sad(darkest, changed) == 1
+}
+
+test "mismatched lengths cannot pass as identical" {
+    assert sad("abc", "ab") == std.u64.MAX
+    assert sad("", "a") == std.u64.MAX
+}
+
+test "visible rows ignore different poisoned padding and may omit final padding" {
+    let a: [u8; 8] = [1, 2, 3, 255, 254, 4, 5, 6]
+    let b: [u8; 7] = [1, 2, 3, 0, 4, 5, 6]
+    assert rows_sad(a, b, 3, 2, 5, 4) == 0
+    let c: [u8; 8] = [0, 2, 3, 0, 4, 5, 255, 127]
+    assert rows_sad(a, c, 3, 2, 5, 4) == 250
+    assert rows_sad(c, a, 3, 2, 4, 5) == 250
+}
+
+test "packed rows and a single row agree with the packed function" {
+    assert rows_sad("abcdef", "ABCDEF", 3, 2, 3, 3) == sad("abcdef", "ABCDEF")
+    assert rows_sad("abc", "ABC", 3, 1, std.u64.MAX, 3) == sad("abc", "ABC")
+}
+
+test "zero dimensions short rows and missing final bytes are invalid" {
+    let bad = std.u64.MAX
+    assert rows_sad("a", "a", 0, 1, 1, 1) == bad
+    assert rows_sad("a", "a", 1, 0, 1, 1) == bad
+    assert rows_sad("ab", "ab", 2, 1, 1, 2) == bad
+    assert rows_sad("ab", "ab", 2, 1, 2, 0) == bad
+    assert rows_sad("", "ab", 2, 1, 2, 2) == bad
+    assert rows_sad("ab", "", 2, 1, 2, 2) == bad
+    assert rows_sad("abcd", "abcde", 2, 2, 3, 3) == bad
+    assert rows_sad("abcde", "abcd", 2, 2, 3, 3) == bad
+}
+
+test "overflowing row extents are rejected without trapping" {
+    let bad = std.u64.MAX
+    assert rows_sad("abc", "abc", 1, bad, 2, 2) == bad
+    assert rows_sad("abc", "abc", bad, 2, bad, bad) == bad
+    assert rows_sad("abc", "abc", 1, 2, bad, 1) == bad
+    assert rows_sad("abc", "abc", 1, 2, 1, bad) == bad
+}

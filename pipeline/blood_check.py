@@ -4,6 +4,7 @@ import argparse
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import zipfile
 
@@ -40,7 +41,12 @@ def run_checks(compiler, source, workspace):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] in {"compare", "bench"}:
+        import blood_compare
+        raise SystemExit(blood_compare.main(argv))
+    parser = argparse.ArgumentParser(description=__doc__, epilog=(
+        "Use vw blood compare --help for a locked edit check or vw blood bench --help to compare engines."))
     parser.add_argument("--compiler", type=Path, default=COMPILER, help="Blood 0.0.27 executable")
     parser.add_argument("--source", type=Path, default=SOURCE, help="Local Blood Git repository")
     args = parser.parse_args(argv)

@@ -1,0 +1,41 @@
+namespace picture
+
+/// Sum the absolute byte differences between two packed frames, with no allocation.
+/// Reserve u64.MAX for unequal lengths or an input too large for an exact sum.
+@export("ff_picture_sad")
+@overflow(wrap)
+pub fn sad(a: [u8], b: [u8]) -> u64 {
+    if a.len() != b.len() || a.len() >= std.u64.MAX / 255 { return std.u64.MAX }
+    // Each term is at most 255. The length check guarantees the sum cannot wrap.
+    let total: u64 = 0
+    for i in 0..a.len() {
+        let x = a[i]
+        let y = b[i]
+        let distance = if x >= y { x - y } else { y - x }
+        total += distance.to_u64()
+    }
+    total
+}
+
+/// Sum visible row bytes only. Each buffer may end at its last visible byte.
+/// Return u64.MAX for invalid geometry, insufficient buffers or an oversized sum.
+@export("ff_picture_rows")
+pub fn rows_sad(a: [u8], b: [u8], row_bytes: u64, rows: u64, stride_a: u64, stride_b: u64) -> u64 {
+    if row_bytes == 0 || rows == 0 || stride_a < row_bytes || stride_b < row_bytes {
+        return std.u64.MAX
+    }
+    if a.len() < row_bytes || b.len() < row_bytes { return std.u64.MAX }
+    // Check the last row by division before multiplying any untrusted dimensions.
+    if rows - 1 > (a.len() - row_bytes) / stride_a ||
+        rows - 1 > (b.len() - row_bytes) / stride_b ||
+        rows > (std.u64.MAX / 255 - 1) / row_bytes {
+        return std.u64.MAX
+    }
+    let total: u64 = 0
+    for row in 0..rows {
+        let x = row * stride_a
+        let y = row * stride_b
+        total += sad(a[x..x + row_bytes], b[y..y + row_bytes])
+    }
+    total
+}

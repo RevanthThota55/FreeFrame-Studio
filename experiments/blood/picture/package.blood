@@ -1,0 +1,4 @@
+Package {
+    name: "picture"
+    ffi: Ffi { symbols: ["ff_picture_sad", "ff_picture_rows"] }
+}

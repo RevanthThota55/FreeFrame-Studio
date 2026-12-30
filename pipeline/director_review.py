@@ -133,9 +133,14 @@ def cue_check(shot, attacks):
                 mean_speed=round(float(np.mean(np.diff(pts)))*30,3))
 
 
+def picture_mae(original,reference):
+    """Mean absolute BGR difference for each aligned frame in a batch."""
+    return abs(original.astype(float)-reference).mean(axis=(1,2,3))
+
+
 def compare_graded(original,reference):
     """Allow a single bounded channel correction across the shot, never a spatial or time shift."""
-    raw=abs(original.astype(float)-reference).mean(axis=(1,2,3))
+    raw=picture_mae(original,reference)
     # Fit on a sparse sample of the entire shot. Evaluate against every pixel of every frame.
     a=original[:,::6,::6].reshape(-1,3).astype(float)
     b=reference[:,::6,::6].reshape(-1,3).astype(float)
@@ -201,7 +206,7 @@ def review_cut(video, shots, mix, music, out, native_grade=False):
             result['native_color_difference']=round(float(raw.max()),3)
             if raw.max()>15:result['errors'].append('unexpected grade change')
         else:
-            mae = abs(original.astype(float)-reference).mean(axis=(1,2,3))
+            mae = picture_mae(original,reference)
         result['worst_picture_difference'] = round(float(mae.max()),3)
         if mae.max()>6:
             result['errors'].append('wrong picture or overlay')
