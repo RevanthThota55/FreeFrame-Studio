@@ -27,6 +27,12 @@ commercial use.
 | Edit Kit (Sahil Sharma, MIT) | Ideas behind `vw qa` (loudness / SFX-sync / frame-sheet checks, delivery checklist), the "opposite the room light" rule for `"accent": "auto"`, long-form YouTube rhythm rules in CLAUDE.md | MIT | Reimplemented in our own code (`pipeline/qa.py`, `render.footage_accent`); the kit itself is not included |
 | [Claude Code](https://claude.com/claude-code) | The editor (runs under your own Anthropic account) | Anthropic terms | Not bundled; you install and sign in yourself |
 
+## Blood experiment
+
+The [Blood skill and examples](https://github.com/anomalyco/blood/tree/1040d0f8c26e9f0783842ace4a436ffaced83796/skills/blood)
+are included under the [MIT license](.agents/skills/blood/LICENSE), copyright 2026 Anomaly.
+The optional compiler and upstream library source are installed separately.
+
 ## Voice cloning
 Only clone your own voice, or a voice whose owner has given you explicit permission. Do not use
 cloned voices to impersonate people or to mislead viewers.

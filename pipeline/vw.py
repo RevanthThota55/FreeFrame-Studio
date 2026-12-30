@@ -13,6 +13,7 @@
   vw cinema cues|render ...               music cues or a portrait timeline export
   vw director scan|plan|review|compare|vote|history|undo   private creative direction and feedback
   vw film --help          compare directions and produce a checked Studio film
+  vw blood                run the optional frame timing and colour tests
 """
 import argparse
 import sys
@@ -37,6 +38,9 @@ def prep(video, lang, prompt=None):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "blood":
+        import blood_check
+        return blood_check.main(sys.argv[2:])
     if len(sys.argv) > 1 and sys.argv[1] == "film":
         import director_production
         return director_production.main(sys.argv[2:])

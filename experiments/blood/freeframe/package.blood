@@ -1,0 +1,6 @@
+Package {
+    name: "freeframe"
+    caps: []
+    test_caps: []
+    deps: [Dep { name: "timeline" }, Dep { name: "color" }]
+}

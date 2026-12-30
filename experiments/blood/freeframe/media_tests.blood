@@ -1,0 +1,19 @@
+namespace freeframe
+
+test "59.94 fps preserves exact frame boundaries over 1001 seconds" {
+    let rate = timeline.Timebase.new(60000, 1001)?
+    let boundary = rate.frame_to_ns_checked(60000)?
+    assert boundary == 1001000000000
+    assert rate.ns_to_frame_checked(boundary - 1)? == 59999
+    assert rate.ns_to_frame_checked(boundary)? == 60000
+    assert rate.frame_to_ns_checked(1)? == 16683333
+}
+
+test "a two point cube swaps red and blue with both interpolation methods" {
+    // In .cube order the red input changes fastest. An unequal RGB triplet catches channel swaps.
+    let cube = color.CubeLut.parse("LUT_3D_SIZE 2\nLUT_3D_INPUT_RANGE 0 1\n0 0 0\n0 0 1\n0 1 0\n0 1 1\n1 0 0\n1 0 1\n1 1 0\n1 1 1\n")?
+    let sample = color.Rgb.new(0.25, 0.5, 0.75)
+    let expected = color.Rgb.new(0.75, 0.5, 0.25)
+    assert cube.sample(sample, .Trilinear) == expected
+    assert cube.sample(sample, .Tetrahedral) == expected
+}

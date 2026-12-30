@@ -2,6 +2,11 @@
 
 # FreeFrame Studio
 
+**Experimental branch · [Blood setup and checks](experiments/blood/README.md)**
+
+The usual editor still works as before. Run `vw.cmd blood` to test frame timing and colour calculations.
+For the core checkout use [main](https://github.com/RevanthThota55/FreeFrame-Studio/tree/main).
+
 **A local video studio for English, Hindi and Telugu.**
 Raw footage in → Reels, Shorts and YouTube edits out — in **English · हिन्दी · తెలుగు**.
 Edit from the dashboard, the command line or your own Claude Code account.
