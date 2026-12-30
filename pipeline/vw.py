@@ -15,6 +15,7 @@
   vw film --help          compare directions and produce a checked Studio film
   vw blood                run the optional frame timing and colour tests
   vw blood compare|bench  check a revision or benchmark the picture comparison
+  vw blood freeze|revise|rebench  capture an approved plan or rebuild only changed groups
 """
 import argparse
 import sys

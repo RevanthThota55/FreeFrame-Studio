@@ -4,6 +4,9 @@ Start from the `blood` branch. The editor keeps its existing rendering path.
 The plain `vw.cmd blood` command uses generated numbers and a tiny colour table.
 The optional `compare` and `bench` commands read two local exports. Neither changes the inputs.
 
+The [partial render experiment](REVISION.md) adds `freeze`, `revise` and `rebench`.
+It uses Blood to decide which parts of an approved export can be reused after a timeline change.
+
 ## Did anything outside the new shot change?
 
 Read the [measured results and limitations](RESULTS.md). The checker compares two exports on the same clock. Frame numbers start at zero. An allowed interval includes its start and excludes its end.

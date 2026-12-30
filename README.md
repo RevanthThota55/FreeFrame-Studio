@@ -6,6 +6,7 @@
 
 Run `vw.cmd blood` to test frame timing and colour calculations. Use `vw.cmd blood compare`
 to find changes outside an allowed edit and `vw.cmd blood bench` to [compare three implementations](experiments/blood/RESULTS.md).
+Try [partial rendering](experiments/blood/REVISION.md) to keep unchanged video and sound after a revision.
 The normal editor keeps its existing render and review paths.
 For the core checkout use [main](https://github.com/RevanthThota55/FreeFrame-Studio/tree/main).
 

@@ -1,4 +1,4 @@
 Package {
     name: "picture"
-    ffi: Ffi { symbols: ["ff_picture_sad", "ff_picture_rows"] }
+    ffi: Ffi { symbols: ["ff_picture_sad", "ff_picture_rows", "ff_revision_idr", "ff_revision_span"] }
 }

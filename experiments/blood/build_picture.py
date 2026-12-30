@@ -16,43 +16,47 @@ WIN = os.name == "nt"
 OUT = ROOT / "work" / "blood" / "picture" / ("ff_picture.dll" if WIN else "libff_picture.so")
 DEFAULT_CC = ROOT / "envs" / "blood-0.0.27" / "bin" / ("blood.exe" if WIN else "blood")
 ZIG = ROOT / "envs" / "blood-native-tools" / "ziglang" / "zig.exe"
+EXPORTS = {"picture": ("ff_picture_sad", "ff_picture_rows"), "revision": ("ff_revision_idr", "ff_revision_span")}
 
 
 def win_leaf(package, zig, invoke, out):
     """Link Blood's signal-safe C entry without the Windows SDK or Blood runtime."""
     # Use the compiler's own C wrapper. Only the annotation and entry name change.
-    src = package / "picture.blood"
-    text = src.read_text(encoding="utf-8")
     manifest = package / "package.blood"
     spec = manifest.read_text(encoding="utf-8")
-    for symbol in ("ff_picture_sad", "ff_picture_rows"):
-        old = f'@export("{symbol}")'
-        if text.count(old) != 1:
-            raise ValueError("Unexpected Blood export declaration")
-        text = text.replace(old, f'@c_fn("{symbol}_direct", signal_safe: true)')
-        spec = spec.replace(symbol, symbol + "_direct")
-    src.write_text(text, encoding="utf-8", newline="\n")
+    symbols = []
+    for name, names in EXPORTS.items():
+        src = package / f"{name}.blood"
+        text = src.read_text(encoding="utf-8")
+        for symbol in names:
+            old = f'@export("{symbol}")'
+            if text.count(old) != 1:
+                raise ValueError("Unexpected Blood export declaration")
+            text = text.replace(old, f'@c_fn("{symbol}_direct", signal_safe: true)')
+            spec = spec.replace(symbol, symbol + "_direct")
+            symbols.append(symbol + "_direct")
+        src.write_text(text, encoding="utf-8", newline="\n")
     manifest.write_text(spec, encoding="utf-8", newline="\n")
     # Blood 0.0.27 requires an entry point for IR generation. It is never run.
     (package / "main.blood").write_text(
         'namespace picture\npub fn main() -> u8 {\n'
-        '    (sad("a", "b") + rows_sad("a", "b", 1, 1, 1, 1)).to_u8()\n}\n',
+        '    (sad("a", "b") ^ rows_sad("a", "b", 1, 1, 1, 1) ^ idr("") ^ span("", "", "")).to_u8()\n}\n',
         encoding="utf-8", newline="\n")
     ir = package.parent / "ir"
     invoke("build", "picture.main", "--release", "--emit", "ir", "-o", ir)
-    shards = [s for s in ir.glob("*.ll") if "define hidden ccc i64 @ff_picture_sad_direct("
-              in s.read_text(encoding="utf-8")]
-    if len(shards) != 1:
-        raise ValueError("Expected exactly one signal-safe Blood entry")
-    obj = package.parent / "picture.obj"
+    objects = []
     env = dict(os.environ, ZIG_GLOBAL_CACHE_DIR=str(OUT.parent / "zig-global"),
                ZIG_LOCAL_CACHE_DIR=str(package.parent / "zig-local"))
-    subprocess.run([zig, "cc", "-target", "x86_64-windows-msvc", "-nostdlib", "-nostdinc",
-                    "-ffreestanding", "-O3", "-march=x86_64_v3", "-ffunction-sections",
-                    "-c", shards[0], "-o", obj], check=True, env=env)
+    for shard in ir.glob("*.ll"):
+        code = shard.read_text(encoding="utf-8")
+        if any(f"define hidden ccc i64 @{name}(" in code for name in symbols):
+            obj = shard.with_suffix(".obj")
+            subprocess.run([zig, "cc", "-target", "x86_64-windows-msvc", "-nostdlib", "-nostdinc",
+                            "-ffreestanding", "-O3", "-march=x86_64_v3", "-ffunction-sections",
+                            "-c", shard, "-o", obj], check=True, env=env)
+            objects.append(obj)
     subprocess.run([zig, "lld-link", "/DLL", "/noentry", "/nodefaultlib", "/opt:ref",
-                    "/machine:x64", "/export:ff_picture_sad_direct", "/export:ff_picture_rows_direct",
-                    f"/out:{out}", obj],
+                    "/machine:x64", *[f"/export:{name}" for name in symbols], f"/out:{out}", *objects],
                    check=True, env=env)
 
 
@@ -107,6 +111,11 @@ rows.argtypes = fn.argtypes + [c.c_uint64] * 4
 rows.restype = c.c_uint64
 if rows(b'axc',3,b'a__b',4,1,2,2,3) != 1:
     raise SystemExit('Blood row-stride self-check failed')
+span = getattr(lib, sys.argv[2].replace('picture_sad', 'revision_span'))
+span.argtypes = [c.c_char_p,c.c_size_t]*3
+span.restype = c.c_uint64
+if span(bytes(20),20,b'x'+bytes(19),20,bytes([1,0,0,0,0]),5) != 1:
+    raise SystemExit('Blood revision self-check failed')
 """
         subprocess.run([sys.executable, "-B", "-c", probe, output, symbol], check=True)
         with tempfile.TemporaryDirectory(dir=OUT.parent) as staged:

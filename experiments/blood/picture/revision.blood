@@ -1,0 +1,71 @@
+namespace picture
+
+/// Inspect an MP4 AVC sample with four-byte big-endian NAL lengths.
+/// Return 1 for an IDR picture, 0 for other slices and MAX for unsupported framing.
+@export("ff_revision_idr")
+pub fn idr(packet: [u8]) -> u64 {
+    let at: u64 = 0
+    let found = false
+    let dependent = false
+    while at < packet.len() {
+        if packet.len() - at < 5 { return std.u64.MAX }
+        let n = std.bytes.load_u32_be(packet[at..at + 4], 0).to_u64()
+        at += 4
+        if n == 0 || n > packet.len() - at || packet[at] >= 128 { return std.u64.MAX }
+        let kind = packet[at] & 31
+        if kind == 5 {
+            found = true
+        } else if kind == 1 {
+            dependent = true
+        } else if kind != 6 && kind != 9 && kind != 12 {
+            // In-band parameter changes, interlaced partitions and extensions are unsupported.
+            return std.u64.MAX
+        }
+        at += n
+    }
+    if found == dependent { return std.u64.MAX }
+    if found { 1 } else { 0 }
+}
+
+/// Five 32-bit input IDs per displayed frame: picture, overlay and three sound tracks.
+/// Packet records are a verified IDR flag plus a big-endian display index in decode order.
+/// The caller verifies that display times form a permutation and that decoding is continuous.
+/// Return the half-open replacement span packed as start * 2^32 + end.
+/// Zero means identical, MAX means invalid, MAX-1 means the locked sound changed.
+@export("ff_revision_span")
+pub fn span(old: [u8], next: [u8], packets: [u8]) -> u64 {
+    let n = old.len() / 20
+    if n == 0 || n >= 4294967295 || n * 20 != old.len() ||
+        old.len() != next.len() || n * 5 != packets.len() || packets[0] != 1 {
+        return std.u64.MAX
+    }
+    let first = n
+    let end: u64 = 0
+    for i in 0..n {
+        let k = 20 * i
+        for c in 0..20 {
+            if old[k + c] != next[k + c] {
+                if c >= 8 { return std.u64.MAX - 1 }
+                if first == n { first = i }
+                end = i + 1
+            }
+        }
+    }
+    let left: u64 = 0
+    let right = n
+    let high: u64 = 0
+    for i in 0..n {
+        let k = 5 * i
+        let pts = std.bytes.load_u32_be(packets[k + 1..k + 5], 0).to_u64()
+        if pts >= n || packets[k] > 1 { return std.u64.MAX }
+        if packets[k] == 1 {
+            // A frame reordered across this boundary would break a packet splice.
+            if pts != i || (i > 0 && high >= i) { return std.u64.MAX }
+            if i <= first { left = i }
+            if i >= end && right == n { right = i }
+        }
+        if pts > high { high = pts }
+    }
+    if first == n { return 0 }
+    (left << 32) | right
+}

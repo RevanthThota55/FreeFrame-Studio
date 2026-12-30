@@ -1,0 +1,43 @@
+namespace picture
+
+test "AVC framing distinguishes independently decodable pictures" {
+    let a: [u8; 11] = [0,0,0,1,6,0,0,0,2,101,1]
+    let b: [u8; 6] = [0,0,0,2,65,2]
+    assert idr(a) == 1
+    assert idr(b) == 0
+    assert idr(a[0..10]) == std.u64.MAX
+    assert idr(a[0..5]) == std.u64.MAX
+    assert idr("") == std.u64.MAX
+}
+
+test "rebuild only affected closed groups and protect every sound track" {
+    let old: [u8; 120] = [0; 120]
+    let next: [u8; 120] = [0; 120]
+    let packets: [u8; 30] = [1,0,0,0,0, 0,0,0,0,1, 1,0,0,0,2, 0,0,0,0,3, 1,0,0,0,4, 0,0,0,0,5]
+    assert span(old, next, packets) == 0
+    next[44] = 1
+    assert span(old, next, packets) == (2u64 << 32) + 4
+    next[0] = 1
+    assert span(old, next, packets) == 4
+    next[107] = 1
+    assert span(old, next, packets) == 6
+    for i in 8..20 {
+        next[i] = 1
+        assert span(old, next, packets) == std.u64.MAX - 1
+        next[i] = 0
+    }
+}
+
+test "frame reordering is allowed within an IDR group but never across its boundary" {
+    let old: [u8; 80] = [0; 80]
+    let next: [u8; 80] = [0; 80]
+    let packets: [u8; 20] = [1,0,0,0,0, 0,0,0,0,2, 0,0,0,0,1, 1,0,0,0,3]
+    next[20] = 3
+    assert span(old, next, packets) == 3
+    packets[9] = 3
+    assert span(old, next, packets) == std.u64.MAX
+    packets[0] = 0
+    assert span(old, next, packets) == std.u64.MAX
+    assert span(old, next, packets[0..18]) == std.u64.MAX
+    assert span("", "", "") == std.u64.MAX
+}
