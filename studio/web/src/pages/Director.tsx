@@ -78,6 +78,9 @@ function NewReel({index,done,close,initial}:{index:Index;done:(r:Reel)=>void;clo
   const [sequence,setSequence]=useState(false);
   const [moments,setMoments]=useState(false);
   const [continuity,setContinuity]=useState(false);
+  const [pacing,setPacing]=useState<""|"anticipate"|"linger">("");
+  const [soundscape,setSoundscape]=useState(false);
+  const [independent,setIndependent]=useState(false);
   const [everyBeat,setEveryBeat]=useState(!!index.beats&&!!initial?.cuts[0]?.grid);
   const [reference,setReference]=useState(index.references?.some(r=>r.key===initial?.reference)?initial?.reference||"":"");
   const [music,setMusic]=useState(initial?.music||tracks[0]?.path||"");
@@ -115,6 +118,7 @@ function NewReel({index,done,close,initial}:{index:Index;done:(r:Reel)=>void;clo
   async function plan(){
     stop();setLoading("Picking shots for three cuts…");setMessage("");
     try{done(await director.plan({title,prompt,music,start:+start,duration:+length,field,smart,every_beat:everyBeat,
+      pacing:smart&&!everyBeat&&pacing?pacing:undefined,soundscape,independent_cuts:independent,
       sequence:smart&&sequence,moments:smart&&moments,continuity,reference:smart&&reference?reference:undefined}))}
     catch(e){setMessage(error(e));setLoading("")}
   }
@@ -131,7 +135,7 @@ function NewReel({index,done,close,initial}:{index:Index;done:(r:Reel)=>void;clo
             {index.references.map(r=><option key={r.key} value={r.key}>{r.name}</option>)}
           </select>
         </label>}
-        {reference&&<p>Uses {everyBeat?"movement and light":"timing, movement and light"} from the first minute. All shots come from your library. Your selected music stays in place.</p>}
+        {reference&&<p>Uses {everyBeat?"movement and light":"timing, movement and light"} from the first minute. All shots come from your library.</p>}
       </div>}
       <fieldset className="dr-assists">
         <legend>Optional editing passes</legend>
@@ -141,9 +145,23 @@ function NewReel({index,done,close,initial}:{index:Index;done:(r:Reel)=>void;clo
             <span><b>Shape the story</b>Compare neighbouring views while planning. Keep pinned shots.</span></label>
           <label className="dr-field"><input type="checkbox" checked={moments} onChange={e=>setMoments(e.target.checked)}/>
             <span><b>Check camera timing</b>Use Refine cut to find clear action and avoid repeated frames.</span></label>
+          <label>Story pacing
+            <select aria-label="Story pacing" value={everyBeat?"":pacing} disabled={everyBeat}
+                    onChange={e=>setPacing(e.target.value as typeof pacing)}>
+              <option value="">Keep planned cuts</option>
+              <option value="anticipate">Anticipate</option>
+              <option value="linger">Linger</option>
+            </select>
+            <span>{everyBeat?"Every beat locks all cut times.":pacing==="anticipate"?
+              "Refine cut can show more of the approach to an action. Pinned moments stay on the same frame.":
+              pacing==="linger"?"Refine cut can hold a reaction or a quiet view. Pinned moments stay on the same frame.":
+              "Choose when to hold a shot longer."}</span>
+          </label>
         </>}
         <label className="dr-field"><input type="checkbox" checked={continuity} onChange={e=>setContinuity(e.target.checked)}/>
           <span><b>Balance colour</b>Match compatible shots on export. Keep manual grades.</span></label>
+        <label className="dr-field"><input type="checkbox" checked={independent} onChange={e=>setIndependent(e.target.checked)}/>
+          <span><b>Prepare for precise revisions</b>Start each shot independently so a later replacement can preserve the rest.</span></label>
       </fieldset>
       <div className="dr-row"><b>Soundtrack</b><label className="dr-link dr-upload"><Upload/>Add local audio<input type="file" aria-label="Add local audio" accept=".mp3,.wav,.m4a,.flac,.ogg" disabled={!!loading} onChange={e=>{if(e.target.files?.[0])upload(e.target.files[0]);e.target.value=""}}/></label></div>
       <select value={music} aria-label="Soundtrack" onChange={e=>choose(tracks.find(x=>x.path===e.target.value)!)}>
@@ -159,8 +177,9 @@ function NewReel({index,done,close,initial}:{index:Index;done:(r:Reel)=>void;clo
         <p>Select 3–30 seconds within the track.</p>}
       {index.beats&&<label className="dr-field"><input type="checkbox" checked={everyBeat} onChange={e=>setEveryBeat(e.target.checked)}/>Change shot on every beat</label>}
       {everyBeat&&<p>Start and end snap to nearby beats. All three cuts use the main pulse. You can still choose which moment plays in each shot.</p>}
-      {index.field&&<label className="dr-field"><input type="checkbox" checked={field} onChange={e=>setField(e.target.checked)}/>Add matching location sounds and accents from my recordings</label>}
-      <p>All three storyboards use the same music. Camera audio stays muted. Optional field sounds are mixed during rendering.</p>
+      {index.field&&<label className="dr-field"><input type="checkbox" checked={field} onChange={e=>{setField(e.target.checked);if(e.target.checked)setSoundscape(false)}}/>Add matching location sounds and accents from my recordings</label>}
+      {index.soundscape&&<label className="dr-field"><input type="checkbox" checked={soundscape} onChange={e=>{setSoundscape(e.target.checked);if(e.target.checked)setField(false)}}/>Use only the camera soundscape on export</label>}
+      <p>{soundscape?"The track above sets the timing. Export replaces it with reviewed location recordings on separate tracks.":"All three storyboards use the same music. Camera audio stays muted. Optional field sounds are mixed during rendering."}</p>
       {message&&<p role="alert">{message}</p>}
       <button className="dr-primary" disabled={!valid||!!loading||(smart&&!prompt.trim())}>{loading?<LoaderCircle className="animate-spin"/>:<Clapperboard/>}{loading||"Generate three cuts"}</button>
     </form>
@@ -374,14 +393,20 @@ export function Director(){
         <div className="dr-row dr-meta"><span>{reel.readonly?"Screening room":cut.file?"Rendered cut":"Draft storyboard"}</span><small>9∶16 · 30 fps · {fmt(reel.frames/30)}</small></div>
         <h2>{reel.title}</h2>
         <div className="dr-versions">{reel.cuts.map((c,j)=><button className="press" key={c.key} onClick={()=>switchCut(j)} aria-pressed={selected===j} disabled={busy}>
-          <img alt="" src={c.shots[0].image}/><span>{reel.readonly?c.key:c.title}<small>{c.shots.length} shots</small></span>
+          <img alt="" src={c.shots[0].image}/><span>{reel.readonly?c.key:c.title}<small>{c.shots.length===1?"1 shot":c.shots.length+" shots"}</small></span>
         </button>)}</div>
         <div className="dr-caption"><h3>{cut.title}</h3><p>{cut.idea}</p></div>
         {cut.creative&&<div className="dr-run" aria-label="Editing passes">
           {cut.sequence_report&&<p><b>Story</b> {cut.sequence_report.summary}</p>}
           {cut.creative.moments&&<p><b>Timing</b> {cut.moment_report?.summary||"Use Refine cut to check the current draft."}</p>}
           {!!cut.moment_report?.unavailable&&<p role="alert">Inspect unchecked shots before export.</p>}
+          {cut.creative.pacing&&<p><b>Pacing</b> {cut.pacing_report?.summary||"Use Refine cut to review motion and adjust shot lengths."}</p>}
+          {!!cut.pacing_report?.unavailable&&<p role="alert">Some camera movements could not be checked. Inspect those shots before export.</p>}
           {cut.creative.continuity&&<p><b>Colour</b> {cut.qa?.continuity_report?.summary||"Checked on export. Previews keep the original colour."}</p>}
+          {cut.creative.soundscape&&<p><b>Soundscape</b> {cut.qa?.soundscape_report?
+            cut.qa.soundscape_report.stems.join(" · ")+" · "+cut.qa.soundscape_report.lufs+" LUFS":
+            "The preview track guides timing. Reviewed camera sound replaces it on export."}</p>}
+          {cut.creative.independent_cuts&&<p><b>Revisions</b> {cut.qa?.independent_cuts?"Independent shot starts verified.":"Each shot will have an independent start."}</p>}
         </div>}
         {cut.grid&&<div className="dr-beats">
           <b>{cut.shots.length} beats · {cut.grid.bpm} BPM</b>
@@ -405,10 +430,11 @@ export function Director(){
         </div>
         {active&&<p role="status">{lastLog(events[active.id])||active.title}</p>}
         {details==="refine"&&<div className="dr-box dr-guide">
-          <b>Check all {cut.shots.length} shots in motion</b>
+          <b>{cut.shots.length===1?"Check this shot in motion":"Check all "+cut.shots.length+" shots in motion"}</b>
           {cut.creative?.moments&&<p>Check automatic cues against the camera timestamps. Reviewed and pinned moments stay in place.</p>}
+          {cut.creative?.pacing&&<p>{cut.pacing_report?"This draft has already been checked. Restore an earlier draft or edit a shot before checking again.":cut.creative.pacing==="anticipate"?"Look for an approach before an action and give it more time.":"Stay on a turn, a movement settling or a quiet view."}</p>}
           <p>Search around each camera cue and suggest new timing. Shots without finishing settings also get a first color and motion pass. Saves a new revision and keeps the current cut in History.</p>
-          <button className="dr-primary" disabled={busy||!!active} onClick={()=>{pause();act(async()=>{
+          <button className="dr-primary" disabled={busy||!!active||!!cut.pacing_report} onClick={()=>{pause();act(async()=>{
             const updated=await director.refine(reel.id,cut); setReel(updated);setDetails("");toast.success("Motion review saved as a new draft");
           })}}>{busy?"Checking camera footage…":"Analyze and save a new draft"}</button>
         </div>}
@@ -443,6 +469,7 @@ export function Director(){
         <p>{shot.description}</p>
         {cut.sequence_report?.shots[i]&&<p className="dr-foot">{cut.sequence_report.shots[i].reason}</p>}
         {cut.moment_report?.shots[i]&&<p className="dr-foot">{cut.moment_report.shots[i].reason}</p>}
+        {cut.pacing_report?.shots[i]&&<p className="dr-foot">{cut.pacing_report.shots[i].reason}</p>}
         {cut.qa?.continuity_report?.shots[i]?.reason&&<p className="dr-foot">{cut.qa.continuity_report.shots[i].reason}</p>}
         {shot.evidence&&<div className="dr-proof"><Focus size={15}/><span>{shot.evidence.method} · {fmt(shot.evidence.checked_at)}
           {shot.evidence.terms?.length?" · "+shot.evidence.terms.slice(0,4).join(", "):shot.evidence.method==="Reviewed in motion"?"":" · Scene similarity"}

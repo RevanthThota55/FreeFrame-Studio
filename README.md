@@ -4,9 +4,15 @@
 
 **Experimental branch · [Performance tests](experiments/blood/README.md) · [Opening shot trials](experiments/creative/README.md)**
 
-Director now offers three [optional editing passes](experiments/creative/PLAN-05B-07.md).
+Director offers three [optional editing passes](experiments/creative/PLAN-05B-07.md) for story, camera timing and colour.
 Choose **Shape the story**, **Check camera timing** and **Balance colour** independently in **New reel**.
 The corresponding `vw.cmd film` options are `--sequence`, `--moments` and `--continuity`.
+
+The [next three experiments](experiments/creative/PLAN-08-10.md) add optional controls in the same form.
+[Story pacing](experiments/creative/PACING.md) uses visible movement to adjust shot lengths during **Refine cut**.
+Let Director find the action or pin a camera moment with `#12@3.5`. Choose `--pacing anticipate` for the approach or `--pacing linger` for the aftermath.
+[Camera soundscape](experiments/creative/SOUND-10.md) uses `--soundscape` to replace the timing track with reviewed location recordings on export.
+For [precise revisions](experiments/creative/REVISIONS-08.md), use `--independent-cuts` on a fresh export. Freeze the approved result and use `blood revise --exact` for a later shot replacement.
 
 Use `vw.cmd opener --help` for the commands to compare two openings in a private blind review.
 The cut, second shot and soundtrack stay fixed. Your answers stay separate from Director's preferences.

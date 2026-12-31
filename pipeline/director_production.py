@@ -69,6 +69,16 @@ def verify(home, project, cut):
     timeline = footage.load(home/'timeline.json')
     sources = footage.load(home/'source-map.json')
     tracks = studio.cinema_timeline.validate(timeline)
+    options=cut.get('creative',{})
+    if options.get('independent_cuts') and not (result.get('independent_cuts') and report.get('independent_cuts')):
+        raise ValueError('Independent shot starts were not verified')
+    if options.get('soundscape'):
+        info=footage.load(home/'soundscape.json')
+        printed=[(Path(c['file']),c['start'],c['end']) for c in timeline['clips'] if c['track'].startswith('A')]
+        if (not info or info!=report.get('soundscape_report') or info!=result.get('soundscape_report')
+                or info.get('samples')!=1600*n or info.get('frames')!=n or not info.get('stems')
+                or printed!=[(home/(name+'.wav'),0,n) for name in info['stems']]):
+            raise ValueError('Camera soundscape delivery does not match the checked stems')
     if (timeline['frames'] != n or any(len(items) != len(cut['shots'])
             for items in (sources,tracks['V1'],timeline['markers'])) or any(
                 any(r[k] != s[k] for k in ('asset','num','start','end','cue'))
@@ -96,7 +106,8 @@ def verify(home, project, cut):
 
 def produce(title, music, prompt, duration, *, start=0, style=None, guide=None,
             scope='travel', every_beat=False, field=False, palette=None, execute=False,
-            sequence=False, moments=False, continuity=False):
+            sequence=False, moments=False, continuity=False, pacing=None,
+            soundscape=False, independent_cuts=False):
     if guide and style not in (None,'journey'):
         raise ValueError('A guide requires Journey')
     if palette and not every_beat:
@@ -107,7 +118,8 @@ def produce(title, music, prompt, duration, *, start=0, style=None, guide=None,
     only = 'journey' if guide else style
     project,cues,model,assets = studio.generate(
         title,music,start,duration,prompt,field,True,guide,every_beat,
-        draft_only=True,scope=scope,only=only,sequence=sequence,moments=moments,continuity=continuity)
+        draft_only=True,scope=scope,only=only,sequence=sequence,moments=moments,continuity=continuity,
+        pacing=pacing,soundscape=soundscape,independent_cuts=independent_cuts)
     audit = dict(scope=scope, decisions=project['decisions'], preferred=model.style,
                  candidates=[], rejected=project['rejected'], status='planned')
     valid = []
@@ -131,6 +143,8 @@ def produce(title, music, prompt, duration, *, start=0, style=None, guide=None,
         studio.refine(cut,assets,field=field)
         if moments:
             audit['moment_report']=cut['moment_report']
+        if pacing:
+            audit['pacing_report']=cut['pacing_report']
     if guide:
         audit['match'] = reference.match(cut['shots'],project['guide'],every_beat)
     if every_beat:
@@ -147,6 +161,10 @@ def produce(title, music, prompt, duration, *, start=0, style=None, guide=None,
     audit['notes'] = final['notes']
     if not execute and (moments or continuity):
         audit['notes'].append('Camera timing and colour checks run only with --execute.')
+    if not execute and (pacing or soundscape or independent_cuts):
+        audit['notes'].append('Pacing, location mixing and revision-ready encoding run only with --execute.')
+    if audit.get('pacing_report',{}).get('unavailable'):
+        audit['notes'].append('Inspect unchecked shots in the pacing report.')
     if audit.get('moment_report',{}).get('unavailable'):
         audit['notes'].append('Inspect unchecked camera cues in the moment report.')
     audit['selection'] = [dict(number=s['num'],frame=s['start'],cue=s['cue'],
@@ -171,6 +189,8 @@ def produce(title, music, prompt, duration, *, start=0, style=None, guide=None,
         audit['delivery']=delivery
         if continuity:
             audit['continuity_report']=footage.load(home/'continuity.json')
+        if soundscape:
+            audit['soundscape_report']=footage.load(home/'soundscape.json')
         audit['notes'].extend(delivery['notes'])
         if every_beat:
             audit['creative']=footage.load(home/'creative-review.json')
@@ -200,6 +220,12 @@ def main(argv):
     parser.add_argument('--sequence',action='store_true',help='Compare neighbouring views while planning the story')
     parser.add_argument('--moments',action='store_true',help='Check automatic camera cues during --execute')
     parser.add_argument('--continuity',action='store_true',help='Balance compatible shots on export, skipping layered treatments')
+    parser.add_argument('--pacing',choices=('anticipate','linger'),
+                        help='Allow extra time before or after camera actions during --execute. Beat locks take priority.')
+    parser.add_argument('--soundscape',nargs='?',const=True,default=False,type=Path,metavar='PROFILE',
+                        help='Replace the timing track with reviewed location sound. The local JSON profile can restrict eligible scenes.')
+    parser.add_argument('--independent-cuts',action='store_true',
+                        help='Encode each main shot with an independent start for precise later revisions')
     parser.add_argument('--palette',type=Path,help='Auditioned adaptive sound palette for beat mode')
     parser.add_argument('--execute',action='store_true')
     args=vars(parser.parse_args(argv))

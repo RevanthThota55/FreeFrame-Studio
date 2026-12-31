@@ -14,6 +14,7 @@ import director_studio as films
 import director_semantic
 import director_reference
 import director_sound
+import director_soundscape
 import director_taste as taste
 import footage
 import premiere_recovery
@@ -36,6 +37,9 @@ class Brief(BaseModel):
     sequence:bool=False
     moments:bool=False
     continuity:bool=False
+    pacing:Literal['anticipate','linger']|None=None
+    soundscape:bool=False
+    independent_cuts:bool=False
     reference:str|None=Field(default=None,pattern='^[a-f0-9]{20}$')
 
 
@@ -178,7 +182,7 @@ def mount(app,submit,probe,jobs,audio_ext):
         visual=director_semantic.INDEX.exists() and (director_semantic.MODEL/'tokenizer.json').exists()
         refs=[dict(key=k,name=p.stem) for k,p in director_reference.guides()] if visual and director_reference.TOOLS.exists() else []
         return dict(projects=entries,tracks=tracks,profile=state(),count=len(assets),field=director_sound.PROFILE.is_file(),
-                    visual=visual,references=refs,beats=films.beats.ready(),
+                    visual=visual,references=refs,beats=films.beats.ready(),soundscape=director_soundscape.PROFILE.is_file(),
                     ready=bool(assets) and (films.HOME/'signals.json').exists())
 
     @router.get('/project/{key}')
@@ -220,7 +224,8 @@ def mount(app,submit,probe,jobs,audio_ext):
             if b.field and not director_sound.PROFILE.is_file():
                 raise ValueError('Field recordings unavailable')
             return with_exports(films.generate(b.title,b.music,b.start,b.duration,b.prompt,b.field,b.smart,
-                b.reference,b.every_beat,sequence=b.sequence,moments=b.moments,continuity=b.continuity))
+                b.reference,b.every_beat,sequence=b.sequence,moments=b.moments,continuity=b.continuity,
+                pacing=b.pacing,soundscape=b.soundscape,independent_cuts=b.independent_cuts))
         except (RuntimeError,ImportError) as e:
             raise HTTPException(400,'Cannot analyze this local guide. Check the reference and the project tools.') from e
         except (ValueError,FileNotFoundError) as e:

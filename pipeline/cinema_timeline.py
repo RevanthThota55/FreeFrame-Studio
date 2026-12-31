@@ -121,7 +121,7 @@ def check_render(plan, streams):
         if abs(float(stream['start_time'])) > .0001 or abs(float(stream['duration'])-plan['frames']/plan['fps']) > .001:
             raise ValueError('Export timing mismatch on ' + stream['codec_name'])
 
-def render(plan,output):
+def render(plan,output,*,independent_cuts=False):
     """Render full-length prepared selects, transparent titles and separated stems locally."""
     import tempfile
     from cinema_video import run, FF, COLOR
@@ -156,11 +156,24 @@ def render(plan,output):
                 audio.append(f'[a{j}]')
         graph.append(''.join(audio)+f'amix=inputs={len(audio)}:duration=longest:normalize=0[out]')
         temp=Path(folder)/'render.mp4'
+        keyframes=[]
+        if independent_cuts:
+            # The encoder counts from frame zero after concat. Use frame indices
+            # directly so rounding seconds cannot put a keyframe across the cut.
+            cuts='+'.join(f"eq(n,{c['start']})" for c in tracks['V1'])
+            keyframes=['-force_key_frames','expr:'+cuts,'-forced-idr','1',
+                       '-x264-params','open-gop=0','-movie_timescale','48000']
         cmd+=['-filter_complex',';'.join(graph),'-map',f'[v{n}]','-map','[out]','-t',f"{plan['frames']/fps:.9f}",
               '-c:v','libx264','-preset','fast','-threads','2','-profile:v','high','-level','4.2','-pix_fmt','yuv420p',
               '-crf','15','-maxrate','23M','-bufsize','32M','-g','30','-r','30','-fps_mode','cfr',*COLOR,
-              '-c:a','aac','-ar','48000','-ac','2','-b:a','320k','-movflags','+faststart','-n',temp]
+              *keyframes,'-c:a','aac','-ar','48000','-ac','2','-b:a','320k','-movflags','+faststart','-n',temp]
         run(cmd)
         check_render(plan,json.loads(run(['ffprobe','-v','error','-show_streams','-of','json',temp])[0])['streams'])
-        temp.rename(output)
+        if independent_cuts:
+            import os
+            from revision_exact import check_boundaries
+            check_boundaries(plan,temp,[c['start'] for c in tracks['V1']])
+            os.link(temp,output)
+        else:
+            temp.rename(output)
     print(output)

@@ -168,7 +168,17 @@ def compare_graded(original,reference):
     return raw,residual
 
 
-def review_cut(video, shots, mix, music, out, native_grade=False):
+def accent_note(delta_ms,location_sound=False):
+    if delta_ms is not None and abs(delta_ms)<=33.334:
+        return None
+    if location_sound:
+        if delta_ms is None:
+            return 'no distinct change detected in the location sound'
+        return f'action cue {abs(delta_ms):.0f} ms from the nearest change in location sound'
+    return 'action cue away from musical attack'
+
+
+def review_cut(video, shots, mix, music, out, native_grade=False, *, location_sound=False):
     n = shots[-1]['end']
     info = json.loads(run(['ffprobe','-v','error','-show_streams','-of','json',video])[0])['streams']
     ct.check_render(dict(size=[1080,1920],frames=n,fps=30),info)
@@ -223,8 +233,9 @@ def review_cut(video, shots, mix, music, out, native_grade=False):
             result['errors'].append('wrong picture or overlay')
         if abs(result['source_delta_ms'])>33.334 or abs(result['nearest_camera_frame']-s['cue'])>1:
             result['errors'].append('camera cue moved')
-        if result['accent_delta_ms'] is None or abs(result['accent_delta_ms'])>33.334:
-            result['notes'].append('action cue away from musical attack')
+        note=accent_note(result['accent_delta_ms'],location_sound)
+        if note:
+            result['notes'].append(note)
         if result['mean_speed']>=1.001:
             result['notes'].append('fast playback')
         if a:

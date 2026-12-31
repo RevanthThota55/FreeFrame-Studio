@@ -135,10 +135,13 @@ def main(argv=None):
     renderer=sub.add_parser('render')
     renderer.add_argument('plan',type=Path)
     renderer.add_argument('--out',type=Path,required=True)
+    renderer.add_argument('--independent-cuts',action='store_true',
+                          help='Start each main shot independently for later exact revisions')
     a=p.parse_args(argv)
     if a.operation=='render':
         from cinema_timeline import render
-        return render(json.loads(a.plan.read_text(encoding='utf8')),a.out.resolve())
+        return render(json.loads(a.plan.read_text(encoding='utf8')),a.out.resolve(),
+                      independent_cuts=a.independent_cuts)
     data=analyze(decode_sound(a.audio)[:,0],fps=a.fps)
     text=json.dumps(data,indent=2)
     if a.out:a.out.write_text(text,encoding='utf8')

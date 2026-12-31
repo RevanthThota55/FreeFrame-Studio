@@ -254,6 +254,113 @@ class Production(unittest.TestCase):
     def test_worker_orchestration_with_mock_media(self):
         self._check_worker()
 
+    def test_film_cli_defaults_and_explicit_creative_options(self):
+        for flags,expected in [
+            ([],(None,False,False)),
+            (['--pacing','linger','--soundscape','--independent-cuts'],('linger',True,True)),
+            (['--pacing','anticipate','--soundscape','local.json'],('anticipate',Path('local.json'),False)),
+        ]:
+            with patch.object(film,'produce',return_value={}) as produce,patch('builtins.print'):
+                film.main(['--music','track.wav','--prompt','pool',*flags])
+            actual=produce.call_args.kwargs
+            self.assertEqual(tuple(actual[k] for k in ('pacing','soundscape','independent_cuts')),expected)
+
+    def test_new_options_defer_pacing_and_keep_local_profile_out_of_cli_plan(self):
+        import director_pacing, director_soundscape
+        with patch.object(director_pacing,'refine') as check, \
+             patch.object(director_soundscape,'snapshot',return_value={'private':'source'}) as snapshot:
+            audit=self.run_film(pacing='anticipate',soundscape=True,independent_cuts=True)
+        snapshot.assert_called_once_with(None)
+        self.assertEqual(audit['options'],dict(pacing='anticipate',soundscape=True,independent_cuts=True))
+        self.assertNotIn('private',str(audit))
+        check.assert_not_called()
+        self.worker.assert_not_called()
+        self.assertFalse(studio.PROJECTS.exists())
+
+    def test_incompatible_options_rejected_before_a_worker_runs(self):
+        with self.assertRaisesRegex(ValueError,'pacing'):
+            self.run_film(pacing='guess')
+        with self.assertRaisesRegex(ValueError,'soundscape'):
+            self.run_film(field=True,soundscape=True)
+        self.worker.assert_not_called()
+
+    def test_camera_ambience_keeps_the_same_timing_checks_without_assuming_music(self):
+        note=studio.director_review.accent_note
+        for location in (False,True):
+            self.assertIsNone(note(-33.334,location))
+            self.assertIsNotNone(note(None,location))
+        self.assertIn('musical attack',note(-60))
+        self.assertIn('60 ms',note(-60,True))
+        self.assertIn('location sound',note(53.33,True))
+
+    def test_timing_guide_cannot_replace_an_inconsistent_frozen_soundscape(self):
+        profile=dict(version=1,ambience=[dict(name='Wind',asset='a'*64,start=0,end=6,auditioned=True)])
+        p=dict(id='abcdef1234567890',offset=0,frames=90,music='guide.wav',title='Trip',
+               soundscape=profile,cuts=[dict(key='memory',revision=0,shots=[])])
+        with self.assertRaisesRegex(ValueError,'soundscape'):
+            studio.snapshot(p,'memory',0)
+        p['cuts'][0]['creative']=dict(soundscape=True)
+        key=studio.snapshot(p,'memory',0)
+        frozen=studio.folder(p['id'])/'exports'/key/'request.json'
+        profile['ambience'][0]['name']='Changed'
+        request=footage.load(frozen)
+        self.assertEqual(request['soundscape']['ambience'][0]['name'],'Wind')
+        with patch.object(studio,'music_mix') as music:
+            for part in ('soundscape','flag','field'):
+                bad=footage.load(frozen)
+                if part=='soundscape':bad.pop('soundscape')
+                if part=='flag':bad['cut']['creative'].pop('soundscape')
+                if part=='field':bad['field']=True
+                footage.write(frozen,bad)
+                with self.assertRaisesRegex(ValueError,'soundscape'):
+                    real_worker(p['id'],key)
+                footage.write(frozen,request)
+            music.assert_not_called()
+
+    def test_profile_scene_mismatch_prevents_freezing_an_incompatible_cut(self):
+        profile=dict(version=1,terms=['sea'],ambience=[
+            dict(name='Wind',asset='a'*64,start=0,end=6,auditioned=True)])
+        p=dict(id='abcdef1234567890',offset=0,frames=90,music='guide.wav',title='Trip',
+               soundscape=profile,cuts=[dict(key='memory',revision=0,creative=dict(soundscape=True),
+               shots=[dict(name='Morning on the farm')])])
+        with self.assertRaisesRegex(ValueError,'match the scene'):
+            studio.snapshot(p,'memory',0)
+        self.assertFalse(studio.PROJECTS.exists())
+
+    def test_new_passes_together_use_prepared_timestamps_and_independent_shots(self):
+        import director_pacing, director_soundscape
+        profile=dict(version=1,ambience=[dict(name='Wind',asset='a'*64,start=0,end=6,auditioned=True)])
+        path=self.root/'profile.json'
+        footage.write(path,profile)
+        report=dict(frames=90,samples=144000,stems=['Ambience','Accents'])
+        def mix(home,shots,assets,frozen,*,prepared):
+            self.assertEqual(frozen,profile)
+            self.assertEqual([s['camera'] for s in shots],[s['source_time'] for s in prepared])
+            self.assertFalse((home/'mix.wav').exists())
+            paths=[home/(stem+'.wav') for stem in report['stems']]
+            for stem in paths:stem.touch()
+            ref=home/'reference.wav'
+            ref.write_bytes(b'new camera mix')
+            footage.write(home/'soundscape.json',report)
+            return paths,ref
+        pacing=dict(summary='Hold',changed=1,shots=[])
+        with patch.object(director_soundscape,'build',side_effect=mix) as render, \
+             patch.object(director_pacing,'refine',return_value=pacing) as time:
+            audit=self._check_worker(pacing='linger',soundscape=path,independent_cuts=True)
+        self.assertEqual(time.call_args.args[2],'linger')
+        self.assertEqual(audit['pacing_report'],pacing)
+        self.assertEqual(audit['soundscape_report'],report)
+        render.assert_called_once()
+        root=studio.folder(audit['project'])
+        home=root/'exports'/audit['export']
+        self.assertEqual((home/'mix.wav').read_bytes(),b'new camera mix')
+        request=footage.load(home/'request.json')
+        timeline=footage.load(home/'timeline.json')
+        timeline['clips'][-1]['file']=str(home/'mix.wav')
+        footage.write(home/'timeline.json',timeline)
+        with self.assertRaisesRegex(ValueError,'stems'):
+            film.verify(home,request,request['cut'])
+
     def test_all_passes_with_mock_media_preserve_reports_and_timeline(self):
         import director_sequence, director_moments, director_continuity
         report=dict(changed=0,shots=[],summary='Kept original.')
@@ -279,17 +386,19 @@ class Production(unittest.TestCase):
             marker=home/f'{index}.mock'
             marker.touch()
             return dict(s,file=str(marker),name='Coast',source_time=s['camera'])
-        def check(master,shots,*args):
+        def check(master,shots,*args,location_sound=False):
+            self.assertEqual(location_sound,bool(options.get('soundscape')))
             return dict(frames=90,errors=[],sync=[dict(lag_ms=0,correlation=1)],
                         checks=[dict(s,errors=[],notes=[]) for s in shots])
         with patch.object(studio,'OUTPUT',self.root/'mock-output'), \
              patch.object(studio,'music_mix',side_effect=lambda req,p:p.touch()), \
              patch.object(studio,'prepare',side_effect=prepare), \
              patch.object(studio.finish,'finish'), \
-             patch.object(studio.cinema_timeline,'render',side_effect=lambda plan,p:p.touch()), \
+             patch.object(studio.cinema_timeline,'render',side_effect=lambda plan,p,**kw:p.touch()) as encode, \
              patch.object(studio.director_review,'review_cut',side_effect=check), \
              patch.object(qa,'qa',return_value=SimpleNamespace(failed=False,rows=[dict(level='WARN',msg='inspect')])):
             result=self.run_film(guide='key',execute=True,**options)
+        self.assertEqual(encode.call_args.kwargs,{'independent_cuts':True} if options.get('independent_cuts') else {})
         self.assertEqual(result['status'],'review')
         self.assertIn('inspect',result['notes'])
         return result

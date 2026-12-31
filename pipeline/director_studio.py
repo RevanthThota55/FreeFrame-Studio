@@ -93,13 +93,24 @@ def eligible(row,slot):
 
 
 def generate(title,name,start,duration,prompt,field=False,smart=False,reference=None,every_beat=False,
-             *,draft_only=False,scope='travel',only=None,sequence=False,moments=False,continuity=False):
+             *,draft_only=False,scope='travel',only=None,sequence=False,moments=False,continuity=False,
+             pacing=None,soundscape=False,independent_cuts=False):
     if not (0<=start and math.isfinite(start) and 3<=duration<=30):
         raise ValueError('Choose a 3–30 second excerpt')
     if (sequence or moments) and not smart:
         raise ValueError('Choose visual story search to compare sequences or refine moments')
+    if pacing is not None and (not smart or pacing not in ('anticipate','linger')):
+        raise ValueError('Choose visual story search and either anticipate or linger for pacing')
     options_enabled = {k: True for k, enabled in (
-        ('sequence',sequence), ('moments',moments), ('continuity',continuity)) if enabled}
+        ('sequence',sequence), ('moments',moments), ('continuity',continuity),
+        ('independent_cuts',independent_cuts), ('soundscape',soundscape)) if enabled}
+    if pacing:
+        options_enabled['pacing']=pacing
+    if soundscape:
+        if field:
+            raise ValueError('Choose either the camera soundscape or field sounds')
+        import director_soundscape
+        profile=director_soundscape.snapshot(None if soundscape is True else Path(soundscape))
     audio=track(name)
     seconds=round(duration*30)/30
     grid=beats.track(audio,start,seconds) if every_beat else None
@@ -162,6 +173,8 @@ def generate(title,name,start,duration,prompt,field=False,smart=False,reference=
                  music=name,music_url=media(audio),offset=start,frames=cues['frames'],
                  character=cues['character'],cuts=cuts,field=field,decisions=[e['id'] for e in model.events])
     home=folder(key)
+    if soundscape:
+        project['soundscape']=profile
     if options_enabled:
         for cut in cuts:
             cut['creative']=dict(options_enabled)
@@ -203,13 +216,19 @@ def _initial_finish(shot, row, auto_transition, field):
 def refine(cut, assets, *, field):
     """Run the usual review, with an optional second check on actual camera times."""
     import director_story
-    if not cut.get('creative',{}).get('moments'):
+    options=cut.get('creative',{})
+    pacing=options.get('pacing')
+    if not (options.get('moments') or pacing):
         return director_story.refine(cut,assets,field=field)
+    if pacing and cut.get('pacing_report'):
+        return  # Refining the same draft twice must not keep rolling its edges.
     import director_moments
     from copy import deepcopy
     previous=cut['shots'][:]
     for i,s in enumerate(cut['shots']):
         auto_transition=i>0 and not cut.get('grid')
+        if pacing and (cut.get('locked') or any(s.get(k) for k in ('pacing_locked','timing_locked','locked'))):
+            continue
         if director_moments.locked(s,cut):
             if not director_moments.layered(s,cut):
                 _initial_finish(s,assets[s['asset']],auto_transition,field)
@@ -230,12 +249,28 @@ def refine(cut, assets, *, field):
         if auto_transition and not s.get('finish') and proposal.get('finish'):
             proposal['finish']['transition']='auto'
         cut['shots'][i]=proposal
-    cut['moment_report']=director_moments.refine(cut,assets)
-    for row in cut['moment_report']['shots']:
-        if row['status']=='unavailable':
-            original=previous[row['index']]
-            cut['shots'][row['index']]=original
-            row['after']=original['camera']
+    if options.get('moments'):
+        checked=cut
+        if pacing:
+            checked=dict(cut,shots=[dict(s,moment_locked=True) if cut.get('locked') or
+                s.get('pacing_locked') or s.get('timing_locked') else s for s in cut['shots']])
+        cut['moment_report']=director_moments.refine(checked,assets)
+        for row in cut['moment_report']['shots']:
+            if row['status']=='unavailable':
+                original=previous[row['index']]
+                cut['shots'][row['index']]=original
+                row['after']=original['camera']
+    if pacing:
+        import director_pacing
+        cut['pacing_report']=director_pacing.refine(cut,assets,pacing)
+
+
+def _protect_timing(cut,shots):
+    if cut.get('creative',{}).get('pacing'):
+        cut.pop('pacing_report',None)
+        for shot in shots:
+            shot['pacing_locked']=True
+            shot['moment_locked']=True
 
 
 def edit(project,style,index,revision,row,camera=None):
@@ -261,6 +296,7 @@ def edit(project,style,index,revision,row,camera=None):
     if cut.get('creative',{}).get('moments'):
         shot['moment_locked']=True
         cut.pop('moment_report',None)
+    _protect_timing(cut,[shot])
     shot.update(new)
     cut['revision']+=1
 
@@ -289,6 +325,7 @@ def trim(project,style,index,revision,end,assets):
     finish.choose_dips(cut['shots'][:index]+updated+cut['shots'][index+2:],
                        [dict(entry=0,exit=0)]*len(cut['shots']))
     cut['shots'][index:index+2]=updated
+    _protect_timing(cut,updated)
     cut.pop('moment_report',None)
     cut['revision']+=1
 
@@ -319,6 +356,9 @@ def set_finish(project,style,index,revision,values,all_shots,assets):
         if cut.get('moment_report') and any(finish.settings(old)['motion']!=finish.settings(new)['motion']
                                             for old,new in zip(cut['shots'],proposed)):
             cut.pop('moment_report',None)
+        changed=[new for old,new in zip(cut['shots'],proposed) if any(
+            finish.settings(old)[key]!=finish.settings(new)[key] for key in ('transition','motion'))]
+        if changed:_protect_timing(cut,changed)
         cut.update(shots=proposed,revision=revision+1)
 
 
@@ -353,15 +393,31 @@ def restore(project,style,revision,source):
     save_revision(cut,project)
 
 
+def _soundscape(data,cut):
+    """A missing flag must never replace reviewed location sound with the timing guide."""
+    active=bool(cut.get('creative',{}).get('soundscape'))
+    if active!=('soundscape' in data) or active and data.get('field'):
+        raise ValueError('Missing or conflicting soundscape settings')
+    if active:
+        import director_soundscape
+        profile=director_soundscape.validate(data['soundscape'])
+        director_soundscape.check_scenes(profile,cut['shots'])
+        return profile
+
+
 def snapshot(project,style,revision):
     cut=next((c for c in project['cuts'] if c['key']==style),None)
     if not cut or cut['revision']!=revision:raise ValueError('Reload the current cut before rendering')
     beats.validate(cut,project['offset'],project['frames'])
+    extra={}
+    profile=_soundscape(project,cut)
+    if profile:
+        extra['soundscape']=profile
     key=uuid.uuid4().hex[:16]
     home=folder(project['id'])/'exports'/key
     home.mkdir(parents=True)
     footage.write(home/'request.json',dict(project=project['id'],title=project['title'],cut=cut,
-        frames=project['frames'],music=project['music'],offset=project['offset'],field=project.get('field',False)))
+        frames=project['frames'],music=project['music'],offset=project['offset'],field=project.get('field',False),**extra))
     return key
 
 
@@ -476,6 +532,7 @@ def worker(project,key,*,prepared=None):
     home=folder(project)/'exports'/key
     request=footage.load(home/'request.json')
     cut=request['cut']
+    profile=_soundscape(request,cut)
     beats.validate(cut,request['offset'],request['frames'])
     if cut.get('grid'):
         origin,length=cut['grid']['context']
@@ -486,7 +543,11 @@ def worker(project,key,*,prepared=None):
     if request['project']!=project or (home/'result.json').exists():raise ValueError('Invalid export request')
     assets=asset_map()
     sound=home/'mix.wav'
-    music_mix(request,sound)
+    options=cut.get('creative',{})
+    if profile:
+        sound=home/'timing-guide.wav'
+    if not profile or cut.get('treatment')=='adaptive':
+        music_mix(request,sound)
     stems,reference=[sound],sound
     treatment=cut.get('treatment')=='river-lift'
     adaptive=cut.get('treatment')=='adaptive'
@@ -531,6 +592,14 @@ def worker(project,key,*,prepared=None):
                 raise ValueError('Wrong V2 composites')
     finish.finish(home,cut['shots'],shots)
     extra={}
+    if profile:
+        import director_soundscape
+        import shutil
+        stems,reference=director_soundscape.build(home,cut['shots'],assets,profile,prepared=shots)
+        # Native handoff checks and later adaptive revisions read the delivered mix here.
+        shutil.copyfile(reference,home/'mix.wav')
+        sound=reference
+        extra['soundscape_report']=footage.load(home/'soundscape.json')
     if cut.get('creative',{}).get('continuity'):
         import director_continuity
         continuity=(dict(changed=0,summary='Kept original colour for a layered treatment.',shots=[])
@@ -547,9 +616,13 @@ def worker(project,key,*,prepared=None):
     stem=re.sub(r'[^\w -]','',request['title']).strip()[:42] or 'Reel'
     master=home/f"{stem} - {cut['title']} - {key[:8]}.mp4"
     print('Encoding portrait master',flush=True)
-    cinema_timeline.render(plan,master)
+    if options.get('independent_cuts'):
+        cinema_timeline.render(plan,master,independent_cuts=True)
+        extra['independent_cuts']=True
+    else:
+        cinema_timeline.render(plan,master)
     print('Checking frames, action cues and soundtrack',flush=True)
-    report=director_review.review_cut(master,shots,reference,sound,home/'verification.json')
+    report=director_review.review_cut(master,shots,reference,sound,home/'verification.json',location_sound=bool(profile))
     delivery=qa.qa(master)
     if delivery.failed:raise ValueError('Delivery checks failed. Review the job log before exporting.')
     OUTPUT.mkdir(parents=True,exist_ok=True)

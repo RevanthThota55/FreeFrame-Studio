@@ -72,7 +72,7 @@ def _schedule(shot, curve, at, half):
     return camera_times(spec, target)[0] if half else target
 
 
-def _check(clock, goal, bounds):
+def _check(clock, goal, bounds, *, cue=None):
     """Both the original and Studio seek clocks must advance and fit the source window."""
     pts, tick = clock
     start = video.proxy_start(goal)
@@ -95,7 +95,12 @@ def _check(clock, goal, bounds):
                     float(np.max(abs(clock_times[chosen] - goal))))
         if error > .024:
             raise ValueError('Camera timing error exceeds 24 ms')
-    return round(1000 * error, 3)
+    error=round(1000 * error, 3)
+    if cue is not None:
+        # The second pass uses Studio's seek clock. Return the underlying
+        # camera sample at the event so a cut roll can keep that same picture.
+        return error, float(actual[np.argmin(abs(goal-cue))])
+    return error
 
 
 def _crop(frames, shot):

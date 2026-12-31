@@ -11,12 +11,14 @@
   vw studio [--port 7878]                 FreeFrame Studio dashboard in your browser
   vw library scan|search|show|note|status  private visual library and original time ranges
   vw cinema cues|render ...               music cues or a portrait timeline export
+  vw cinema render ... --independent-cuts   prepare for later exact shot replacements
   vw director scan|plan|review|compare|vote|history|undo   private creative direction and feedback
   vw film --help          compare directions and produce a checked Studio film
   vw opener --help        prepare, lock, decide, publish or review a private opening trial
   vw blood                run the optional frame timing and colour tests
   vw blood compare|bench  check a revision or benchmark the picture comparison
   vw blood freeze|revise|rebench  capture an approved plan or rebuild only changed groups
+  vw blood revise ... --exact --allow START END   replace whole shots and check every protected frame
   vw blood prepare|prepbench  prepare a camera shot or compare four preparation paths
   vw gpu prepare|bench    try NVIDIA decoding with OpenCV or compare against CPU decoding
 """

@@ -1,6 +1,7 @@
 """Reuse closed H.264 groups when revising a prepared FreeFrame portrait timeline."""
 
 import argparse
+from contextlib import closing
 import ctypes as c
 from fractions import Fraction
 import hashlib
@@ -84,7 +85,8 @@ def freeze(plan, master, delivery=None):
         require(delivery["sha256"] == fingerprint and
                 all(delivery["assets"].get(str(k)) == v for k, v in sources.items()),
                 "Approval receipt does not match the master or its media")
-    result = dict(schema=SCHEMA, frames=plan["frames"], master=str(master), sha256=fingerprint, clips=rows)
+    result = dict(schema=SCHEMA, frames=plan["frames"], master=str(master), sha256=fingerprint, clips=rows,
+                  marker_frames=[m["frame"] for m in plan["markers"]])
     return dict(result, snapshot_id=snapshot_id(result))
 
 
@@ -269,68 +271,103 @@ def movie_packets(source):
             yield p
 
 
-def join(master, insert, left, right, destination):
-    """Re-mux without re-encoding the approved picture outside the span or the sound."""
+def _replacements(inserts, time_base):
+    """Open only one patch at a time. Place its decode and display clocks on the master."""
+    for left, right, insert in inserts:
+        with av.open(str(insert)) as patch:
+            require(len(patch.streams) == 1 and patch.streams.video[0].time_base == time_base,
+                    "Packet time bases differ")
+            offset = Fraction(left, 30) / time_base
+            require(offset.denominator == 1, "Cannot place patch on the master clock")
+            count = left
+            for packet in movie_packets(patch):
+                packet.dts += int(offset)
+                packet.pts += int(offset)
+                require(count < right and left <= frame_index(packet.pts, time_base) < right,
+                        "Patch picture outside its interval")
+                yield count, left, right, packet
+                count += 1
+            require(count == right, "Patch length mismatch")
+
+
+def join_ranges(master, inserts, destination, *, exact=False):
+    """Copy the approved audio and all protected pictures in one pass, including gaps between edits."""
     options = {"movflags": "+faststart+write_colr", "movie_timescale": "48000"}
-    with av.open(str(master)) as source, av.open(str(insert)) as patch, \
-            av.open(str(destination), "w", options=options) as out:
-        video = source.streams.video[0]
-        other = patch.streams.video[0]
-        require(video.time_base == other.time_base, "Packet time bases differ")
-        offset = Fraction(left, 30) / video.time_base
-        require(offset.denominator == 1, "Cannot place patch on the master clock")
+    padded = False
+    with av.open(str(master)) as source, av.open(str(destination), "w", options=options) as out, \
+            closing(_replacements(inserts, source.streams.video[0].time_base)) as patches:
         streams = {s.index: out.add_stream_from_template(s) for s in source.streams}
-        replacement = movie_packets(patch)
+        next_patch = next(patches, None)
         count = 0
         for p in movie_packets(source):
             index = p.stream.index
+            replacing = False
             if p.stream.type == "video":
-                inside = left <= count < right
-                require(inside == (left <= frame_index(p.pts, p.time_base) < right),
-                        "Frame depends on another group")
-                if inside:
-                    new = next(replacement, None)
-                    require(new is not None and new.dts + int(offset) == p.dts and new.duration == p.duration,
+                if next_patch is not None and next_patch[0] == count:
+                    _, left, right, new = next_patch
+                    require(left <= frame_index(p.pts, p.time_base) < right, "Frame depends on another group")
+                    require(new.dts == p.dts and new.duration == p.duration,
                             "Patch clock does not match the approved export")
-                    new.dts += int(offset)
-                    new.pts += int(offset)
                     p = new
+                    replacing = True
                 count += 1
             else:
                 require(p.stream.type == "audio" and p.stream.start_time == 0
                         and p.stream.duration is not None, "Unsupported audio stream")
-                p.duration = min(p.duration, p.stream.duration - p.pts)
+                padded |= p.pts + p.duration > p.stream.duration
+                if not exact:
+                    p.duration = min(p.duration, p.stream.duration - p.pts)
                 require(p.duration > 0, "Invalid audio duration")
             p.stream = streams[index]
             out.mux(p)
-        require(next(replacement, None) is None and count >= right, "Patch length mismatch")
+            if replacing:
+                next_patch = next(patches, None)
+        require(next_patch is None, "Patch length mismatch")
+    return padded
 
 
-def verify_packets(master, insert, rendered, left, right, expected):
+def join(master, insert, left, right, destination):
+    join_ranges(master, [(left, right, insert)], destination)
+
+
+def verify_ranges(master, inserts, rendered, expected):
     """Read back every compressed packet and verify its origin, display time and decode time."""
     from itertools import zip_longest
-    def items(source, track):
-        stream = source.streams.video[0] if track == "video" else source.streams.audio[0]
-        for p in source.demux(stream):
+    def items(source):
+        for p in source.demux(video=0):
             if p.size:
                 yield (p.pts*p.time_base, p.dts*p.time_base, p.duration*p.time_base, bytes(p))
-    with av.open(str(master)) as a, av.open(str(insert)) as patch, av.open(str(rendered)) as b:
-        parts = items(patch, "video")
-        count = 0
-        for i, (original, actual) in enumerate(zip_longest(items(a, "video"), items(b, "video"))):
-            require(original is not None and actual is not None, "Output frame count differs")
-            if left <= i < right:
-                part = next(parts, None)
-                require(part is not None, "Short patch")
+
+    def expected_parts():
+        for left, right, path in inserts:
+            with av.open(str(path)) as patch:
                 delta = Fraction(left, 30)
-                original = (part[0]+delta, part[1]+delta, *part[2:])
+                count = left
+                for part in items(patch):
+                    require(count < right, "Long patch")
+                    yield count, (part[0]+delta, part[1]+delta, *part[2:])
+                    count += 1
+                require(count == right, "Short patch")
+
+    with av.open(str(master)) as a, av.open(str(rendered)) as b, closing(expected_parts()) as parts:
+        part = next(parts, None)
+        count = 0
+        for i, (original, actual) in enumerate(zip_longest(items(a), items(b))):
+            require(original is not None and actual is not None, "Output frame count differs")
+            if part is not None and i == part[0]:
+                original = part[1]
+                part = next(parts, None)
             require(actual == original, f"Wrong picture packet at decode index {i}")
             count += 1
-        require(count == expected and next(parts, None) is None, "Incomplete packet check")
+        require(count == expected and part is None, "Incomplete packet check")
     from blood_picture import audio_packets
     audio = audio_packets(master, rendered)
     require(audio["passed"], "Audio packet bytes or timing changed")
     return audio
+
+
+def verify_packets(master, insert, rendered, left, right, expected):
+    return verify_ranges(master, [(left, right, insert)], rendered, expected)
 
 
 def revise(frozen, plan, output, engine="blood"):
@@ -444,7 +481,13 @@ def main(argv):
         parser.add_argument("snapshot", type=Path)
         parser.add_argument("plan", type=Path, help="Revised prepared timeline")
         if command == "revise":
-            parser.add_argument("--engine", choices=["python", "blood"], default="blood")
+            parser.add_argument("--engine", choices=["python", "blood"],
+                                help="Regular revisions default to Blood. Exact mode uses Python.")
+            parser.add_argument("--exact", action="store_true",
+                                help="Replace only allowed V1 shots and verify every protected picture and sound sample")
+            parser.add_argument("--allow", nargs=2, action="append", type=int, metavar=("START", "END"),
+                                help="Exact edit range in frames, end excluded. Repeat once per changed V1 shot.")
+            parser.add_argument("--report", type=Path, help="New JSON file with the exact plan, result or refusal")
             dest = parser.add_mutually_exclusive_group(required=True)
             dest.add_argument("--out", type=Path, help="New MP4 in an existing directory")
             dest.add_argument("--plan-only", action="store_true", help="Report the work without writing a movie")
@@ -453,17 +496,38 @@ def main(argv):
             parser.add_argument("--runs", type=int, choices=range(1, 11), default=3)
             parser.add_argument("--reference", type=Path, help="Optional approved revised movie for packet comparison")
     args = parser.parse_args(argv[1:])
+    receipt = None
+    if command == "revise":
+        if args.exact:
+            if not args.allow or args.engine == "blood":
+                parser.error("Exact mode requires --allow START END and uses the Python planner")
+            if args.report and args.out and args.report.resolve() == args.out.resolve():
+                parser.error("The report must be separate from the movie")
+        elif args.allow or args.report:
+            parser.error("--allow and --report require --exact")
     try:
+        if command == "revise" and args.report:
+            receipt = args.report.open("x", encoding="utf-8")
         plan = read(args.plan)
         if command == "freeze":
             snapshot = freeze(plan, args.master, read(args.delivery) if args.delivery else None)
             with args.out.open("x", encoding="utf-8") as f:
                 json.dump(snapshot, f, indent=2)
             result = dict(frames=plan["frames"], clips=len(snapshot["clips"]), snapshot=str(args.out))
+        elif command == "revise" and args.exact:
+            import revision_exact
+            result = revision_exact.revise(read(args.snapshot), plan, args.out, args.allow)
         elif command == "revise":
-            result = revise(read(args.snapshot), plan, args.out, args.engine)
+            result = revise(read(args.snapshot), plan, args.out, args.engine or "blood")
         else:
             result = benchmark(read(args.snapshot), plan, args.out, args.runs, args.reference)
+        if receipt:
+            json.dump(result, receipt, indent=2)
         print(json.dumps(result, indent=2))
     except (OSError, ValueError, RuntimeError, KeyError, AttributeError, IndexError, TypeError) as exc:
+        if receipt and not receipt.tell():
+            json.dump(dict(mode="exact", status="refused", allowed=args.allow, reason=str(exc)), receipt, indent=2)
         parser.exit(2, f"Revision failed. {exc}\n")
+    finally:
+        if receipt:
+            receipt.close()

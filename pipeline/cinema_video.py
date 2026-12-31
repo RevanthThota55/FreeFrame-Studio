@@ -175,6 +175,17 @@ def render_auto(row,shot,work,output):
         return core('single-pass preparation failed ('+type(error).__name__+')')
     return core('unverified camera profile')
 
+def select_expression(indices):
+    """Keep FFmpeg's expression tree shallow for long or extended shots."""
+    terms=[f'eq(n,{n})' for n in indices]
+    if len(terms)>100:
+        # A flat sum beyond 100 terms can fail parsing before decoding starts.
+        # A balanced sum tests exactly the same individual camera frame numbers.
+        while len(terms)>16:
+            terms=['('+'+'.join(terms[i:i+16])+')' for i in range(0,len(terms),16)]
+    return '+'.join(terms)
+
+
 def render(row,shot,work,output):
     w,h,rotate=geometry(row)
     ow,oh=size(shot)
@@ -189,7 +200,7 @@ def render(row,shot,work,output):
     cw,ch,xy,metrics=framing(row,shot,frames)
     command=work/(output.stem.replace(' ','_')+'.txt')
     command.write_text(''.join(f'{max(0,(i-.4)/30):.6f} crop@v x {x}, crop@v y {y};\n' for i,(x,y) in enumerate(xy)))
-    choose='+'.join(f'eq(n,{n})' for n in indices)
+    choose=select_expression(indices)
     vf=(f"select='{choose}',settb=1/30,setpts=N,"+rotate+f'sendcmd=f={command.name},'
         f'crop@v={cw}:{ch}:{xy[0,0]}:{xy[0,1]},'+finish_filters(row,shot,len(indices)))
     raw_args=source_args(row,start)+['-v','error','-t',f'{len(indices)/30:.8f}','-vf',vf,'-map_metadata','-1',
