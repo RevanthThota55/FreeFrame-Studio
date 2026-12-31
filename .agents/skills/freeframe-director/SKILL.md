@@ -17,6 +17,12 @@ For Premiere edits, VFX, transitions and sound, also use .\.agents\skills\freefr
 - Compare quality, creative control, workflow effort, local privacy, cost, processing load, reversibility and interchange. Test the same camera frames, cues or sound samples whenever possible. Separate measured results from documentation and from visual judgment. Record sources, recommendation, trade-offs and when to revisit the decision. Ask about a purchase, new account or system installation before proceeding.
 - Reuse proven tools. Build the missing controls, safeguards or integrations only. Deliver isolated tests, a new project revision and a durable comparison for each phase. Preserve earlier work and keep research knowledge in the project skill.
 
+## Blind opening comparisons
+
+Use the [05A procedure](../../../experiments/creative/README.md) for a controlled test of recording choice. Keep the camera cue, framing, cut, second shot and sound fixed for each shared option. Use the isolated opener reviewer. Preserve agreements, abstentions and the original decision files. Only the viewer can supply a preference. Test different camera moments separately.
+
+For positive comparisons between usable shots, 05A+ has three explicit priorities. Story checks the setup against the beginning of the real follow-up. Action discounts camera movement and activity confined to the edges. Composition checks whether the view stays clear. Test the guard for edge occlusion against intentional foreground movement. Check the subject in motion because tracks can belong to a bystander. Freeze the rule and the fresh list before scoring. Keep selector explanations private until the last response and never treat an algorithmic choice as feedback.
+
 ## Select and revise
 
 - Run `& $vw director history` to recover explicit choices. Use `& $vw director scan` after a library rebuild. Thumbnail URLs are already upright. For originals apply the display rotation and the library turn once, via cinema_video.geometry.

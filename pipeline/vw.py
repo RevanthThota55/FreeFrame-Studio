@@ -13,6 +13,7 @@
   vw cinema cues|render ...               music cues or a portrait timeline export
   vw director scan|plan|review|compare|vote|history|undo   private creative direction and feedback
   vw film --help          compare directions and produce a checked Studio film
+  vw opener --help        prepare, lock, decide, publish or review a private opening trial
   vw blood                run the optional frame timing and colour tests
   vw blood compare|bench  check a revision or benchmark the picture comparison
   vw blood freeze|revise|rebench  capture an approved plan or rebuild only changed groups
@@ -42,6 +43,9 @@ def prep(video, lang, prompt=None):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "opener":
+        import opener_trial
+        return opener_trial.main(sys.argv[2:])
     if len(sys.argv) > 1 and sys.argv[1] == "gpu":
         import gpu_prepare
         return gpu_prepare.main(sys.argv[2:])
