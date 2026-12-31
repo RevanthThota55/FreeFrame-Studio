@@ -1,5 +1,21 @@
 # FreeFrame Studio changelog
 
+## Experimental checkpoints · 31 December 2026
+
+Both tags are on `blood`. The stable editor remains on `main` at `v0.2.0`.
+
+### [blood-creative-2026-12-31](https://github.com/RevanthThota55/FreeFrame-Studio/tree/blood-creative-2026-12-31) · Opening shot trials 05A and 05A+
+
+- Run `vw.cmd opener --help` for the [private comparison commands](experiments/creative/README.md). The first trial checks for problems in the opening. The second also considers how the shot sets up the next scene, how clearly the action reads and how the subject is framed.
+- Before review, FreeFrame checks the exported pictures after the cut and the soundtrack throughout. The reviewer hides each method until the last answer. Agreements stay separate from viewer choices.
+- These trials leave Director's defaults and saved preferences unchanged. This checkpoint includes the performance work below.
+
+### [blood-performance-2026-12-31](https://github.com/RevanthThota55/FreeFrame-Studio/tree/blood-performance-2026-12-31) · Experiments 01–04
+
+- Studio uses OpenCV to [check approved frames](experiments/blood/RESULTS.md) and [prepare eligible 4K camera shots](experiments/blood/PREPARE.md). Existing tracking pictures can be reused.
+- [Partial rendering](experiments/blood/REVISION.md) is optional. In one five-shot test it reused 296 of 375 frames. Compression required rebuilding four frames beyond the requested cut. Check the original edit limits on every revision.
+- [GPU tests](experiments/blood/GPU.md) measure decoding and encoding separately. The tested GPU decoder preserved the selected pictures. GPU encoding changed pixels. Standard Studio exports still render the whole film.
+
 ## 0.2.0 · 30 December 2026
 
 The annotated tag `v0.2.0` records the core editor before the Blood experiments.

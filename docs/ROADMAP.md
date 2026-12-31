@@ -4,6 +4,8 @@
 
 Use the [release notes](../CHANGELOG.md) for shipped changes. This catalogue collects ideas to test, including improvements to existing tools. The [four local experiments](../.agents/skills/freeframe-performance/SKILL.md) on `blood` cover parts of items 87–92, 97–100 and 104. Comparisons against other editors remain open.
 
+On 31 December 2026 the [05A and 05A+ trials](../experiments/creative/README.md) added a way to test items 3 and 5. They compare opening recordings while keeping the cut and follow-up fixed. A viewer still needs to judge which opening works better.
+
 ## Feature catalogue
 
 The following 130 numbered capabilities preserve the full survey backlog. Some exist today and deserve better testing. Others are proposals. The numbers identify features for discussion and do not imply implementation order or delivery commitments.

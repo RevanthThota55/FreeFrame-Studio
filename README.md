@@ -2,7 +2,10 @@
 
 # FreeFrame Studio
 
-**Experimental branch · [Blood setup and checks](experiments/blood/README.md)**
+**Experimental branch · [Performance tests](experiments/blood/README.md) · [Opening shot trials](experiments/creative/README.md)**
+
+Use `vw.cmd opener --help` for the commands to compare two openings in a private blind review.
+The cut, second shot and soundtrack stay fixed. Your answers stay separate from Director's preferences.
 
 Run `vw.cmd blood` to test frame timing and colour calculations. Use `vw.cmd blood compare`
 to find changes outside an allowed edit and `vw.cmd blood bench` to [compare three implementations](experiments/blood/RESULTS.md).
@@ -25,8 +28,8 @@ Edit from the dashboard, the command line or your own Claude Code account.
 ## Why
 
 FreeFrame Studio processes footage on your Windows PC with an NVIDIA RTX GPU.
-The [0.2.0 release notes](CHANGELOG.md) cover the Visual Library, Director, cinematic
-exports and optional editor connections. See the [research roadmap](docs/ROADMAP.md)
+The [changelog](CHANGELOG.md) covers the experimental checkpoints and core 0.2.0 release.
+See the [research roadmap](docs/ROADMAP.md)
 for ideas under consideration.
 
 - 🎙️ **Transcribes every word** with timestamps — Whisper large-v3 for English/Hindi, a Telugu-tuned Whisper for Telugu
