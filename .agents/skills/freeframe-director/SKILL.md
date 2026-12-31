@@ -25,6 +25,8 @@ For positive comparisons between usable shots, 05A+ has three explicit prioritie
 
 ## Select and revise
 
+On `blood` use the [three optional Director passes](../../../experiments/creative/PLAN-05B-07.md) with a current visual index. Compare a fixed direction, prompt and audio excerpt first. `film --sequence` compares neighbouring views at planning time. `--moments` checks camera timestamps during execution or Studio's Refine cut action. `--continuity` checks compatible shots at export. Inspect the saved per-pass reports, protected choices, rejected alternatives and any unchecked cues. Keep the actual error on a failed run. Label any corrected playback control separately and never infer audience preference from the rule's score.
+
 - Run `& $vw director history` to recover explicit choices. Use `& $vw director scan` after a library rebuild. Thumbnail URLs are already upright. For originals apply the display rotation and the library turn once, via cinema_video.geometry.
 - For local music use `& $vw director plan $audio --start $seconds --duration $length --prompt $visualKeywords --out $newPlan`. Omit the optional style to honor the last chosen direction. For comparison use `--style memory`, `--style journey` or `--style pulse` with identical sound excerpts. Prompt words bias visual retrieval. Inspect camera descriptions and the alternatives before placing.
 - Treat the automatic story as a shortlist. Verify source playback and handles. Choose an event inside the shot, check its camera timestamp, and plan the approach and follow-through around a musical attack. For a cut with real petals, hair or flame preserve real frames. Shorten adjacent shots for energy before speeding up these gestures. If a crop loses scenery, try a wide center panel.

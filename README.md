@@ -4,6 +4,10 @@
 
 **Experimental branch · [Performance tests](experiments/blood/README.md) · [Opening shot trials](experiments/creative/README.md)**
 
+Director now offers three [optional editing passes](experiments/creative/PLAN-05B-07.md).
+Choose **Shape the story**, **Check camera timing** and **Balance colour** independently in **New reel**.
+The corresponding `vw.cmd film` options are `--sequence`, `--moments` and `--continuity`.
+
 Use `vw.cmd opener --help` for the commands to compare two openings in a private blind review.
 The cut, second shot and soundtrack stay fixed. Your answers stay separate from Director's preferences.
 

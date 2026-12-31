@@ -95,7 +95,8 @@ def verify(home, project, cut):
 
 
 def produce(title, music, prompt, duration, *, start=0, style=None, guide=None,
-            scope='travel', every_beat=False, field=False, palette=None, execute=False):
+            scope='travel', every_beat=False, field=False, palette=None, execute=False,
+            sequence=False, moments=False, continuity=False):
     if guide and style not in (None,'journey'):
         raise ValueError('A guide requires Journey')
     if palette and not every_beat:
@@ -106,7 +107,7 @@ def produce(title, music, prompt, duration, *, start=0, style=None, guide=None,
     only = 'journey' if guide else style
     project,cues,model,assets = studio.generate(
         title,music,start,duration,prompt,field,True,guide,every_beat,
-        draft_only=True,scope=scope,only=only)
+        draft_only=True,scope=scope,only=only,sequence=sequence,moments=moments,continuity=continuity)
     audit = dict(scope=scope, decisions=project['decisions'], preferred=model.style,
                  candidates=[], rejected=project['rejected'], status='planned')
     valid = []
@@ -122,8 +123,14 @@ def produce(title, music, prompt, duration, *, start=0, style=None, guide=None,
         raise ValueError(f"No valid direction: {audit['rejected']}")
     review,cut = max(valid,key=lambda pair:(pair[0]['style']==model.style,pair[0]['score']))
     audit.update(selected=cut['key'], notes=review['notes'][:])
+    if cut.get('creative'):
+        audit['options']=cut['creative']
+        if sequence:
+            audit['sequence_report']=cut['sequence_report']
     if execute:
-        story.refine(cut,assets,field=field)
+        studio.refine(cut,assets,field=field)
+        if moments:
+            audit['moment_report']=cut['moment_report']
     if guide:
         audit['match'] = reference.match(cut['shots'],project['guide'],every_beat)
     if every_beat:
@@ -138,6 +145,10 @@ def produce(title, music, prompt, duration, *, start=0, style=None, guide=None,
             cut['palette']=sounds
     final = assess(project,cut,model,assets)
     audit['notes'] = final['notes']
+    if not execute and (moments or continuity):
+        audit['notes'].append('Camera timing and colour checks run only with --execute.')
+    if audit.get('moment_report',{}).get('unavailable'):
+        audit['notes'].append('Inspect unchecked camera cues in the moment report.')
     audit['selection'] = [dict(number=s['num'],frame=s['start'],cue=s['cue'],
                                personal=s['evidence']['personal'],traits=s['evidence']['traits'])
                           for s in cut['shots']]
@@ -158,6 +169,8 @@ def produce(title, music, prompt, duration, *, start=0, style=None, guide=None,
         home = root/'exports'/key
         delivery = verify(home,project,cut)
         audit['delivery']=delivery
+        if continuity:
+            audit['continuity_report']=footage.load(home/'continuity.json')
         audit['notes'].extend(delivery['notes'])
         if every_beat:
             audit['creative']=footage.load(home/'creative-review.json')
@@ -184,6 +197,9 @@ def main(argv):
     parser.add_argument('--guide',help='Local guide ID, selects Journey')
     parser.add_argument('--every-beat',action='store_true')
     parser.add_argument('--field',action='store_true')
+    parser.add_argument('--sequence',action='store_true',help='Compare neighbouring views while planning the story')
+    parser.add_argument('--moments',action='store_true',help='Check automatic camera cues during --execute')
+    parser.add_argument('--continuity',action='store_true',help='Balance compatible shots on export, skipping layered treatments')
     parser.add_argument('--palette',type=Path,help='Auditioned adaptive sound palette for beat mode')
     parser.add_argument('--execute',action='store_true')
     args=vars(parser.parse_args(argv))

@@ -22,7 +22,13 @@ export interface Shot extends Clip {
   name:string; start:number; end:number; cue:number; alternatives?:Clip[];
 }
 export interface BeatSync { beats:number; cuts:number; worst_ms:number; median_ms:number }
+export interface CreativeOptions { sequence?:boolean; moments?:boolean; continuity?:boolean }
+export interface CreativeReport {
+  summary:string; changed:number; unavailable?:number;
+  shots:{reason?:string; status?:string; purpose?:string; before?:number; after?:number}[];
+}
 export interface Report {
+  continuity_report?:CreativeReport;
   beat_sync?:BeatSync;
   notes:string[]; windows:number; lag:number; frames:number; report:string;
   checks?:{check:string;level:string;msg:string}[];
@@ -34,6 +40,7 @@ export interface Handoff {
   verification?:{file:string;lag:number;packaged_lag:number;frames:number;windows:number;report:string;native_report:string;beat_sync?:BeatSync};
 }
 export interface Cut {
+  creative?:CreativeOptions; sequence_report?:CreativeReport; moment_report?:CreativeReport;
   grid?:{bpm:number;offset:number;times:number[]};
   key:string; style?:string; title:string; idea:string; revision:number; shots:Shot[];
   file?:string; poster?:string; qa?:Report;
@@ -50,7 +57,7 @@ export interface Reel extends Entry {
 export interface Preferences { style:string|null; votes:Record<string,number>; last:number|null; count:number }
 export interface Music { name:string; path:string; duration:number; url:string }
 export interface Index { projects:Entry[]; profile:Preferences; tracks:Music[]; count:number; ready:boolean; field:boolean; visual?:boolean; beats?:boolean; references?:{key:string;name:string}[] }
-export interface Brief { title:string; music:string; start:number; duration:number; prompt:string; field:boolean; smart?:boolean;reference?:string;every_beat?:boolean }
+export interface Brief extends CreativeOptions { title:string; music:string; start:number; duration:number; prompt:string; field:boolean; smart?:boolean;reference?:string;every_beat?:boolean }
 
 async function call<T>(path:string, data?:unknown, signal?:AbortSignal):Promise<T>{
   const res=await fetch("/api/director"+path,{signal,cache:"no-store",...(data!==undefined ?

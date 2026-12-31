@@ -140,6 +140,36 @@ class Production(unittest.TestCase):
         self.assertEqual(len(audit['candidates']),3)
         self.assertFalse(studio.PROJECTS.exists())
         self.worker.assert_not_called()
+        self.assertNotIn('options',audit)
+
+    def test_dry_run_plans_sequences_but_defers_media_checks(self):
+        import director_sequence, director_moments, director_continuity
+        report=dict(changed=0,shots=[],summary='Kept original choices.')
+        with patch.object(director_sequence,'refine',return_value=report) as plan, \
+             patch.object(director_moments,'refine') as moments, \
+             patch.object(director_continuity,'apply') as balance:
+            audit=self.run_film(style='journey',sequence=True,moments=True,continuity=True)
+        self.assertEqual(audit['options'],dict(sequence=True,moments=True,continuity=True))
+        self.assertEqual(audit['sequence_report'],report)
+        plan.assert_called_once()
+        moments.assert_not_called()
+        balance.assert_not_called()
+        self.worker.assert_not_called()
+        self.assertFalse(studio.PROJECTS.exists())
+
+    def test_camera_timing_alone_does_not_run_sequence_or_colour(self):
+        import director_sequence, director_moments, director_continuity
+        report=dict(changed=0,shots=[],summary='Kept originals.',unavailable=1)
+        with patch.object(director_sequence,'refine') as plan, \
+             patch.object(director_moments,'refine',return_value=report) as moments, \
+             patch.object(director_continuity,'apply') as balance:
+            audit=self.run_film(style='journey',moments=True,execute=True)
+        self.assertEqual(audit['options'],dict(moments=True))
+        self.assertEqual(audit['status'],'review')
+        self.assertEqual(audit['moment_report'],report)
+        plan.assert_not_called()
+        moments.assert_called_once()
+        balance.assert_not_called()
 
     def test_candidate_failure(self):
         self.planner.plan.side_effect=[ValueError('No distinct take'),self.plan({},'',''),ValueError('short')]
@@ -222,6 +252,27 @@ class Production(unittest.TestCase):
             film.verify(home,project,project['cuts'][0])
 
     def test_worker_orchestration_with_mock_media(self):
+        self._check_worker()
+
+    def test_all_passes_with_mock_media_preserve_reports_and_timeline(self):
+        import director_sequence, director_moments, director_continuity
+        report=dict(changed=0,shots=[],summary='Kept original.')
+        with patch.object(director_sequence,'refine',return_value=report) as plan, \
+             patch.object(director_moments,'refine',return_value=report) as moments, \
+             patch.object(director_continuity,'apply',return_value=report) as balance:
+            result=self._check_worker(sequence=True,moments=True,continuity=True)
+        plan.assert_called_once()
+        moments.assert_called_once()
+        balance.assert_called_once()
+        job=studio.folder(result['project'])/'exports'/result['export']
+        self.assertEqual(footage.load(job/'request.json')['cut']['creative'],result['options'])
+        self.assertEqual(footage.load(job/'continuity.json'),report)
+        for key in ('sequence_report','moment_report','continuity_report'):
+            self.assertEqual(result[key],report)
+        for name in ('result.json','verification.json'):
+            self.assertEqual(footage.load(job/name)['continuity_report'],report)
+
+    def _check_worker(self,**options):
         import qa
         self.worker.side_effect=real_worker
         def prepare(row,s,home,index):
@@ -238,9 +289,10 @@ class Production(unittest.TestCase):
              patch.object(studio.cinema_timeline,'render',side_effect=lambda plan,p:p.touch()), \
              patch.object(studio.director_review,'review_cut',side_effect=check), \
              patch.object(qa,'qa',return_value=SimpleNamespace(failed=False,rows=[dict(level='WARN',msg='inspect')])):
-            result=self.run_film(guide='key',execute=True)
+            result=self.run_film(guide='key',execute=True,**options)
         self.assertEqual(result['status'],'review')
         self.assertIn('inspect',result['notes'])
+        return result
 
     def test_do_not_drop_chapters(self):
         with patch.object(studio.director,'pacing',return_value=[dict(start=0,end=30)]):

@@ -33,6 +33,9 @@ class Brief(BaseModel):
     field:bool=False
     smart:bool=False
     every_beat:bool=False
+    sequence:bool=False
+    moments:bool=False
+    continuity:bool=False
     reference:str|None=Field(default=None,pattern='^[a-f0-9]{20}$')
 
 
@@ -216,7 +219,8 @@ def mount(app,submit,probe,jobs,audio_ext):
                 raise ValueError('Refresh the visual index first')
             if b.field and not director_sound.PROFILE.is_file():
                 raise ValueError('Field recordings unavailable')
-            return with_exports(films.generate(b.title,b.music,b.start,b.duration,b.prompt,b.field,b.smart,b.reference,b.every_beat))
+            return with_exports(films.generate(b.title,b.music,b.start,b.duration,b.prompt,b.field,b.smart,
+                b.reference,b.every_beat,sequence=b.sequence,moments=b.moments,continuity=b.continuity))
         except (RuntimeError,ImportError) as e:
             raise HTTPException(400,'Cannot analyze this local guide. Check the reference and the project tools.') from e
         except (ValueError,FileNotFoundError) as e:
@@ -232,7 +236,6 @@ def mount(app,submit,probe,jobs,audio_ext):
 
     @router.post('/project/{key}/refine')
     def refine(key:str,b:Version):
-        import director_story
         with LOCK:
             project=load_project(key)
             current=next((c for c in project['cuts'] if c['key']==b.style and c['revision']==b.revision),None)
@@ -240,7 +243,7 @@ def mount(app,submit,probe,jobs,audio_ext):
                 raise HTTPException(409,'Refresh the story draft first.')
             candidate=deepcopy(current)
         with PREVIEW_LOCK:
-            try:director_story.refine(candidate,films.asset_map(),field=project.get('field',False))
+            try:films.refine(candidate,films.asset_map(),field=project.get('field',False))
             except ValueError as e:raise HTTPException(409,str(e))
             except RuntimeError:raise HTTPException(409,'A camera interval could not be decoded. The draft is unchanged.')
         with LOCK:

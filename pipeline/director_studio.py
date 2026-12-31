@@ -93,9 +93,13 @@ def eligible(row,slot):
 
 
 def generate(title,name,start,duration,prompt,field=False,smart=False,reference=None,every_beat=False,
-             *,draft_only=False,scope='travel',only=None):
+             *,draft_only=False,scope='travel',only=None,sequence=False,moments=False,continuity=False):
     if not (0<=start and math.isfinite(start) and 3<=duration<=30):
         raise ValueError('Choose a 3–30 second excerpt')
+    if (sequence or moments) and not smart:
+        raise ValueError('Choose visual story search to compare sequences or refine moments')
+    options_enabled = {k: True for k, enabled in (
+        ('sequence',sequence), ('moments',moments), ('continuity',continuity)) if enabled}
     audio=track(name)
     seconds=round(duration*30)/30
     grid=beats.track(audio,start,seconds) if every_beat else None
@@ -133,7 +137,11 @@ def generate(title,name,start,duration,prompt,field=False,smart=False,reference=
             if guide and style=='journey':
                 idea=f"Timing and light from {guide['name']} · {len(guide['segments'])} reference shots"
             else:idea=f"Visual story · {len(shots)} different recordings in the order of your brief"
-            cuts.append(dict(key=style,title=label,idea=idea,style=style,shots=shots,revision=0))
+            cut=dict(key=style,title=label,idea=idea,style=style,shots=shots,revision=0)
+            if sequence:
+                import director_sequence
+                cut['sequence_report']=director_sequence.refine(planner,cut,cuts)
+            cuts.append(cut)
             continue
         slots=director.pacing(cues,style)
         from director_story import camera_source
@@ -154,6 +162,9 @@ def generate(title,name,start,duration,prompt,field=False,smart=False,reference=
                  music=name,music_url=media(audio),offset=start,frames=cues['frames'],
                  character=cues['character'],cuts=cuts,field=field,decisions=[e['id'] for e in model.events])
     home=folder(key)
+    if options_enabled:
+        for cut in cuts:
+            cut['creative']=dict(options_enabled)
     if grid:
         for cut in cuts:
             cut.update(grid=grid,idea={'memory':'People and small gestures','journey':'Places along the route',
@@ -170,6 +181,61 @@ def generate(title,name,start,duration,prompt,field=False,smart=False,reference=
     footage.write(home/'cues.json',cues)
     footage.write(home/'project.json',project)
     return project
+
+
+def _initial_finish(shot, row, auto_transition, field):
+    """Mirror Story's finishing defaults on a protected cue without running a motion search."""
+    if not shot.get('finish'):
+        text=shot.get('query','').lower()
+        color=('honey' if re.search(r'sun|fire|lamp|gold|petal',text) else
+               'slate' if re.search(r'snow|mist|fog',text) else 'neutral')
+        shot['finish']=dict(color=color,strength=65,motion='steady',sound='bridge' if field else 'straight',
+                            transition='auto' if auto_transition else 'cut')
+        if row['fps']>=48 and re.search(r'fall|lift|petal|wind|wave|raise|waterfall|rise|turn',text):
+            shot['finish']['motion']='arrive'
+            try:
+                finish.curve(shot,row,shot['speed'])
+            except ValueError:
+                shot['finish']['motion']='steady'
+    finish.curve(shot,row,shot['speed'])
+
+
+def refine(cut, assets, *, field):
+    """Run the usual review, with an optional second check on actual camera times."""
+    import director_story
+    if not cut.get('creative',{}).get('moments'):
+        return director_story.refine(cut,assets,field=field)
+    import director_moments
+    from copy import deepcopy
+    previous=cut['shots'][:]
+    for i,s in enumerate(cut['shots']):
+        auto_transition=i>0 and not cut.get('grid')
+        if director_moments.locked(s,cut):
+            if not director_moments.layered(s,cut):
+                _initial_finish(s,assets[s['asset']],auto_transition,field)
+            continue
+        proposal=deepcopy(s)
+        try:
+            director_story.refine(dict(cut,shots=[proposal]),assets,field=field)
+        except ValueError as exc:
+            # The proxy pass may have no legal sample. Keep the starting cue for
+            # the bounded second search. Missing media and invalid settings fail.
+            if str(exc) not in ('Not enough camera handles around this frame',
+                                'No continuous camera interval around that action'):
+                raise
+            fallback=deepcopy(s)
+            _initial_finish(fallback,assets[s['asset']],auto_transition,field)
+            cut['shots'][i]=fallback
+            continue
+        if auto_transition and not s.get('finish') and proposal.get('finish'):
+            proposal['finish']['transition']='auto'
+        cut['shots'][i]=proposal
+    cut['moment_report']=director_moments.refine(cut,assets)
+    for row in cut['moment_report']['shots']:
+        if row['status']=='unavailable':
+            original=previous[row['index']]
+            cut['shots'][row['index']]=original
+            row['after']=original['camera']
 
 
 def edit(project,style,index,revision,row,camera=None):
@@ -191,6 +257,10 @@ def edit(project,style,index,revision,row,camera=None):
     if shot['asset']!=new['asset'] or shot.get('camera')!=new['camera']:
         shot.pop('pinned_time',None)
         shot.pop('evidence',None)
+        cut.pop('sequence_report',None)
+    if cut.get('creative',{}).get('moments'):
+        shot['moment_locked']=True
+        cut.pop('moment_report',None)
     shot.update(new)
     cut['revision']+=1
 
@@ -219,6 +289,7 @@ def trim(project,style,index,revision,end,assets):
     finish.choose_dips(cut['shots'][:index]+updated+cut['shots'][index+2:],
                        [dict(entry=0,exit=0)]*len(cut['shots']))
     cut['shots'][index:index+2]=updated
+    cut.pop('moment_report',None)
     cut['revision']+=1
 
 
@@ -233,7 +304,11 @@ def set_finish(project,style,index,revision,values,all_shots,assets):
         if all_shots or j==index:
             row=assets.get(shot['asset'])
             if not row:raise ValueError('Recording missing')
-            s=dict(shot,finish=dict(finish.settings(shot),**values))
+            previous=finish.settings(shot)
+            s=dict(shot,finish=dict(previous,**values))
+            if cut.get('creative',{}).get('continuity') and any(
+                    previous[k]!=s['finish'][k] for k in ('color','strength')):
+                s['colour_locked']=True
             if all_shots and row['fps']<48:s['finish']['motion']='steady'
             if j==0:s['finish']['transition']='cut'
             finish.curve(s,row,s['speed'])
@@ -241,6 +316,9 @@ def set_finish(project,style,index,revision,values,all_shots,assets):
         else:proposed.append(shot)
     finish.choose_dips(proposed,[dict(entry=0,exit=0)]*len(proposed))
     if proposed!=cut['shots']:
+        if cut.get('moment_report') and any(finish.settings(old)['motion']!=finish.settings(new)['motion']
+                                            for old,new in zip(cut['shots'],proposed)):
+            cut.pop('moment_report',None)
         cut.update(shots=proposed,revision=revision+1)
 
 
@@ -452,6 +530,13 @@ def worker(project,key,*,prepared=None):
             if inserts!=prepared['inserts'] or any(Path(c['file']).resolve().parent!=home.resolve() for c in inserts):
                 raise ValueError('Wrong V2 composites')
     finish.finish(home,cut['shots'],shots)
+    extra={}
+    if cut.get('creative',{}).get('continuity'):
+        import director_continuity
+        continuity=(dict(changed=0,summary='Kept original colour for a layered treatment.',shots=[])
+                    if treatment else director_continuity.apply(home,cut,shots))
+        footage.write(home/'continuity.json',continuity)
+        extra['continuity_report']=continuity
     plan=dict(name=request['title'],size=[1080,1920],fps=30,frames=request['frames'],
               clips=[dict(track='V1',start=s['start'],end=s['end'],file=s['file']) for s in shots]+inserts+
                     [dict(track=f'A{i}',start=0,end=request['frames'],file=str(p)) for i,p in enumerate(stems,1)],
@@ -472,10 +557,11 @@ def worker(project,key,*,prepared=None):
     if destination.exists():raise FileExistsError(destination)
     master.rename(destination)
     report['video']=str(destination)
+    report.update(extra)
     footage.write(home/'verification.json',report)
     if adaptive:
         director_adaptive.write_review(home,report)
-    footage.write(home/'result.json',dict(key=key,style=cut['key'],revision=cut['revision'],
+    footage.write(home/'result.json',dict(key=key,style=cut['key'],revision=cut['revision'],**extra,
         file=media(destination),created=time.time(),checks=delivery.rows,
         notes=[f"{r['name']} · {n}" for r in report['checks'] for n in r['notes']],
         frames=report['frames'],windows=len(report['sync']),beat_sync=report.get('beat_sync'),
